@@ -1,6 +1,6 @@
 # Headless iOS Simulator harness
 
-Checks Slopify's iOS behaviour against real iOS WebKit: Mobile Safari and
+Checks Musilient's iOS behaviour against real iOS WebKit: Mobile Safari and
 the home-screen web app, `<audio>`, `navigator.mediaSession` and the
 lock-screen / Control Center Now Playing. Nothing appears on the Mac's
 screen. Simulator.app is never started: `simctl boot` runs the device
@@ -33,7 +33,7 @@ not work: launchd refuses to spawn the binary ("Security policy issue").
 ```
 tools/ios-sim/ios-sim.sh up                 create + boot a throwaway "iPhone 17", build helpers, start log capture
 tools/ios-sim/ios-sim.sh testpage [port]    serve the minimal MediaSession test page (default 127.0.0.1:8091)
-tools/ios-sim/ios-sim.sh serve [port]       build Slopify, run it at 127.0.0.1:8090 (foreground) on an inaudible
+tools/ios-sim/ios-sim.sh serve [port]       build Musilient, run it at 127.0.0.1:8090 (foreground) on an inaudible
                                             copy of the fixture library (see "Sound" below). Env: SKIP_BUILD=1,
                                             KEEP_DATA=1 (keep accounts/logins), MUSIC_DIR=, PAD_SECONDS= (40).
                                             The server lists web/dist once at start: restart it after a web build.
@@ -63,7 +63,7 @@ tools/ios-sim/ios-sim.sh nowplaying [HH:MM:SS]
                                             play/pause/prepareForLoad/selectMediaResource, updateNowPlayingInfo,
                                             received remote commands, lock-screen button layout
 tools/ios-sim/ios-sim.sh ids [--app-substr S]
-                                            WebKit's log ids of Slopify's active, spare and stand-in elements
+                                            WebKit's log ids of Musilient's active, spare and stand-in elements
 tools/ios-sim/ios-sim.sh logfile            path of the raw media log
 tools/ios-sim/np-audit.py LOG --music ID,ID --standin ID [--since T --until T --app com.apple.webapp]
                                             every stretch where Now Playing said Paused while the music played,
@@ -98,7 +98,7 @@ $T tap 364 499                  # the album's green play button
 $T np                           # what the lock screen shows
 $T lockshot /tmp/lock.png
 $T remote next; $T np
-$T js '(window.__slopifyMediaLog||[]).slice(-20)'   # the app's own media log
+$T js '(window.__musilientMediaLog||[]).slice(-20)'   # the app's own media log
 $T nowplaying 01:07:49          # system side of the same moments
 $T down
 ```
@@ -170,7 +170,7 @@ The icon survives until `down` deletes the device.
   rate x (now - Timestamp).
 - No real audio route: the simulator plays to the Mac's default output if
   one exists. Interruptions, AirPods and CarPlay are not simulated.
-- Slopify's elements: `window.__slopifyAudio()` returns the active, spare
+- Musilient's elements: `window.__musilientAudio()` returns the active, spare
   and stand-in `<audio>` elements; `ids` maps them to WebKit's log ids.
 - `ios-sim.sh` points `wir.py` at the booted device's own inspector socket
   (`simctl getenv RWI_LISTEN_SOCKET`) and keeps one inspector client

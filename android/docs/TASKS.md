@@ -2,7 +2,7 @@
 
 Lead owns: `app/`, `core/`, `player/Player.kt`, `design/` until the design task starts, the Gradle
 files, `Makefile`, `docs/`. Paths below are under
-`app/src/main/java/com/lukasbaxter/slopify/android/` (tests mirror them under `app/src/test/...`).
+`app/src/main/java/com/musilient/android/` (tests mirror them under `app/src/test/...`).
 
 | Task | Owns | Status |
 |---|---|---|
@@ -15,7 +15,7 @@ files, `Makefile`, `docs/`. Paths below are under
 - `core/api/ApiClient.kt`: REST (`get`, `call`, `send`, `upload`), `ApiError`, media URLs
   (`artUrl`, `imageUrl`, `hlsUrl`, `wholeFileUrl`, `downloadUrl`, `avatarUrl`, `webSocketUrl`).
 - `core/api/Endpoints.kt`: every endpoint the iOS app has, as `suspend fun ApiClient.x()`.
-- `core/model/*`: REST shapes; `SlopifyJson`; `Prefs` (`Map<String, JsonElement>`).
+- `core/model/*`: REST shapes; `MusilientJson`; `Prefs` (`Map<String, JsonElement>`).
 - `core/auth/Account.kt`: `state` (SignedOut / PasswordChange / SignedIn), `user`, `saved`,
   `activeBase`, `onHome`, `prefs`; `findServer`, `signIn(base, main, ...)`, `register`, `tryDemo`,
   `changePassword`, `signOut`, `setHome`, `chooseAddress`, `patchPrefs` / `patchPrefsThrowing`,
@@ -44,7 +44,7 @@ files, `Makefile`, `docs/`. Paths below are under
 - Library store (playlists, saved albums, layout; reacts to `AppModel.libraryChanged`).
 - Theme store (prefs-driven colours) and the locale loader behind `L()`.
 - Toast centre (offline pill, lyric-sync pill, `LyricJobEvent` toasts).
-- Store id: `com.lukasbaxter.slopify.android` is a placeholder until the owner picks one.
+- Store id: `com.musilient.android` is a placeholder until the owner picks one.
 
 ## Lead request queue
 (empty)
@@ -58,5 +58,5 @@ files, `Makefile`, `docs/`. Paths below are under
   iOS BUG to fix: after unfollowing an artist the Follow pill can flip back to "Following" (page `followed` stays true).
 - search (11-11): offline store search(q)/has/unavailable; RequestPill variant without shadow; remove SearchSession once tab roots stay alive.
 - home (11-11): public missingArt() modifier in design (copy in ReleaseRadarPage.kt).
-- signin (11-11): sign-in server-screen strings are missing from web locales (English everywhere). iOS: no URL scheme, so invite links can't reach the iOS app (add `slopify://` there too). UI.md 2.12 still mentions the removed logo.
+- signin (11-11): sign-in server-screen strings are missing from web locales (English everywhere). iOS: no URL scheme, so invite links can't reach the iOS app (add `musilient://` there too). UI.md 2.12 still mentions the removed logo.
 - nowplaying (11-11): design type tokens for 11sp medium tracked / 11sp tabular / 12 semibold / 13 bold (NowPlayingType copies); no blur on API 29-30; "Seek" missing from locales.

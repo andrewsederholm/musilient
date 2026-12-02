@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// Plays through a Slopify server on each named speaker and checks what comes
+// Plays through a Musilient server on each named speaker and checks what comes
 // back: start, the clock moving, pause, resume, seek, next, volume, stop.
 // Works with any speaker the server can see (Cast, BluOS, DLNA / Sonos,
 // AirPlay, Roku, bridges), real or virtual.
 //
-//   SLOPIFY_URL=http://<server>:8090 SLOPIFY_USER=admin SLOPIFY_PASSWORD=... \
+//   MUSILIENT_URL=http://<server>:8090 MUSILIENT_USER=admin MUSILIENT_PASSWORD=... \
 //     node tools/device-lab/cast-check.mjs "Lab DLNA" "Lab AirPlay"
 //   node tools/device-lab/cast-check.mjs --list      speakers the server sees
 //
@@ -21,8 +21,8 @@ const KEEP = flag('--keep');
 const QUERY = opt('--query', null);
 const SEEK = Number(opt('--seek', 20));
 const VOLUME = Number(opt('--volume', 30));
-const base = (process.env.SLOPIFY_URL || '').replace(/\/+$/, '');
-if (!base || !process.env.SLOPIFY_USER || !process.env.SLOPIFY_PASSWORD) { console.error('set SLOPIFY_URL, SLOPIFY_USER, SLOPIFY_PASSWORD'); process.exit(2); }
+const base = (process.env.MUSILIENT_URL || '').replace(/\/+$/, '');
+if (!base || !process.env.MUSILIENT_USER || !process.env.MUSILIENT_PASSWORD) { console.error('set MUSILIENT_URL, MUSILIENT_USER, MUSILIENT_PASSWORD'); process.exit(2); }
 if (!LIST && !args.length) { console.error('name one or more speakers (substring match), or --list'); process.exit(2); }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -32,7 +32,7 @@ const api = async (path, init = {}) => {
   return r.json();
 };
 let token = null;
-token = (await api('/api/auth/login', { method: 'POST', body: JSON.stringify({ username: process.env.SLOPIFY_USER, password: process.env.SLOPIFY_PASSWORD }) })).token;
+token = (await api('/api/auth/login', { method: 'POST', body: JSON.stringify({ username: process.env.MUSILIENT_USER, password: process.env.MUSILIENT_PASSWORD }) })).token;
 const me = await api('/api/auth/me').catch(() => null);
 
 const ws = new WebSocket(`${base.replace(/^http/, 'ws')}/api/ws`);

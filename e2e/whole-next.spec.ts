@@ -23,7 +23,7 @@ test('the next song is downloaded whole even when the queue changes during the f
     const wanted: string[] = [];
     page.on('request', (q) => { const m = /\/api\/stream\/([^/]+)\/whole\//.exec(q.url()); if (m) wanted.push(m[1]); });
     await play(page, [a, b, c], null);
-    await page.evaluate(() => { (window as any).__slopifyAudio().active.playbackRate = 0.25; }); // outlasts the test
+    await page.evaluate(() => { (window as any).__musilientAudio().active.playbackRate = 0.25; }); // outlasts the test
     // The gate opened: this song's download is under way.
     await expect.poll(() => started, { timeout: 20000 }).toBeGreaterThan(0);
     // The queue grows meanwhile (the preload runs again).

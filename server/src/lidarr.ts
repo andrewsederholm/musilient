@@ -7,7 +7,7 @@
 //
 // Imports land instantly through the webhook route registered below:
 // a Webhook notification in Lidarr pointed at
-//   POST <slopify>/api/hooks/lidarr?key=<api key>
+//   POST <musilient>/api/hooks/lidarr?key=<api key>
 // scans just the folders an import touched.
 import crypto from 'node:crypto';
 import path from 'node:path';
@@ -38,7 +38,7 @@ type QueueEntry = { state: 'downloading' | 'failed'; detail: string | null; prot
 // out (movie and game soundtracks, compilations), and no artist refresh ever
 // lists them: they exist in Lidarr only once added one by one.
 export const VARIOUS_ARTISTS = '89ad4ac3-39f7-470e-963a-56509c546377';
-const MB_UA = 'Slopify/0.1 (self-hosted music server; https://github.com/lukasbaxter/slopify)';
+const MB_UA = 'Musilient/0.1 (self-hosted music server; https://github.com/andrewsederholm/musilient)';
 
 // Words people add to a soundtrack search that no release title carries.
 const SOUNDTRACK_WORDS = /\b(original\s+)?(motion\s+picture\s+|video\s+game\s+|game\s+)?(soundtracks?|ost|score)\b/gi;

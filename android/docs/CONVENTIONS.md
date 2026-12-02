@@ -1,6 +1,6 @@
-# Slopify Android: rules for everyone working on it
+# Musilient Android: rules for everyone working on it
 
-Native Kotlin + Jetpack Compose client for the Slopify server. No WebView, no JS.
+Native Kotlin + Jetpack Compose client for the Musilient server. No WebView, no JS.
 The model is the native iPhone app in `ios/`: same architecture, same contracts, same screens.
 The UI stays the same as the web app's phone layout (web/src). Do not invent layouts, labels,
 sections or features. When unsure, read the cited web source and the iOS port, and match them.
@@ -47,7 +47,7 @@ Ground truth when the docs are unclear: `server/src`, then `web/src/api/*.js`, t
   network IO suspends, parsing big frames runs on `Dispatchers.Default`.
 - Libraries: AndroidX, kotlinx (coroutines, serialization), OkHttp. Media3 for the player.
   Anything else needs the lead.
-- JSON: `SlopifyJson` only. Wire names exactly as the server sends them (`@SerialName` for
+- JSON: `MusilientJson` only. Wire names exactly as the server sends them (`@SerialName` for
   PascalCase queue items, snake_case releases); decoding as tolerant as the iOS app.
 - One main type per file where reasonable; files named after it.
 - Colours, type, spacing, icons only from `design/` tokens. No hex literals in feature code.
@@ -98,7 +98,7 @@ Do not claim something works unless you built and tested it.
 - Always pass your task name: `make build TASK=<task>`, `make test TASK=<task> ONLY='*YourTest'`.
   It builds into `build-<task>/` with its own Gradle cache, so parallel agents never wait on locks.
 - Run Gradle in the foreground only. Never end your turn while a build, test or emulator runs.
-- Emulator (AVD `slopify`): headless (`-no-window -no-audio`), with a kill timer, shut down before you finish.
+- Emulator (AVD `musilient`): headless (`-no-window -no-audio`), with a kill timer, shut down before you finish.
   Only one agent may use it at a time; prefer JVM tests and Compose previews.
 - Names: every helper type that is not one of your stub screens is `private`/`internal` to your file
   or prefixed with your area (`HomeShelfModel`, `SearchFakeApi`). Shared helpers belong in design/.

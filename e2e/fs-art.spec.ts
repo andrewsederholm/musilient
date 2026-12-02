@@ -11,7 +11,7 @@ test('song change: the art never goes blank, the background crossfades', async (
   await login(page);
   await page.goto('/?debug=1'); await waitForLibrary(page);
   await expect.poll(() => page.evaluate(() => typeof (window as any).__player), { timeout: 15000 }).toBe('object');
-  const h = { Authorization: `Bearer ${await page.evaluate(() => JSON.parse(localStorage.getItem('slopify.session') || '{}').token || '')}` };
+  const h = { Authorization: `Bearer ${await page.evaluate(() => JSON.parse(localStorage.getItem('musilient.session') || '{}').token || '')}` };
   const albums = (await (await page.request.get('/api/albums?limit=100', { headers: h })).json()).items;
   const first = async (name: string) => (await (await page.request.get(`/api/albums/${albums.find((a: any) => a.name === name).id}`, { headers: h })).json()).tracks[0].id;
   const ids = [await first('Analytical'), await first('First Light')];
@@ -47,11 +47,11 @@ test('song change: the art never goes blank, the background crossfades', async (
 test('TV: the album tab is the whole cover, sharp and dimmed', async ({ page }, info) => {
   test.skip(info.project.name !== 'chromium', 'the TV layout');
   await page.setViewportSize({ width: 1600, height: 900 });
-  await page.addInitScript(() => { (window as any).slopifyShell = { deviceName: 'Test TV', deviceForm: 'tv', platform: 'androidtv', version: '1.0' }; });
+  await page.addInitScript(() => { (window as any).musilientShell = { deviceName: 'Test TV', deviceForm: 'tv', platform: 'androidtv', version: '1.0' }; });
   await login(page);
   await page.goto('/?debug=1'); await waitForLibrary(page);
   await expect.poll(() => page.evaluate(() => typeof (window as any).__player), { timeout: 15000 }).toBe('object');
-  const h = { Authorization: `Bearer ${await page.evaluate(() => JSON.parse(localStorage.getItem('slopify.session') || '{}').token || '')}` };
+  const h = { Authorization: `Bearer ${await page.evaluate(() => JSON.parse(localStorage.getItem('musilient.session') || '{}').token || '')}` };
   const albums = (await (await page.request.get('/api/albums?limit=100', { headers: h })).json()).items;
   const id = (await (await page.request.get(`/api/albums/${albums.find((a: any) => a.name === 'First Light').id}`, { headers: h })).json()).tracks[0].id;
   await page.evaluate(async (ids) => { const w = window as any; await w.__player.playQueue(await w.__jf.itemsByIds(ids), 0, null); }, [id]);

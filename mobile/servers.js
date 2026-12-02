@@ -55,7 +55,7 @@ export async function provesItself(home, auth, ms) {
   } catch { return false; }
 }
 
-// Does a Slopify server answer here at all? (the server screen's check)
+// Does a Musilient server answer here at all? (the server screen's check)
 export async function answers(base, ms) {
   try {
     const res = await withTimeout(`${base}/api/healthz`, ms);

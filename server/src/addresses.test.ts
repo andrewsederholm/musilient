@@ -4,7 +4,7 @@ import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'
 import { buildServer } from './app.js';
 import { isPrivateIp, publicOriginOf } from './addresses.js';
 
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-addr-'));
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-addr-'));
 let app: Awaited<ReturnType<typeof buildServer>>;
 let tok = '';
 let userId = '';

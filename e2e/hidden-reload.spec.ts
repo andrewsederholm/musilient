@@ -26,7 +26,7 @@ test('iPhone: a new build does not reload the app while it is in the background'
   await login(page); await waitForLibrary(page);
   await page.evaluate(() => { (window as any).__sameDocument = true; });
   // A deploy: the server says a newer build is out.
-  await page.evaluate(() => window.dispatchEvent(new CustomEvent('slopify:webbuild', { detail: 'assets/index-NewBuild1.js' })));
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent('musilient:webbuild', { detail: 'assets/index-NewBuild1.js' })));
   await hide(page, true);
   await page.waitForTimeout(4000);
   expect(await reloaded(page)).toBe(false);

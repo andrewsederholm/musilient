@@ -1,8 +1,8 @@
 # The quick start from the README. Settings: docs/configuration.md.
 services:
-  slopify:
-    image: ghcr.io/lukasbaxter/slopify:latest
-    container_name: slopify
+  musilient:
+    image: ghcr.io/andrewsederholm/musilient:latest
+    container_name: musilient
     restart: unless-stopped
     logging: { driver: json-file, options: { max-size: "50m", max-file: "5" } }  # the log would otherwise grow without bound
     # Host networking so the server can find Chromecast / BluOS speakers and

@@ -17,13 +17,13 @@ async function startServer(port: number, dataDir: string): Promise<ChildProcess>
   return p;
 }
 const stop = (p: ChildProcess) => new Promise<void>((r) => { if (p.exitCode !== null || p.signalCode) { r(); return; } p.once('exit', () => r()); p.kill('SIGTERM'); });
-const libPlays = (page: Page) => page.evaluate(async () => { const r = await (await caches.open('slopify-offline')).match(`/offline/${JSON.parse(localStorage.getItem('slopify.session') || '{}').userId}/library.json`); return r ? (await r.json()).plays.length : -1; });
+const libPlays = (page: Page) => page.evaluate(async () => { const r = await (await caches.open('musilient-offline')).match(`/offline/${JSON.parse(localStorage.getItem('musilient.session') || '{}').userId}/library.json`); return r ? (await r.json()).plays.length : -1; });
 
 for (const [name, engine, port] of [['webkit', webkit, 8093], ['chromium', chromium, 8094]] as const) {
   test(`offline: the app works with no connection (${name})`, async ({ isMobile }) => {
     test.skip(!!isMobile, 'one run per engine is enough');
     test.setTimeout(240000);
-    const dataDir = `/tmp/slopify-e2e-offline-${name}`;
+    const dataDir = `/tmp/musilient-e2e-offline-${name}`;
     fs.rmSync(dataDir, { recursive: true, force: true });
     let server = await startServer(port, dataDir);
     // args: [] for WebKit: the chromium project's launch args (a Chrome-only
@@ -40,7 +40,7 @@ for (const [name, engine, port] of [['webkit', webkit, 8093], ['chromium', chrom
       // WebKit run: quality Lossless, so the original files are kept;
       // Chromium uses Very high (AAC at 320).
       const lossless = name === 'webkit';
-      const tok = await page.evaluate(() => JSON.parse(localStorage.getItem('slopify.session') || '{}').token || '');
+      const tok = await page.evaluate(() => JSON.parse(localStorage.getItem('musilient.session') || '{}').token || '');
       await page.request.patch('/api/prefs', { headers: { authorization: `Bearer ${tok}` }, data: { quality: lossless ? 'original' : 'high' } });
       // Both albums in Your Library, so the Library offline can be checked below.
       const albums = (await (await page.request.get('/api/albums', { headers: { authorization: `Bearer ${tok}` } })).json()).items;
@@ -68,13 +68,13 @@ for (const [name, engine, port] of [['webkit', webkit, 8093], ['chromium', chrom
         expect(ka.wanted).toBe(false);
       }
       // Every downloaded song's album cover is kept.
-      expect(await page.evaluate(async () => { const r = await (await caches.open('slopify-offline')).match(`/offline/${JSON.parse(localStorage.getItem('slopify.session') || '{}').userId}/library.json`); const lib = await r!.json(); return Object.values(lib.tracks).every((t: any) => t.cover); })).toBe(true);
+      expect(await page.evaluate(async () => { const r = await (await caches.open('musilient-offline')).match(`/offline/${JSON.parse(localStorage.getItem('musilient.session') || '{}').userId}/library.json`); const lib = await r!.json(); return Object.values(lib.tracks).every((t: any) => t.cover); })).toBe(true);
       // And the lyrics of every downloaded song that has some, in this
       // account's kept API answers (sw.js).
       const lyr = await page.evaluate(async () => {
-        const uid = JSON.parse(localStorage.getItem('slopify.session') || '{}').userId;
-        const lib = await (await (await caches.open('slopify-offline')).match(`/offline/${uid}/library.json`))!.json();
-        const kept = new Set((await (await caches.open(`slopify-api-${uid}`)).keys()).map((k) => new URL(k.url).pathname));
+        const uid = JSON.parse(localStorage.getItem('musilient.session') || '{}').userId;
+        const lib = await (await (await caches.open('musilient-offline')).match(`/offline/${uid}/library.json`))!.json();
+        const kept = new Set((await (await caches.open(`musilient-api-${uid}`)).keys()).map((k) => new URL(k.url).pathname));
         return Object.keys(lib.tracks).map((id) => [id, kept.has(`/api/lyrics/${id}`)] as const);
       });
       const has = await Promise.all(lyr.map(async ([id]) => (await page.request.get(`/api/lyrics/${id}`, { headers: { authorization: `Bearer ${tok}` } })).ok()));
@@ -82,18 +82,18 @@ for (const [name, engine, port] of [['webkit', webkit, 8093], ['chromium', chrom
       expect(lyr.filter(([, k], i) => has[i] && !k).map(([id]) => id)).toEqual([]);
       // A download cut short (one song gone) is finished on the next start.
       await page.evaluate(async () => {
-        const c = await caches.open('slopify-offline'); const lib = await (await c.match(`/offline/${JSON.parse(localStorage.getItem('slopify.session') || '{}').userId}/library.json`))!.json();
+        const c = await caches.open('musilient-offline'); const lib = await (await c.match(`/offline/${JSON.parse(localStorage.getItem('musilient.session') || '{}').userId}/library.json`))!.json();
         const id = Object.keys(lib.tracks)[0]; await c.delete(lib.tracks[id].file); lib.tracks[id].file = null;
-        await c.put(`/offline/${JSON.parse(localStorage.getItem('slopify.session') || '{}').userId}/library.json`, new Response(JSON.stringify(lib), { headers: { 'Content-Type': 'application/json' } }));
+        await c.put(`/offline/${JSON.parse(localStorage.getItem('musilient.session') || '{}').userId}/library.json`, new Response(JSON.stringify(lib), { headers: { 'Content-Type': 'application/json' } }));
       });
       await page.reload(); await waitForLibrary(page);
       await page.locator('.card, .shortcut', { hasText: 'First Light' }).first().click();
       await expect(page.locator('.trackrow').first()).toBeVisible({ timeout: 15000 });
       await expect(page.locator('.trackrow .dl-mark')).toHaveCount(n, { timeout: 30000 });
-      const types = await page.evaluate(async () => { const c = await caches.open('slopify-offline'); const ks = (await c.keys()).filter((k) => k.url.includes('/offline/song/')); return [...new Set(await Promise.all(ks.map(async (k) => (await c.match(k))!.headers.get('content-type'))))]; });
+      const types = await page.evaluate(async () => { const c = await caches.open('musilient-offline'); const ks = (await c.keys()).filter((k) => k.url.includes('/offline/song/')); return [...new Set(await Promise.all(ks.map(async (k) => (await c.match(k))!.headers.get('content-type'))))]; });
       expect(types).toEqual([lossless ? 'audio/mpeg' : 'audio/mp4']);
       // The worker keeps a copy of the app.
-      await expect.poll(() => page.evaluate(async () => (await (await caches.open('slopify-app-shell')).keys()).length), { timeout: 15000 }).toBeGreaterThan(1);
+      await expect.poll(() => page.evaluate(async () => (await (await caches.open('musilient-app-shell')).keys()).length), { timeout: 15000 }).toBeGreaterThan(1);
 
       // --- no connection ---
       await stop(server);
@@ -169,7 +169,7 @@ for (const [name, sw, port] of [['web app', 'allow', 8095], ['phone app, no serv
   test(`car: Liked Songs and the library open from the kept copy when the server hangs (${name})`, async ({ isMobile }) => {
     test.skip(!!isMobile, 'its own context');
     test.setTimeout(180000);
-    const dataDir = `/tmp/slopify-e2e-car-${port}`;
+    const dataDir = `/tmp/musilient-e2e-car-${port}`;
     fs.rmSync(dataDir, { recursive: true, force: true });
     const server = await startServer(port + 1, dataDir);
     const proxy = await hangingProxy(port, port + 1);
@@ -178,7 +178,7 @@ for (const [name, sw, port] of [['web app', 'allow', 8095], ['phone app, no serv
     try {
       let page = await context.newPage();
       await login(page); await waitForLibrary(page);
-      const tok = await page.evaluate(() => JSON.parse(localStorage.getItem('slopify.session') || '{}').token || '');
+      const tok = await page.evaluate(() => JSON.parse(localStorage.getItem('musilient.session') || '{}').token || '');
       const h = { authorization: `Bearer ${tok}` };
       const album = (await (await page.request.get('/api/albums', { headers: h })).json()).items.find((a: any) => a.name === 'First Light');
       const ids = (await (await page.request.get(`/api/albums/${album.id}`, { headers: h })).json()).tracks.map((t: any) => t.id).slice(0, 3);
@@ -194,7 +194,7 @@ for (const [name, sw, port] of [['web app', 'allow', 8095], ['phone app, no serv
       const liked = page.locator('.shortcut, .libitem', { hasText: 'Liked Songs' }).first();
       await liked.click();
       await expect(page.locator('.trackrow')).toHaveCount(3, { timeout: 15000 });
-      if (sw === 'allow') await expect.poll(() => page.evaluate(async () => (await caches.keys()).some((k) => k.startsWith('slopify-api-'))), { timeout: 15000 }).toBe(true);
+      if (sw === 'allow') await expect.poll(() => page.evaluate(async () => (await caches.keys()).some((k) => k.startsWith('musilient-api-'))), { timeout: 15000 }).toBe(true);
       await page.waitForTimeout(1500); // the rows are kept a moment after they show
 
       // The connection goes; the app is killed and opened again.

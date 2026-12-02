@@ -37,7 +37,7 @@ export function search(targets: string[], iface: string | undefined, ms = 3000):
     sock.bind(0, iface, () => {
       try { if (iface) sock.setMulticastInterface(iface); } catch { /* default route */ }
       for (const st of targets) {
-        const m = Buffer.from(`M-SEARCH * HTTP/1.1\r\nHOST: ${SSDP_ADDR}:${SSDP_PORT}\r\nMAN: "ssdp:discover"\r\nMX: 2\r\nST: ${st}\r\nUSER-AGENT: Slopify UPnP/1.1\r\n\r\n`);
+        const m = Buffer.from(`M-SEARCH * HTTP/1.1\r\nHOST: ${SSDP_ADDR}:${SSDP_PORT}\r\nMAN: "ssdp:discover"\r\nMX: 2\r\nST: ${st}\r\nUSER-AGENT: Musilient UPnP/1.1\r\n\r\n`);
         // Twice: UDP on WiFi drops packets, and a renderer that misses one search is gone for a minute.
         sock.send(m, SSDP_PORT, SSDP_ADDR, () => {});
         setTimeout(() => { try { sock.send(m, SSDP_PORT, SSDP_ADDR, () => {}); } catch { /* closed */ } }, 400);

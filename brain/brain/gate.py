@@ -1,5 +1,5 @@
 """May the brain do heavy work (listen to songs, retrain) right now? By the
-household's rules from Slopify. Answering what plays next is never held: it
+household's rules from Musilient. Answering what plays next is never held: it
 takes milliseconds and next to no memory."""
 import shutil, subprocess, time, datetime as dt
 
@@ -35,7 +35,7 @@ class Burst:
         self.start = None
 
 def blocked(r, *, hour, listening, others_gb, encoding, burst, now):
-    """None when heavy work may go on, else why not, in words for Slopify."""
+    """None when heavy work may go on, else why not, in words for Musilient."""
     f, t = r["fromHour"], r["toHour"]
     if not in_hours(f, t, hour):
         return f"waiting for {f:02d}:00 (works {f:02d}:00 to {t:02d}:00)"

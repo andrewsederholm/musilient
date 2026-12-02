@@ -9,7 +9,7 @@ const nowTitle = (p: Page) => p.evaluate(() => (document.querySelector('.player'
 
 async function device(browser: Browser, phone: boolean) {
   const ctx = await browser.newContext(phone
-    ? { viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 SlopifyMobile/0.1' }
+    ? { viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 MusilientMobile/0.1' }
     : { viewport: { width: 1400, height: 900 } });
   const page = await ctx.newPage();
   await login(page); await waitForLibrary(page);
@@ -60,7 +60,7 @@ test('the desktop picks songs for the phone that is playing', async ({ browser }
 
   // Each shows up under a name of its own, not "Web Player (n)".
   const names = await desk.evaluate(async () => {
-    const tok = JSON.parse(localStorage.getItem('slopify.session') || '{}').token;
+    const tok = JSON.parse(localStorage.getItem('musilient.session') || '{}').token;
     const r = await (await fetch('/api/session', { headers: { authorization: `Bearer ${tok}` } })).json();
     return r.clients.map((c: any) => c.name);
   });
@@ -75,7 +75,7 @@ test('a phone picks a song from Liked Songs for the laptop that is playing', asy
   const phone = await device(browser, true);
   // Like every track, so Liked Songs has a list to pick from.
   await phone.evaluate(async () => {
-    const tok = JSON.parse(localStorage.getItem('slopify.session') || '{}').token;
+    const tok = JSON.parse(localStorage.getItem('musilient.session') || '{}').token;
     const h = { authorization: `Bearer ${tok}` };
     const r = await (await fetch('/api/search?q=a&limit=50', { headers: h })).json();
     for (const t of r.tracks || []) await fetch(`/api/likes/${t.id}`, { method: 'PUT', headers: h });
@@ -135,7 +135,7 @@ test('closing the phone app never pauses the laptop; a lock-screen pause still d
   await expect.poll(() => phone.evaluate(() => typeof (window as any).__ms.pause), { timeout: 10000 }).toBe('function');
   await expect.poll(() => phone.evaluate(() => navigator.mediaSession.playbackState), { timeout: 10000 }).toBe('playing');
   // iOS pauses the stand-in session as the app closes: dropped.
-  await phone.evaluate(() => { (window as any).__ms.pause(); window.dispatchEvent(new CustomEvent('slopify:appstate', { detail: { state: 'background' } })); });
+  await phone.evaluate(() => { (window as any).__ms.pause(); window.dispatchEvent(new CustomEvent('musilient:appstate', { detail: { state: 'background' } })); });
   await phone.waitForTimeout(1600);
   expect(sent).toEqual([]);
   // A real lock-screen pause: reaches the laptop a moment later, as a pause.
@@ -170,9 +170,9 @@ test('the 2-hour hold: a lock-screen pause never starts the paused music; its pl
   test.skip(info.project.name !== 'chromium', 'two devices of its own');
   const desk = await device(browser, false);
   // The iPhone app: its user agent and the shell's flag, so the hold applies.
-  const pctx = await browser.newContext({ viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 SlopifyMobile/0.1' });
+  const pctx = await browser.newContext({ viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 MusilientMobile/0.1' });
   await pctx.addInitScript(() => {
-    (window as any).slopifyShell = { deviceName: 'Test iPhone', deviceForm: 'phone', platform: 'ios', version: 'test' };
+    (window as any).musilientShell = { deviceName: 'Test iPhone', deviceForm: 'phone', platform: 'ios', version: 'test' };
     const ms = navigator.mediaSession as any; const handlers: Record<string, any> = {};
     (window as any).__ms = handlers;
     const orig = ms.setActionHandler.bind(ms);
@@ -191,7 +191,7 @@ test('the 2-hour hold: a lock-screen pause never starts the paused music; its pl
   await desk.locator('.player button[title="Pause"]').first().click();
   await expect.poll(() => phone.evaluate(() => navigator.mediaSession.playbackState), { timeout: 10000 }).toBe('paused');
   // iOS pauses the stand-in as the app closes: must not start the laptop.
-  await phone.evaluate(() => { (window as any).__ms.pause(); window.dispatchEvent(new CustomEvent('slopify:appstate', { detail: { state: 'background' } })); });
+  await phone.evaluate(() => { (window as any).__ms.pause(); window.dispatchEvent(new CustomEvent('musilient:appstate', { detail: { state: 'background' } })); });
   await phone.waitForTimeout(1600);
   expect(sent).toEqual([]);
   // A pause while the music is paused elsewhere (iOS sends the stand-in one

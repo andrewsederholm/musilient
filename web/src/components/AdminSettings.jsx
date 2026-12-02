@@ -348,7 +348,7 @@ export function AdminSettings({ jf, me, notify, phone = false }) {
           </ul>
         )}
         <div className="settings-actions">
-          <button type="button" className="primary" disabled={!!busy} onClick={() => run(t('Could not make invite'), async () => { const r = await jf.createInvite(); setInvite({ ...r, url: `${window.slopifyShell?.main ? linkBase() : jf.baseUrl}/?invite=${encodeURIComponent(r.code)}` }); })}>{t('New invite link')}</button>
+          <button type="button" className="primary" disabled={!!busy} onClick={() => run(t('Could not make invite'), async () => { const r = await jf.createInvite(); setInvite({ ...r, url: `${window.musilientShell?.main ? linkBase() : jf.baseUrl}/?invite=${encodeURIComponent(r.code)}` }); })}>{t('New invite link')}</button>
           {invite && (
             <>
               <input className="settings-input" readOnly value={invite.url} onFocus={(e) => e.target.select()} />

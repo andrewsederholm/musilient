@@ -54,7 +54,7 @@ describe('a speaker on its own', () => {
     expect(s.get('bluos:hall')?.state).toBe('pause');
     await expect(s.playInput('bluos:hall', 'Vinyl')).rejects.toThrow(/no input called Vinyl/);
   });
-  it('an input takes the speaker away from the Slopify music on it', async () => {
+  it('an input takes the speaker away from the Musilient music on it', async () => {
     const p = new ServerPlayer('u', {
       db: { prepare: () => ({ get: () => undefined, run: () => {}, all: () => [] }) } as any,
       discovery: discovery(), publicUrl: 'http://music', token: () => 't', log: () => {}, claim: () => {}, reportQueue: () => {}, report: () => {},

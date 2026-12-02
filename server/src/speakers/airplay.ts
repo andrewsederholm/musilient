@@ -162,7 +162,7 @@ export class AirPlayTransport implements Transport {
     const bin = airplayConfig.binary;
     if (!bin) throw new Error('AirPlay needs the cliairplay program (bundled in the Docker image; set CLIAIRPLAY to its path otherwise)');
     this.gone = false; this.anchored = false; this.errors = [];
-    this.pipePath = path.join(os.tmpdir(), `slopify-airplay-${process.pid}-${randomBytes(4).toString('hex')}`);
+    this.pipePath = path.join(os.tmpdir(), `musilient-airplay-${process.pid}-${randomBytes(4).toString('hex')}`);
     await new Promise<void>((resolve, reject) => execFile('mkfifo', [this.pipePath], (e) => (e ? reject(e) : resolve())));
     const args = cliArgs(this.device, this.pipePath, airplayConfig.credentials(this.device.id), airplayConfig.password?.(this.device.id) ?? null);
     const proc = spawn(bin, args, { stdio: ['pipe', 'pipe', 'pipe'] });

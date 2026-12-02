@@ -9,9 +9,9 @@ import { parseLrc } from './lyrics.js';
 // run on their own copy of the fixtures: the shared ones stay pristine for
 // the next run (this used to fail every second `vitest run`).
 const FIXTURES = path.resolve(process.env.MUSIC_DIR || path.join(process.cwd(), '..', 'fixtures', 'music'));
-const MUSIC = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-enrich-lib-'));
+const MUSIC = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-enrich-lib-'));
 fs.cpSync(FIXTURES, MUSIC, { recursive: true });
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-enrich-'));
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-enrich-'));
 
 // A fake LrcLib: exact get answers for "River" titles with synced lyrics,
 // search finds a plain-only candidate within 3 s for "Signal" titles, marks
@@ -57,8 +57,8 @@ describe('enrichment: lyrics for every song', () => {
 });
 
 describe('fetched extras land in the library (saveToLibrary)', () => {
-  const lib = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-savelib-'));
-  const data = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-savedata-'));
+  const lib = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-savelib-'));
+  const data = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-savedata-'));
   const db = openDb(data);
   beforeAll(async () => {
     fs.cpSync(MUSIC, lib, { recursive: true });
@@ -101,7 +101,7 @@ describe('fetched extras land in the library (saveToLibrary)', () => {
   it('of several Deezer artists with the exact name, the one with the most fans is taken', async () => {
     const sharp = (await import('sharp')).default;
     const jpg = await sharp({ create: { width: 64, height: 64, channels: 3, background: { r: 10, g: 20, b: 30 } } }).jpeg().toBuffer();
-    const d2 = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-samename-'));
+    const d2 = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-samename-'));
     const db2 = openDb(d2);
     db2.exec("INSERT INTO artists (id, name, sort_name, track_count) VALUES ('dr','Drake','drake',369)");
     const deezer: Fetcher = async () => ({ status: 200, json: async () => ({ data: [
@@ -131,7 +131,7 @@ describe('fetched extras land in the library (saveToLibrary)', () => {
 });
 
 describe('external failures are never cached and burn no tries', () => {
-  const data = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-fail-'));
+  const data = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-fail-'));
   const db = openDb(data);
   const cacheRows = (like: string) => (db.prepare('SELECT COUNT(*) n FROM ext_cache WHERE k LIKE ?').get(like) as any).n;
 
@@ -206,7 +206,7 @@ describe('parseLrc with mixed timed and plain lines', () => {
 });
 
 describe('enrichment: lyrics LrcLib does not have', () => {
-  const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-lyricsrc-')));
+  const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-lyricsrc-')));
   const add = (id: string, title: string, artist: string, ms: number) => {
     db.prepare("INSERT OR IGNORE INTO albums (id, name, artist, dir, added_at, sort_name) VALUES ('al', 'Single', ?, 'al', 1, 'Single')").run(artist);
     db.prepare(`INSERT INTO tracks (id, path, mtime, size, title, artist, artists, artist_ids, album_id, album, album_artist, added_at, duration_ms)
@@ -243,7 +243,7 @@ describe('enrichment: lyrics LrcLib does not have', () => {
 });
 
 describe('enrichment: a lyrics site that blocks us', () => {
-  const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-lyricblock-')));
+  const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-lyricblock-')));
   db.prepare("INSERT INTO albums (id, name, artist, dir, added_at, sort_name) VALUES ('al', 'Single', 'Band', 'al', 1, 'Single')").run();
   for (let i = 0; i < 8; i++) db.prepare(`INSERT INTO tracks (id, path, mtime, size, title, artist, artists, artist_ids, album_id, album, album_artist, added_at, duration_ms)
     VALUES (?, ?, 1, 1, ?, 'Band', '["Band"]', '[]', 'al', 'Single', 'Band', 1, 100000)`).run(`t${i}`, `/nowhere/t${i}.flac`, `Song ${i}`);

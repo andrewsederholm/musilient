@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Please report security problems privately, through GitHub's
-[private vulnerability reporting](https://github.com/lukasbaxter/slopify/security/advisories/new),
+[private vulnerability reporting](https://github.com/andrewsederholm/musilient/security/advisories/new),
 not in a public issue. Include what you found, how to reproduce it and the
 version (Settings › About, or the image tag).
 
@@ -12,7 +12,7 @@ and credited to you in the advisory, unless you would rather not be named.
 
 ## Supported versions
 
-Only the latest release gets security fixes. Slopify updates in place (the
+Only the latest release gets security fixes. Musilient updates in place (the
 database migrates itself), so staying current is the way to stay safe.
 
 ## Running it safely

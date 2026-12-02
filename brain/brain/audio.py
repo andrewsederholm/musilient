@@ -1,9 +1,9 @@
 """How each song sounds: a CLAP embedding (audio and text share one space, so
 "rainy Sunday morning" can be compared with a song). Two 10 s clips per song,
-at 35% and 70% of it (an intro says little), read from Slopify by byte range.
+at 35% and 70% of it (an intro says little), read from Musilient by byte range.
 A song that will not decode is remembered with the error: the maintainer
 report lists them (a damaged file on the NAS). One that could not be fetched
-(Slopify restarting, the network) is not: it is tried again later."""
+(Musilient restarting, the network) is not: it is tried again later."""
 import gc, queue, re, subprocess, threading, time
 import httpx, numpy as np, torch
 from concurrent.futures import ThreadPoolExecutor
@@ -37,22 +37,22 @@ def unload():
     if _model is not None:
         _model = None; gc.collect(); device.free_cache()
 
-def slopify_up():
+def musilient_up():
     try:
-        return httpx.get(f"{config.SLOPIFY_URL}/healthz", timeout=5).status_code == 200
+        return httpx.get(f"{config.MUSILIENT_URL}/healthz", timeout=5).status_code == 200
     except Exception:  # noqa: BLE001
         return False
 
 def forget_unreachable():
     """Songs recorded as failed because they could not be fetched (by an
-    older brain, or a Slopify restart): back in line."""
+    older brain, or a Musilient restart): back in line."""
     d = store.db()
     rows = [r[0] for r in d.execute("SELECT track_id, err FROM emb WHERE vec IS NULL").fetchall() if NETWORK.search(r[1] or "")]
     d.executemany("DELETE FROM emb WHERE track_id = ?", [(t,) for t in rows]); d.commit()
     return len(rows)
 
 def clip(track_id, start_s, secs=10):
-    url = f"{config.SLOPIFY_URL}/api/brain/audio/{track_id}"
+    url = f"{config.MUSILIENT_URL}/api/brain/audio/{track_id}"
     try:
         p = subprocess.run(["ffmpeg", "-v", "error", "-headers", f"X-Brain-Key: {config.BRAIN_KEY}\r\n", "-ss", f"{start_s:.2f}", "-t", str(secs),
                             "-i", url, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, timeout=120)
@@ -68,7 +68,7 @@ def clips_for(track_id, duration_ms):
     starts = [max(0.0, dur * f - 5) for f in (0.35, 0.7)] if dur > 25 else [0.0]
     out = [c for c in (clip(track_id, s) for s in starts) if len(c) > SR]
     if not out and starts != [0.0]:
-        # Nothing there: the length Slopify has is longer than the audio (an
+        # Nothing there: the length Musilient has is longer than the audio (an
         # MP3 whose header lies, a file cut short). Whatever the start holds.
         out = [c for c in [clip(track_id, 0.0, 20)] if len(c) > SR]
     if not out:
@@ -106,7 +106,7 @@ def run(limit=None, stop=lambda: False, progress=None):
     ready = queue.Queue(maxsize=256)
     done = failed = later = 0
     t0 = time.time()
-    cut = threading.Event()   # Slopify went away: stop asking, try later
+    cut = threading.Event()   # Musilient went away: stop asking, try later
 
     def work(row):
         tid, dur = row
@@ -115,11 +115,11 @@ def run(limit=None, stop=lambda: False, progress=None):
         try:
             ready.put((tid, clips_for(tid, dur), None))
         except Exception as e:  # noqa: BLE001 - every failure is recorded per song
-            # With Slopify down every song fails and none of them is damaged:
+            # With Musilient down every song fails and none of them is damaged:
             # stop and try later. With it up, the failure is this song's (a
             # network-looking one is recorded too, so one bad file cannot
             # stop the line; forget_unreachable gives those another go daily).
-            ready.put((tid, None, str(e)) if slopify_up() else (tid, None, None))
+            ready.put((tid, None, str(e)) if musilient_up() else (tid, None, None))
 
     def feeder():
         with ThreadPoolExecutor(config.EMBED_WORKERS) as ex:

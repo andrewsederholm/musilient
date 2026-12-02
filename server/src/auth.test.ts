@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import { buildServer } from './app.js';
 
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-auth-'));
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-auth-'));
 let app: Awaited<ReturnType<typeof buildServer>>;
 beforeAll(async () => { app = await buildServer({ dataDir: DATA }); });
 afterAll(async () => { await app.close(); });

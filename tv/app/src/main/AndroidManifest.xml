@@ -4,7 +4,7 @@
     <uses-feature android:name="android.software.leanback" android:required="true" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <application
-        android:label="Slopify"
+        android:label="Musilient"
         android:icon="@drawable/banner"
         android:banner="@drawable/banner"
         android:allowBackup="false"

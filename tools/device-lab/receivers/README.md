@@ -1,6 +1,6 @@
 # Lab receivers
 
-Real third-party receivers for testing Slopify casting, running on a Linux lab host with no sound output.
+Real third-party receivers for testing Musilient casting, running on a Linux lab host with no sound output.
 
 | Receiver | Software | Name | Ports |
 |---|---|---|---|
@@ -10,13 +10,13 @@ Real third-party receivers for testing Slopify casting, running on a Linux lab h
 
 All three bind and advertise on the interface of the default route (override with `LAB_IFACE`). Names, ports and the
 password can be changed with env vars, see the top of `run.sh`. The DLNA UDN is generated once per host and kept in
-`~/apps/slopify-lab/receivers/run/dlna.uuid`. `run.sh status` prints the current addresses, UDN and ports.
+`~/apps/musilient-lab/receivers/run/dlna.uuid`. `run.sh status` prints the current addresses, UDN and ports.
 
 ## Files
 
-- `build.sh` builds everything into `~/apps/slopify-lab/receivers/` on the lab host. Idempotent. Run it on the
+- `build.sh` builds everything into `~/apps/musilient-lab/receivers/` on the lab host. Idempotent. Run it on the
   lab host, or from the Mac with `LAB_HOST=user@host` (env or `lab.env`, see `lab.env.example`); from the Mac it
-  rsyncs this directory to `~/apps/slopify-lab/receivers/tools` and builds there over ssh.
+  rsyncs this directory to `~/apps/musilient-lab/receivers/tools` and builds there over ssh.
 - `run.sh start|stop|restart|status [dlna|airplay|airplay-pw|all]`, `run.sh logs <receiver> [n]`. Works on the lab
   host or from the Mac (same `LAB_HOST` rule).
 - `pcm_rms.py` logs one line per second of the PCM a receiver actually renders.
@@ -27,7 +27,7 @@ password can be changed with env vars, see the top of `run.sh`. The DLNA UDN is 
 ## Layout on the lab host
 
 ```
-~/apps/slopify-lab/receivers/
+~/apps/musilient-lab/receivers/
   prefix/     gmediarender, shairport-sync, autotools, libconfig
   sysroot/    -dev headers and a few binaries (ffmpeg, gst-launch, gst-libav) unpacked from apt-get download
   venv/       python 3.12 + pyatv (via uv; the system python has no pip)
@@ -67,7 +67,7 @@ python3 dlna_test.py --file tone.mp3 --serve-mode plain  # ignores Range, like p
 python3 dlna_test.py --file tone.mp3 --serve-mode nolength
 
 # AirPlay, on the lab host (needs the venv)
-cd ~/apps/slopify-lab/receivers
+cd ~/apps/musilient-lab/receivers
 venv/bin/python -I tools/airplay_test.py --file media/tone-60s.mp3 --artwork media/cover.jpg
 venv/bin/python -I tools/airplay_test.py --name "Lab AirPlay Locked" --file media/tone-60s.mp3 --expect-auth-failure
 venv/bin/python -I tools/airplay_test.py --name "Lab AirPlay Locked" --file media/tone-60s.mp3 --password labpass

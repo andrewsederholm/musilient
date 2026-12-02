@@ -1,4 +1,4 @@
-// Slopify in real Chrome on the Android phone emulator, driven over the
+// Musilient in real Chrome on the Android phone emulator, driven over the
 // DevTools protocol (adb forward to chrome_devtools_remote, Playwright
 // connectOverCDP). Signs in, plays an album, then checks what Android sees:
 // the <audio> element, navigator.mediaSession, the system media session and
@@ -94,7 +94,7 @@ const pause = page.locator('.player button[title="Pause"], .player button[aria-l
 check('player shows Pause after a tap', await pause.waitFor({ timeout: 20000 }).then(() => true, () => false));
 
 const audioState = () => page.evaluate(() => {
-  const a = window.__slopifyAudio?.() || {}; const el = a.active;
+  const a = window.__musilientAudio?.() || {}; const el = a.active;
   const ms = navigator.mediaSession; const md = ms?.metadata;
   return {
     el: el ? { paused: el.paused, t: Math.round(el.currentTime * 10) / 10, dur: Math.round((el.duration || 0) * 10) / 10, readyState: el.readyState, muted: el.muted, volume: el.volume, track: el.dataset.track || null, src: (el.currentSrc || '').replace(location.origin, '').slice(0, 80) } : null,
@@ -194,7 +194,7 @@ if (item) {
   const btn = await adb.tapText(/^(Install|Add)$/i, { tries: 4, wait: 1000 });
   await sleep(6000);
   const webapks = adb.sh('pm list packages').split('\n').filter((l) => l.includes('webapk'));
-  const shortcuts = adb.sh('dumpsys shortcut | grep -iE "slopify|webapk" | head -5').trim();
+  const shortcuts = adb.sh('dumpsys shortcut | grep -iE "musilient|webapk" | head -5').trim();
   results.pwa.install = { clicked: btn?.text || null, webapksBefore, webapks, shortcuts };
   note(`install: tapped "${btn?.text || 'nothing'}"; WebAPK packages ${JSON.stringify(webapks)}; launcher shortcuts: ${shortcuts || 'none'}`);
   check('installed as a WebAPK or home-screen shortcut', webapks.length > webapksBefore.length || shortcuts, { webapks, shortcuts });
@@ -218,7 +218,7 @@ const avatar404 = failed.filter((f) => /\/avatar/.test(f));
 if (avatar404.length) note(`avatar 404s (no picture set): ${avatar404.length}`);
 const realErrors = errors.filter((e) => !/ResizeObserver/.test(e) && !(avatar404.length && /status of 404/.test(e)) && !/Failed to install WebAPK/.test(e));
 check('no page errors', realErrors.length === 0, realErrors.slice(0, 10));
-results.mediaLog = await page.evaluate(() => (window.__slopifyMediaLog || []).slice(-60)).catch(() => []);
+results.mediaLog = await page.evaluate(() => (window.__musilientMediaLog || []).slice(-60)).catch(() => []);
 results.screenshots = pngs;
 results.failed = results.checks.filter((c) => !c.ok).map((c) => c.name);
 writeJson(path.join(out, 'phone-chrome.json'), results);

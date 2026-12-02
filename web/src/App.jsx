@@ -2,7 +2,7 @@ import LyricSyncStatus from './components/LyricSyncStatus.jsx';
 import { clientIdentity } from './api/deviceName.js';
 import { resumeLyricJobs, useLyricJobs } from './api/lyricsync.js';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Slopify, loadSession, persistSession, clearSession } from './api/slopify.js';
+import { Musilient, loadSession, persistSession, clearSession } from './api/musilient.js';
 import { usePlayer, mediaLog } from './player/usePlayer.js';
 import { SessionLink } from './api/session.js';
 import GeneratePlaylist from './components/GeneratePlaylist.jsx';
@@ -28,13 +28,13 @@ import { addTracksToPlaylist, addedToast } from './api/playlistAdd.js';
 
 // The browser build is same-origin. The desktop app has no server of its
 // own: its sign-in form asks for yours (empty in release builds; a self-built
-// app can suggest one with VITE_SLOPIFY_SERVER) and remembers the one signed
+// app can suggest one with VITE_MUSILIENT_SERVER) and remembers the one signed
 // in to.
 const IS_DESKTOP = typeof window !== 'undefined' && !!window.conduit;
 // iPhone and iPad, in Safari, the home-screen web app or the phone app's WebView.
 const IS_IOS = typeof navigator !== 'undefined' && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 const DEFAULT_SERVER = IS_DESKTOP
-  ? (import.meta.env.VITE_SLOPIFY_SERVER || '')
+  ? (import.meta.env.VITE_MUSILIENT_SERVER || '')
   : window.location.origin;
 
 // The first password: the server refuses every request but this one (and
@@ -76,7 +76,7 @@ function ChangePassword({ jf, onDone }) {
 }
 
 // The desktop form's address as typed, made into the one that answers. A
-// probe, so no password goes anywhere before a Slopify server has answered.
+// probe, so no password goes anywhere before a Musilient server has answered.
 async function findServer(typed) {
   const tries = addressTries(typed);
   if (!tries.length) throw new Error(t('That server address doesn’t look right. Try something like music.example.com.'));
@@ -84,7 +84,7 @@ async function findServer(typed) {
     try { return (await (await fetch(`${u}/api/healthz`, { signal: AbortSignal.timeout(6000) })).json())?.ok === true; } catch { return false; }
   };
   const ok = await Promise.all(tries.map(probe));
-  if (!ok.includes(true)) throw new Error(t('No Slopify server answered at {host}. Check the address, and that this computer can reach it.', { host: hostLabel(tries[0]) }));
+  if (!ok.includes(true)) throw new Error(t('No Musilient server answered at {host}. Check the address, and that this computer can reach it.', { host: hostLabel(tries[0]) }));
   return tries[ok.indexOf(true)];
 }
 
@@ -101,11 +101,11 @@ function Login({ onConnected }) {
   const [tryingDemo, setTryingDemo] = useState(!invite && !IS_DESKTOP);
   useEffect(() => {
     if (!tryingDemo) return;
-    Slopify.demo(DEFAULT_SERVER)
+    Musilient.demo(DEFAULT_SERVER)
       .then((jf) => { if (!jf) return setTryingDemo(false); persistSession({ baseUrl: jf.baseUrl, token: jf.token, userId: jf.userId }); onConnected(jf); })
       .catch(() => setTryingDemo(false));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  if (tryingDemo) return <div className="boot">{t('Starting Slopify...')}</div>;
+  if (tryingDemo) return <div className="boot">{t('Starting Musilient...')}</div>;
   if (needPw) return <ChangePassword jf={needPw} onDone={() => onConnected(needPw)} />;
 
   const submit = async (e) => {
@@ -119,7 +119,7 @@ function Login({ onConnected }) {
         if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || `${r.status}`);
         window.history.replaceState(null, '', window.location.pathname);
       }
-      const jf = await Slopify.login(server, username.trim(), password);
+      const jf = await Musilient.login(server, username.trim(), password);
       persistSession({ baseUrl: jf.baseUrl, token: jf.token, userId: jf.userId });
       // The first admin login (admin / admin) may do nothing else until a new
       // password is chosen: the server refuses every other request. Ask here.
@@ -138,13 +138,13 @@ function Login({ onConnected }) {
         <div className="login-mark" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="40" height="40" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.6 14.4a.62.62 0 0 1-.86.2c-2.35-1.43-5.3-1.76-8.78-.96a.62.62 0 1 1-.28-1.22c3.8-.87 7.07-.5 9.7 1.12.3.18.4.57.22.86zm1.23-2.73a.78.78 0 0 1-1.07.26c-2.69-1.65-6.79-2.13-9.97-1.17a.78.78 0 1 1-.45-1.5c3.64-1.1 8.16-.57 11.24 1.33.37.23.48.71.25 1.08zm.1-2.85C14.7 9.16 9.4 8.98 6.32 9.92a.94.94 0 1 1-.55-1.8c3.54-1.07 9.41-.87 13.13 1.34a.94.94 0 0 1-.96 1.62z" /></svg>
         </div>
-        <h1>Slopify</h1>
+        <h1>Musilient</h1>
         <p className="login-sub">{t('Your library, on any speaker in the house.')}</p>
         {IS_DESKTOP && (
           <label>
             {t('Server')}
             <input value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} placeholder="music.example.com" spellCheck="false" autoCapitalize="none" autoCorrect="off" />
-            <span className="login-hint">{t('With or without https:// in front. Slopify works it out.')}</span>
+            <span className="login-hint">{t('With or without https:// in front. Musilient works it out.')}</span>
           </label>
         )}
         <label>
@@ -549,7 +549,7 @@ export default function App() {
   useEffect(() => {
     const saved = loadSession();
     if (saved) {
-      const client = new Slopify(saved);
+      const client = new Musilient(saved);
       setJf(client);
       // Paint instantly from the last run's data; the fetch below refreshes it.
       const alb = client.persisted('albums'); if (alb) setAlbums(alb);
@@ -593,8 +593,8 @@ export default function App() {
     load();
     // The service worker answered from its kept copy and the server's turned out different.
     const onFresh = (e) => { if (e.detail === '/api/likes') { clearTimeout(timer); load(); } };
-    window.addEventListener('slopify:fresh', onFresh);
-    return () => { alive = false; clearTimeout(timer); window.removeEventListener('slopify:fresh', onFresh); };
+    window.addEventListener('musilient:fresh', onFresh);
+    return () => { alive = false; clearTimeout(timer); window.removeEventListener('musilient:fresh', onFresh); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [jf, prefs.likedAt ? 1 : 0]);
   useEffect(() => {
@@ -651,8 +651,8 @@ export default function App() {
       else if (p === '/api/likes/albums') loadSaved();
       else if (p === '/api/likes/artists') loadFollowed();
     };
-    window.addEventListener('slopify:fresh', onFresh);
-    return () => { alive = false; window.removeEventListener('slopify:fresh', onFresh); };
+    window.addEventListener('musilient:fresh', onFresh);
+    return () => { alive = false; window.removeEventListener('musilient:fresh', onFresh); };
   }, [jf]);
 
   const syncing = useLyricJobs();
@@ -665,8 +665,8 @@ export default function App() {
   // finishing) toast through here: a string, or { text, ms }.
   useEffect(() => {
     const on = (e) => { const d = e.detail; if (!d) return; if (typeof d === 'string') notify(d); else notify(String(d.text), d.ms); };
-    window.addEventListener('slopify:toast', on);
-    return () => window.removeEventListener('slopify:toast', on);
+    window.addEventListener('musilient:toast', on);
+    return () => window.removeEventListener('musilient:toast', on);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const refreshPlaylists = async () => {
@@ -771,8 +771,8 @@ export default function App() {
   // A 401 from any call, or the socket refusing the token: back to the form.
   useEffect(() => {
     const onLost = () => { if (jf) signOutRef.current(); };
-    window.addEventListener('slopify:unauthorized', onLost);
-    return () => window.removeEventListener('slopify:unauthorized', onLost);
+    window.addEventListener('musilient:unauthorized', onLost);
+    return () => window.removeEventListener('musilient:unauthorized', onLost);
   }, [jf]);
 
   const goView = (v) => { setDetailRaw(null); setSeeAllRaw(null); setView(v); pushEntry({ view: v, detail: null, seeAll: null }); };
@@ -1067,8 +1067,8 @@ export default function App() {
   // A Spotify import added playlists, likes and saved albums.
   useEffect(() => {
     const on = () => { refreshPlaylists(); player.relay?.sendPrefs?.({ _libraryChanged: Date.now() }); };
-    window.addEventListener('slopify:librarychanged', on);
-    return () => window.removeEventListener('slopify:librarychanged', on);
+    window.addEventListener('musilient:librarychanged', on);
+    return () => window.removeEventListener('musilient:librarychanged', on);
   });
 
   const onCreatePlaylist = async (name, firstTrack = null) => {
@@ -1121,7 +1121,7 @@ export default function App() {
       notify(addedToast(pl.Name, added, skipped));
       if (!added) return;
       // Refreshes the playlists here and tells the account's other devices.
-      window.dispatchEvent(new CustomEvent('slopify:librarychanged'));
+      window.dispatchEvent(new CustomEvent('musilient:librarychanged'));
       // If that playlist is open, show the new row.
       if (detail?.item?.Id === pl.Id) {
         const { items } = await jf.playlistTracks(pl.Id);
@@ -1230,7 +1230,7 @@ export default function App() {
   // nothing; a reload that still lands on the old build (a cache in the
   // way) is not tried again for that build.
   const busyRef = useRef(false);
-  busyRef.current = (!!player.playing && !remoteSession) || (!!remoteSession && window.slopifyShell?.deviceForm !== 'tv');
+  busyRef.current = (!!player.playing && !remoteSession) || (!!remoteSession && window.musilientShell?.deviceForm !== 'tv');
   const busy = () => busyRef.current || !!downloading();
   const lastInputRef = useRef(Date.now());
   useEffect(() => {
@@ -1246,7 +1246,7 @@ export default function App() {
   // after 3 s once the app is sent home) and the app is suspended within
   // seconds, so a reload started then left an empty document (10 s of it in
   // the simulator, which does not even suspend) that the person came back
-  // to: the black screen when switching back to Slopify.
+  // to: the black screen when switching back to Musilient.
   const reloadable = () => (IS_IOS ? document.visibilityState === 'visible' && Date.now() - lastInputRef.current > 2 * 60000 : quiet());
   // A language picked on another device (above): at once if nothing plays
   // here, else once nothing plays and nobody is using the device.
@@ -1266,12 +1266,12 @@ export default function App() {
     if (IS_DESKTOP || !running) return undefined;
     const name = running.slice(running.lastIndexOf('assets/'));
     let want = null;
-    const tried = (() => { try { return sessionStorage.getItem('slopify.reloadedFor'); } catch { return null; } })();
+    const tried = (() => { try { return sessionStorage.getItem('musilient.reloadedFor'); } catch { return null; } })();
     let reloading = false;
     const apply = async () => {
       if (!want || busy() || !reloadable() || reloading) return;
       reloading = true;
-      try { sessionStorage.setItem('slopify.reloadedFor', want); } catch { /* private mode */ }
+      try { sessionStorage.setItem('musilient.reloadedFor', want); } catch { /* private mode */ }
       // The service worker opens its kept copy of the app: have it keep the new build first (sw.js), 20 s at most.
       const sw = navigator.serviceWorker?.controller;
       if (sw) await new Promise((r) => { const ch = new MessageChannel(); ch.port1.onmessage = r; sw.postMessage('cache-app-shell', [ch.port2]); setTimeout(r, 20000); });
@@ -1284,11 +1284,11 @@ export default function App() {
     };
     const onBuild = (e) => saw(e.detail);
     const vis = () => (document.visibilityState === 'visible' ? ask() : apply());
-    window.addEventListener('slopify:webbuild', onBuild);
+    window.addEventListener('musilient:webbuild', onBuild);
     document.addEventListener('visibilitychange', vis);
     const check = setInterval(apply, 30000);
     const poll = setInterval(ask, 10 * 60000);
-    return () => { window.removeEventListener('slopify:webbuild', onBuild); document.removeEventListener('visibilitychange', vis); clearInterval(check); clearInterval(poll); };
+    return () => { window.removeEventListener('musilient:webbuild', onBuild); document.removeEventListener('visibilitychange', vis); clearInterval(check); clearInterval(poll); };
   }, []);
   useEffect(() => {
     if (update?.status !== 'ready') return undefined;
@@ -1325,8 +1325,8 @@ export default function App() {
       }
       try { rn.postMessage(JSON.stringify({ type: 'moved', base })); } catch { /* shell gone */ }
     };
-    window.addEventListener('slopify:server', onMove);
-    return () => window.removeEventListener('slopify:server', onMove);
+    window.addEventListener('musilient:server', onMove);
+    return () => window.removeEventListener('musilient:server', onMove);
   }, []);
   useEffect(() => {
     if (!window.ReactNativeWebView) return undefined;
@@ -1341,8 +1341,8 @@ export default function App() {
     // What the shell heard and did not count as a press, for the diag report.
     const onNote = (e) => { if (e.detail?.msg) mediaLog(`shell: ${e.detail.msg}`); };
     window.addEventListener('conduit:volumestep', onStep);
-    window.addEventListener('slopify:shellnote', onNote);
-    return () => { window.removeEventListener('conduit:volumestep', onStep); window.removeEventListener('slopify:shellnote', onNote); };
+    window.addEventListener('musilient:shellnote', onNote);
+    return () => { window.removeEventListener('conduit:volumestep', onStep); window.removeEventListener('musilient:shellnote', onNote); };
   }, [player.volume, player.volumeStep]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Songs saved on the phone (api/offline.js): say when a download is done,
@@ -1386,18 +1386,18 @@ export default function App() {
         const inset = (side) => { const probe = document.createElement('div'); probe.style.cssText = `position:fixed;${side}:0;height:env(safe-area-inset-${side});`; document.body.appendChild(probe); const v = getComputedStyle(probe).height; probe.remove(); return v; };
         const sab = inset('bottom'); const sat = inset('top');
         const shim = document.documentElement.style.getPropertyValue('--ios-shim') || '0px';
-        player.relay._send({ type: 'diag', data: { standalone: window.navigator.standalone ?? window.matchMedia('(display-mode: standalone)').matches, inner: [window.innerWidth, window.innerHeight], visual: [Math.round(window.visualViewport?.width || 0), Math.round(window.visualViewport?.height || 0), Math.round(window.visualViewport?.offsetTop || 0)], screen: [window.screen.width, window.screen.height], docH: document.documentElement.clientHeight, bodyH: document.body.getBoundingClientRect().height, sab, sat, shim, keepAlive: window.__conduitKeepAliveState?.() || null, media: (window.__slopifyMediaLog || []).slice(-40), shell: window.slopifyShell?.version || null, tabbar: tb ? [Math.round(tb.top), Math.round(tb.bottom), Math.round(tb.height)] : null, ua: navigator.userAgent.slice(0, 80) } });
+        player.relay._send({ type: 'diag', data: { standalone: window.navigator.standalone ?? window.matchMedia('(display-mode: standalone)').matches, inner: [window.innerWidth, window.innerHeight], visual: [Math.round(window.visualViewport?.width || 0), Math.round(window.visualViewport?.height || 0), Math.round(window.visualViewport?.offsetTop || 0)], screen: [window.screen.width, window.screen.height], docH: document.documentElement.clientHeight, bodyH: document.body.getBoundingClientRect().height, sab, sat, shim, keepAlive: window.__conduitKeepAliveState?.() || null, media: (window.__musilientMediaLog || []).slice(-40), shell: window.musilientShell?.version || null, tabbar: tb ? [Math.round(tb.top), Math.round(tb.bottom), Math.round(tb.height)] : null, ua: navigator.userAgent.slice(0, 80) } });
       } catch { /* diagnostics only */ }
     };
     const t = setTimeout(report, 3000), t2 = setTimeout(report, 30000);
     // Back from the lock screen / another app: what the keep-alive did meanwhile.
     // And again a few seconds on: what happened right after it came back.
     const vis = () => { if (document.visibilityState === 'visible') { report(); setTimeout(report, 4000); setTimeout(report, 12000); } };
-    const appstate = (e) => { (window.__slopifyMediaLog ||= []).push(`${new Date().toISOString().slice(11, 19)} app ${e.detail?.state}`); clientLog(`app ${e.detail?.state}`); };
-    window.addEventListener('slopify:appstate', appstate);
+    const appstate = (e) => { (window.__musilientMediaLog ||= []).push(`${new Date().toISOString().slice(11, 19)} app ${e.detail?.state}`); clientLog(`app ${e.detail?.state}`); };
+    window.addEventListener('musilient:appstate', appstate);
     window.addEventListener('resize', report);
     document.addEventListener('visibilitychange', vis);
-    return () => { clearTimeout(t); clearTimeout(t2); window.removeEventListener('resize', report); document.removeEventListener('visibilitychange', vis); window.removeEventListener('slopify:appstate', appstate); };
+    return () => { clearTimeout(t); clearTimeout(t2); window.removeEventListener('resize', report); document.removeEventListener('visibilitychange', vis); window.removeEventListener('musilient:appstate', appstate); };
   }, [isMobile, player.relay]);
 
   // Test hook: drive playback/transfer from the headless test. Gated on ?debug.
@@ -1565,7 +1565,7 @@ export default function App() {
     return () => { window.removeEventListener('touchstart', down); window.removeEventListener('touchend', up); };
   }, [isMobile, fullScreen, panel]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (booting) return <div className="boot">{t('Starting Slopify...')}</div>;
+  if (booting) return <div className="boot">{t('Starting Musilient...')}</div>;
   if (!jf) return <Login onConnected={setJf} />;
   // A restored session whose first password was never chosen (the page was
   // reloaded on the way): the server answers 403 to everything else.
@@ -1663,7 +1663,7 @@ export default function App() {
                   ) : (
                     <button onClick={() => {
                       window.conduit.updates.check().then((st) => {
-                        if (st?.status === 'current') notify(t('Slopify is up to date'));
+                        if (st?.status === 'current') notify(t('Musilient is up to date'));
                         else if (st?.status === 'error') notify(t('Could not check for updates: {error}', { error: st.error }));
                       }).catch((e) => notify(t('Could not check for updates: {error}', { error: e.message })));
                     }}><MenuIco d="M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6" />{t('Check for updates')}</button>

@@ -1,4 +1,4 @@
-// Slopify on the phone: your Slopify server's web app inside a native
+// Musilient on the phone: your Musilient server's web app inside a native
 // WebView. The web app's mobile layout (bottom tabs, compact player) does the
 // rest; this shell supplies media playback permissions, the server address,
 // a screen for when the server cannot be reached, the system share sheet,
@@ -28,30 +28,30 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 import { WebView } from 'react-native-webview';
 import { VolumeManager } from 'react-native-volume-manager';
-import SlopifyMedia from './modules/slopify-media';
+import MusilientMedia from './modules/musilient-media';
 import { mediaSessionRelay } from './mediaSession';
 import { addressTries, cleanAddress, originOf } from './address';
 import { answers, askAddresses, canMoveLive, homeTryable, netKey, provesItself } from './servers';
 
 // An address a self-built app can suggest on first launch. Release builds
 // leave it empty: the public app never carries anyone's server.
-const BUILT_URL = process.env.EXPO_PUBLIC_SLOPIFY_URL || '';
-const SERVERS_KEY = 'slopify.servers'; // { main, home, homeAuto, homeOff }
-const SIGNIN_KEY = 'slopify.shellSession'; // { main, session }: the page's sign-in, for the other address
-const AUTH_KEY = 'slopify.serverKey'; // { main, userId, key, at, public }: from /api/server/addresses
-const NETS_KEY = 'slopify.homeNets'; // networks the home address answered on (netKey)
+const BUILT_URL = process.env.EXPO_PUBLIC_MUSILIENT_URL || '';
+const SERVERS_KEY = 'musilient.servers'; // { main, home, homeAuto, homeOff }
+const SIGNIN_KEY = 'musilient.shellSession'; // { main, session }: the page's sign-in, for the other address
+const AUTH_KEY = 'musilient.serverKey'; // { main, userId, key, at, public }: from /api/server/addresses
+const NETS_KEY = 'musilient.homeNets'; // networks the home address answered on (netKey)
 
 // No reachability pings: NetInfo's default checks a Google address, which
 // would be one more outside service the app talks to (docs/PRIVACY.md).
 NetInfo.configure({ reachabilityShouldRun: () => false, shouldFetchWiFiSSID: false });
 
 // Tells the shell which address is open and its sign-in, as the page starts
-// and whenever the page signs in or out (api/slopify.js persistSession /
+// and whenever the page signs in or out (api/musilient.js persistSession /
 // clearSession). A removal carries the token it removed: a stale sign-in
 // cleared on one address must not wipe the good copy from the other.
 const SIGNIN_BRIDGE = `(function () {
   if (!window.ReactNativeWebView) return;
-  var K = 'slopify.session', ls;
+  var K = 'musilient.session', ls;
   try { ls = window.localStorage; } catch (e) { return; }
   var post = function (start, was) { try { window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'signin', start: start, origin: location.origin, session: ls.getItem(K), was: was || null })); } catch (e) {} };
   var set = Storage.prototype.setItem, rem = Storage.prototype.removeItem;
@@ -67,7 +67,7 @@ const tokenOf = (raw) => sessionField(raw, 'token');
 // the share sheet: the app's own, through the bridge.
 const PAGE_HELPERS = `(function () {
   if (!window.ReactNativeWebView) return;
-  var waiting = window.__slopifyShare = {};
+  var waiting = window.__musilientShare = {};
   navigator.share = function (d) {
     d = d || {};
     return new Promise(function (res, rej) {
@@ -98,7 +98,7 @@ const DEVICE_FORM = Device.deviceType === Device.DeviceType.TABLET ? 'tablet' : 
 // Android's WebView has no navigator.mediaSession: this stand-in takes what
 // the page tells it (the same calls it makes in Safari and Chrome) to the
 // app, which puts it on the system's media session and notification
-// (modules/slopify-media), and brings the lock-screen, notification and
+// (modules/musilient-media), and brings the lock-screen, notification and
 // headset buttons back to the page's own action handlers.
 const MEDIA_SESSION = `(function () {
   if (navigator.mediaSession || !window.ReactNativeWebView) return;
@@ -110,7 +110,7 @@ const MEDIA_SESSION = `(function () {
       var msg = JSON.stringify({ type: 'mediasession', state: metadata ? state : 'none', metadata: metadata ? { title: metadata.title, artist: metadata.artist, album: metadata.album, artwork: art ? new URL(art, location.href).href : null } : null, position: position, actions: Object.keys(handlers) });
       // Straight to the playback service when the app gave the page its
       // interface: React Native holds messages while the app is hidden.
-      try { if (window.SlopifyMediaNative) window.SlopifyMediaNative.update(msg); else window.ReactNativeWebView.postMessage(msg); } catch (e) {}
+      try { if (window.MusilientMediaNative) window.MusilientMediaNative.update(msg); else window.ReactNativeWebView.postMessage(msg); } catch (e) {}
     }, 30);
   };
   window.MediaMetadata = function (o) { o = o || {}; this.title = o.title || ''; this.artist = o.artist || ''; this.album = o.album || ''; this.artwork = o.artwork || []; };
@@ -121,19 +121,19 @@ const MEDIA_SESSION = `(function () {
     setPositionState: function (p) { position = p ? { duration: p.duration, position: p.position, rate: p.playbackRate || 1, at: Date.now() } : null; post(); },
   };
   Object.defineProperty(navigator, 'mediaSession', { value: ms, configurable: true });
-  window.addEventListener('slopify:mediaaction', function (e) {
+  window.addEventListener('musilient:mediaaction', function (e) {
     var d = e.detail || {}, fn = handlers[d.action];
     if (fn) fn(d.action === 'seekto' ? { action: 'seekto', seekTime: d.seekTime } : { action: d.action });
   });
 })();`;
 // main: links others open use it, not a home address (TrackRow.jsx linkBase).
 // servers: the page may offer Settings > Server address (it posts { type: 'servers' }).
-const shellScript = (main) => `window.slopifyShell = ${JSON.stringify({ deviceName: DEVICE_NAME, deviceForm: DEVICE_FORM, platform: Platform.OS, version: process.env.EXPO_PUBLIC_SLOPIFY_SHELL || 'dev', servers: true, main: main || null })};${SIGNIN_BRIDGE}${PAGE_HELPERS}${Platform.OS === 'android' && SlopifyMedia ? MEDIA_SESSION : ''} true;`;
+const shellScript = (main) => `window.musilientShell = ${JSON.stringify({ deviceName: DEVICE_NAME, deviceForm: DEVICE_FORM, platform: Platform.OS, version: process.env.EXPO_PUBLIC_MUSILIENT_SHELL || 'dev', servers: true, main: main || null })};${SIGNIN_BRIDGE}${PAGE_HELPERS}${Platform.OS === 'android' && MusilientMedia ? MEDIA_SESSION : ''} true;`;
 
 // The page's media session to the playback service (Android; mediaSession.js).
-const mediaRelay = SlopifyMedia ? mediaSessionRelay(SlopifyMedia) : null;
-// Gives the WebView the page-side interface (SlopifyMediaBridge.kt) before it loads.
-try { SlopifyMedia?.watch?.(); } catch { /* older module */ }
+const mediaRelay = MusilientMedia ? mediaSessionRelay(MusilientMedia) : null;
+// Gives the WebView the page-side interface (MusilientMediaBridge.kt) before it loads.
+try { MusilientMedia?.watch?.(); } catch { /* older module */ }
 
 const hostLabel = (u) => String(u || '').replace(/^https?:\/\//, '').replace(/\/.*$/, '');
 
@@ -144,7 +144,7 @@ const hostLabel = (u) => String(u || '').replace(/^https?:\/\//, '').replace(/\/
 // listener. Mixable: this is the APP's session, not the one the music plays
 // in (WebKit has its own). The library re-activates it each time the app
 // comes forward, and as non-mixable Playback that activation interrupted
-// WebKit's: the phone's log at an unlock read "Slopify(…) 'MediaPlayback'
+// WebKit's: the phone's log at an unlock read "Musilient(…) 'MediaPlayback'
 // INTERRUPTING com.apple.WebKit(…)", then WebKit "stopping playing" (the
 // pause and gap after unlocking).
 const musicSession = () => {
@@ -226,7 +226,7 @@ export default function App() {
       if (lost) load(target); else { pending.current = target; quiet(); }
     }, 2500);
     moveWait.current = { base: target, timer };
-    inject(`window.dispatchEvent(new CustomEvent('slopify:server', { detail: ${JSON.stringify({ base: target, lost })} }))`);
+    inject(`window.dispatchEvent(new CustomEvent('musilient:server', { detail: ${JSON.stringify({ base: target, lost })} }))`);
   }, [load, quiet]);
 
   // Where should the app be now? One check at a time; a reason arriving
@@ -363,7 +363,7 @@ export default function App() {
   const echo = useRef(null);
   const echoAt = useRef(0);
   // Shown in the page's diag report: what the shell heard and dropped.
-  const note = (msg) => web.current?.injectJavaScript(`window.dispatchEvent(new CustomEvent('slopify:shellnote', { detail: { msg: ${JSON.stringify(msg)} } })); true;`);
+  const note = (msg) => web.current?.injectJavaScript(`window.dispatchEvent(new CustomEvent('musilient:shellnote', { detail: { msg: ${JSON.stringify(msg)} } })); true;`);
   const putBack = (level) => {
     echo.current = level; echoAt.current = Date.now();
     // Android sets the level as (int)(value * steps): a value read back from
@@ -411,20 +411,20 @@ export default function App() {
       appState.current = s;
       // The page holds lock-screen play/pause for other devices briefly and
       // drops it when the app is leaving (iOS pauses that session on close).
-      web.current?.injectJavaScript(`window.dispatchEvent(new CustomEvent('slopify:appstate', { detail: { state: ${JSON.stringify(s)} } })); true;`);
+      web.current?.injectJavaScript(`window.dispatchEvent(new CustomEvent('musilient:appstate', { detail: { state: ${JSON.stringify(s)} } })); true;`);
       // Back from somewhere: maybe left home, or got back. Going away: a
       // switch that waited for a quiet moment can happen now.
       if (s === 'active') { evaluate('foreground'); learn(); } else quiet();
     });
     // Lock screen, notification and headset buttons, to the page's handlers.
-    const media = SlopifyMedia?.addListener?.('onAction', (e) => {
-      web.current?.injectJavaScript(`window.dispatchEvent(new CustomEvent('slopify:mediaaction', { detail: ${JSON.stringify({ action: e?.action, seekTime: e?.seekTime ?? null })} })); true;`);
+    const media = MusilientMedia?.addListener?.('onAction', (e) => {
+      web.current?.injectJavaScript(`window.dispatchEvent(new CustomEvent('musilient:mediaaction', { detail: ${JSON.stringify({ action: e?.action, seekTime: e?.seekTime ?? null })} })); true;`);
     });
     return () => { try { sub?.remove(); } catch { /* gone */ } try { media?.remove(); } catch { /* gone */ } appSub.remove(); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const share = (msg) => {
-    const done = (ok) => inject(`(function () { var w = window.__slopifyShare || {}, s = w[${JSON.stringify(msg.id)}]; if (!s) return; delete w[${JSON.stringify(msg.id)}]; ${ok ? 's.res()' : "s.rej(new DOMException('Share dismissed', 'AbortError'))"}; })()`);
+    const done = (ok) => inject(`(function () { var w = window.__musilientShare || {}, s = w[${JSON.stringify(msg.id)}]; if (!s) return; delete w[${JSON.stringify(msg.id)}]; ${ok ? 's.res()' : "s.rej(new DOMException('Share dismissed', 'AbortError'))"}; })()`);
     const what = Platform.OS === 'ios'
       ? { url: msg.url || undefined, message: msg.url ? (msg.title || msg.text || undefined) : (msg.text || msg.title) }
       : { title: msg.title || undefined, message: [msg.title || msg.text, msg.url].filter(Boolean).join('\n') };
@@ -461,7 +461,7 @@ export default function App() {
           if (!handed.current.has(key)) {
             handed.current.add(key);
             let s = null; try { s = { ...JSON.parse(mine), baseUrl: msg.origin }; } catch { /* unreadable copy */ }
-            if (s) { inject(`try { localStorage.setItem('slopify.session', ${JSON.stringify(JSON.stringify(s))}); location.reload(); } catch (e) {}`); return; }
+            if (s) { inject(`try { localStorage.setItem('musilient.session', ${JSON.stringify(JSON.stringify(s))}); location.reload(); } catch (e) {}`); return; }
           }
         }
         if (pageTok && pageTok !== myTok) { keepSignin(msg.session); learn(true); }
@@ -516,7 +516,7 @@ export default function App() {
       {error ? (
         <View style={styles.err}>
           <Text style={styles.errTitle}>{error.offline ? 'You are offline' : 'Can’t reach your server'}</Text>
-          <Text style={styles.errText}>{error.offline ? 'Slopify opens again by itself when you are back online.' : `${error.host} is not answering. Slopify keeps trying.`}</Text>
+          <Text style={styles.errText}>{error.offline ? 'Musilient opens again by itself when you are back online.' : `${error.host} is not answering. Musilient keeps trying.`}</Text>
           <TouchableOpacity style={[styles.btn, styles.btnWide]} disabled={trying} onPress={() => { setTrying(true); evaluate('retry'); setTimeout(() => setTrying(false), 8000); }}>
             {trying ? <ActivityIndicator color="#000" /> : <Text style={styles.btnText}>Try again</Text>}
           </TouchableOpacity>
@@ -542,7 +542,7 @@ export default function App() {
         // the WebView's history gesture would swallow it and go nowhere.
         allowsBackForwardNavigationGestures={false}
         // The web app decides the layout; tell it it is inside the shell.
-        applicationNameForUserAgent="SlopifyMobile/0.1"
+        applicationNameForUserAgent="MusilientMobile/0.1"
         // Full-bleed under the notch and home indicator; the page pads with env(safe-area-inset-*).
         contentInsetAdjustmentBehavior="never"
         automaticallyAdjustContentInsets={false}
@@ -573,7 +573,7 @@ export default function App() {
 }
 
 // The server screen: first launch, Settings > Server address in the page,
-// or the can't-reach screen. Saved once an address answers as a Slopify server.
+// or the can't-reach screen. Saved once an address answers as a Musilient server.
 function ServerForm({ initial, hint, onSave, onCancel }) {
   const [main, setMain] = useState(initial.main || '');
   const [home, setHome] = useState(initial.home || '');
@@ -586,7 +586,7 @@ function ServerForm({ initial, hint, onSave, onCancel }) {
   const useAway = () => { if (!home.trim()) setHome(main); setMain(away); };
   const submit = async () => {
     const m = cleanAddress(main); const h = cleanAddress(home);
-    if (!m) { setErr(m === null ? 'That server address doesn’t look right. Try something like music.example.com.' : 'Enter the address of your Slopify server.'); return; }
+    if (!m) { setErr(m === null ? 'That server address doesn’t look right. Try something like music.example.com.' : 'Enter the address of your Musilient server.'); return; }
     if (h === null) { setErr('That home address doesn’t look right. Try something like 192.168.1.10:8080.'); return; }
     setBusy(true); setErr(null);
     const typedHome = h && h !== initial.home;
@@ -599,7 +599,7 @@ function ServerForm({ initial, hint, onSave, onCancel }) {
     setBusy(false);
     // Either one is enough: set up at home, the main address may only
     // answer from outside (and the other way round).
-    if (!mFound && !hFound) { setErr(`No Slopify server answered at ${hostLabel(m)}. Check the address, and that the phone can reach it.`); return; }
+    if (!mFound && !hFound) { setErr(`No Musilient server answered at ${hostLabel(m)}. Check the address, and that the phone can reach it.`); return; }
     const mainOut = mFound || m; const homeTyped = hFound || h;
     const homeOut = homeTyped && homeTyped !== mainOut ? homeTyped : '';
     onSave({ main: mainOut, home: homeOut, homeAuto: !!homeOut && homeOut === initial.home && !!initial.homeAuto, homeOff: !homeOut && !!initial.home });
@@ -607,18 +607,18 @@ function ServerForm({ initial, hint, onSave, onCancel }) {
   return (
     <KeyboardAvoidingView style={styles.form} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={styles.formBody} keyboardShouldPersistTaps="handled">
-        <Text style={styles.title}>Your Slopify server</Text>
+        <Text style={styles.title}>Your Musilient server</Text>
         <Text style={styles.label}>Server address</Text>
         <TextInput style={styles.input} value={main} onChangeText={setMain} placeholder="music.example.com" placeholderTextColor="#6a6a6a"
           autoCapitalize="none" autoCorrect={false} keyboardType="url" returnKeyType="go" onSubmitEditing={submit} editable={!busy} autoFocus={!initial.main} />
-        <Text style={styles.hint}>With or without https:// in front. Slopify works it out.</Text>
+        <Text style={styles.hint}>With or without https:// in front. Musilient works it out.</Text>
         {away ? (
           <TouchableOpacity onPress={useAway} disabled={busy}><Text style={styles.suggest}>Away from home your server is at {hostLabel(away)}. <Text style={styles.suggestLink}>Use it</Text></Text></TouchableOpacity>
         ) : null}
         <Text style={styles.label}>Home network address</Text>
         <TextInput style={styles.input} value={home} onChangeText={setHome} placeholder="Filled in for you after you sign in" placeholderTextColor="#6a6a6a"
           autoCapitalize="none" autoCorrect={false} keyboardType="url" returnKeyType="go" onSubmitEditing={submit} editable={!busy} />
-        <Text style={styles.hint}>{auto ? 'Found by the app. ' : ''}At home, Slopify streams straight over your Wi-Fi from this address, and switches by itself when you leave. Leave it empty to always use the server address.</Text>
+        <Text style={styles.hint}>{auto ? 'Found by the app. ' : ''}At home, Musilient streams straight over your Wi-Fi from this address, and switches by itself when you leave. Leave it empty to always use the server address.</Text>
         {err ? <Text style={styles.formErr}>{err}</Text> : null}
         <View style={styles.row}>
           {onCancel ? <TouchableOpacity style={styles.link} onPress={onCancel} disabled={busy}><Text style={styles.linkText}>Cancel</Text></TouchableOpacity> : null}

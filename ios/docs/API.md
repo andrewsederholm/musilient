@@ -1,4 +1,4 @@
-# Slopify server API contract (for the native iOS client)
+# Musilient server API contract (for the native iOS client)
 
 Source of truth: `server/src/*.ts` (Fastify). Cross-checked against how the web client
 (`web/src/api/*.js`, `web/src/player/usePlayer.js`, `web/src/App.jsx`) and the old
@@ -65,7 +65,7 @@ Every JSON error is:
 
 Login validation failures add `issues` (zod issue array). Status codes used:
 
-| Code | Meaning in Slopify |
+| Code | Meaning in Musilient |
 |---|---|
 | 400 | Bad body / params (`error` says which) |
 | 401 | `{"error":"unauthorized"}`: no/unknown token. Web client treats any 401 (except on login) as "signed out, go to sign-in". Login: `"wrong username or password"` |
@@ -127,7 +127,7 @@ out what an id is (§7). Likes use one endpoint for all three (§9).
   On the socket a revoked token closes the connection with code **4003**.
 - Server logs mask `token`, `api_key`, `key` query values.
 
-Web client also sends `X-Slopify-User: <userId>` (only for its service worker cache; the
+Web client also sends `X-Musilient-User: <userId>` (only for its service worker cache; the
 server ignores it). Not needed natively.
 
 ### 3.2 Sign in
@@ -215,7 +215,7 @@ forced to choose a new one (§3.4).
 
 ### 3.8 Persisting the session client-side
 
-The web keeps `{ token, userId, ... }` in localStorage key `slopify.session`. Natively:
+The web keeps `{ token, userId, ... }` in localStorage key `musilient.session`. Natively:
 store token + userId + base URL(s) in the Keychain. On launch, call `GET /api/auth/me`; 401
 means sign in again. Also open the socket (§20); close code 4003 means the same.
 
@@ -223,7 +223,7 @@ means sign in again. Also open the socket (§20); close code 4003 means the same
 
 | Method | Path | Response |
 |---|---|---|
-| GET | `/api/healthz` (also `/healthz`) | `{ "ok": true }`. The "is a Slopify server here?" check |
+| GET | `/api/healthz` (also `/healthz`) | `{ "ok": true }`. The "is a Musilient server here?" check |
 | GET | `/api/i18n` | `{ language: string }` e.g. `"auto"`, `"de"`, `"pt-BR"`: server-wide UI language |
 
 ---
@@ -301,7 +301,7 @@ passes: the same private IP on another network is someone else's machine.
 ### 4.5 `GET /api/server` (auth)
 
 ```json
-{ "id": "a1b2...32hex", "name": "Slopify on debster", "version": "0.1.160", "source": "https://github.com/...", "license": "AGPL-3.0-or-later" }
+{ "id": "a1b2...32hex", "name": "Musilient on debster", "version": "0.1.160", "source": "https://github.com/...", "license": "AGPL-3.0-or-later" }
 ```
 
 `id` is stable per server (also advertised over mDNS), so an app can tell the same server
@@ -309,8 +309,8 @@ behind two addresses. `version` / `source` may be `null`.
 
 ### 4.6 mDNS discovery (optional)
 
-The server advertises `_slopify._tcp.local` with TXT `id=<serverId>`, `name=<display name>`,
-SRV port = HTTP port, host `slopify-<id8>.local`. Needs `NSBonjourServices` = `_slopify._tcp`
+The server advertises `_musilient._tcp.local` with TXT `id=<serverId>`, `name=<display name>`,
+SRV port = HTTP port, host `musilient-<id8>.local`. Needs `NSBonjourServices` = `_musilient._tcp`
 and local-network permission on iOS. Addresses are plain http.
 
 ---
@@ -575,7 +575,7 @@ ids in `order` that are no longer saved are skipped. One level of folders only.
 | POST | `/api/library/folders/:id/cover` | raw image bytes ≤12 MB | `{ ok: true, cover: "<hash>" }` |
 | DELETE | `/api/library/folders/:id` | - | `{ ok: true, items: [ids] }` contents go back to the top level where the folder was |
 
-Every layout change accepts header **`X-Slopify-Rev: <string ≤64>`** (client-chosen mark).
+Every layout change accepts header **`X-Musilient-Rev: <string ≤64>`** (client-chosen mark).
 The server then sends every socket of the account `{ type: "prefs", prefs: { _libraryLayout: "<rev>" } }`
 (§20). A client that sees a rev it did not write re-fetches `GET /api/library/layout`.
 Without the header the rev is the server timestamp.
@@ -1130,7 +1130,7 @@ from the socket roster (`lanDevices`, §20.4), not REST. Playing on a speaker is
 
 Errors: 404 `speakers are off on this server`; speaker failures 502 (or the speaker's status).
 These control the speaker directly (its own volume, inputs like "TV"/"Spotify" on BluOS),
-independent of Slopify playback.
+independent of Musilient playback.
 
 ---
 
@@ -1286,7 +1286,7 @@ previous connection lived > 5 s. Only one socket per app instance at a time.
 | `queue` | `{ queue: [QueueItem] (≤5000) }` | Active player publishes its queue when it changes (debounced ~300 ms). Keep the serialized frame ≤ ~2.5 MB: trim from the end (web cuts to 80% repeatedly). Server drops queues > 3 MB |
 | `claim` | `{}` or `{ reassert: true, ago: <ms since play was pressed here> }` | "I am now the one making sound." Send when the user presses play locally (fresh claim). After a reconnect, if you held the claim before, re-send with `reassert` (§20.7) |
 | `command` | `{ to: <clientId>, command: Command }` | Remote control another client of the same account (§20.6) |
-| `devices` | `{ devices: [{ id, name, kind, ... }] (≤50) }` | Speakers this client can reach itself (desktop app). iOS: send nothing / `[]` (**UNSURE**: AirPlay routes are not modelled as Slopify devices) |
+| `devices` | `{ devices: [{ id, name, kind, ... }] (≤50) }` | Speakers this client can reach itself (desktop app). iOS: send nothing / `[]` (**UNSURE**: AirPlay routes are not modelled as Musilient devices) |
 | `like` | `{ itemId, liked: bool }` | Like/unlike a track, server stores + broadcasts. Prefer `PUT/DELETE /api/likes/:id` |
 | `prefs` | `{ prefs: <patch object> }` | Relay a prefs patch to the account's other clients (not stored: also PATCH `/api/prefs`) |
 | `sleep` | `{ minutes: 1..1440 }` \| `{ endOfTrack: true }` \| `{ off: true }` \| `{ off: true, done: true }` | Account-wide sleep timer. The server fires the timed one (sends `setPlaying false` to the active client). With `endOfTrack`, the active player itself pauses at the end of the current track and then sends `{ type: "sleep", off: true, done: true }` |
@@ -1329,7 +1329,7 @@ last `devices`, `nowplaying`, `queue` (anything sent before `hello-ok` was dropp
       "group": ["bluos:192.168.1.20", "bluos:192.168.1.21"],
       "state": { "volume": 30, "muted": false, "state": "pause", "playing": false, "title": null, "artist": null, "album": null, "image": null, "input": null, "inputs": [{ "id": "...", "name": "TV" }] },
       "viaClient": "server:3f2a..." },
-    { "id": "tv:192.168.1.50", "kind": "tv", "name": "Living Room TV", "model": "Slopify TV", "host": "192.168.1.50", "port": 7781, "viaClient": "server:3f2a..." }
+    { "id": "tv:192.168.1.50", "kind": "tv", "name": "Living Room TV", "model": "Musilient TV", "host": "192.168.1.50", "port": 7781, "viaClient": "server:3f2a..." }
   ],
   "activeClientId": "c_desktop1"
 }
@@ -1487,7 +1487,7 @@ All positions in **seconds**.
 - **Playing on a speaker**: pick a `lanDevices` entry; send `transfer` with
   `deviceId: <speaker.id>` to `speaker.viaClient` (`server:<uid>` for server speakers). The
   server's player then becomes active and reports `nowplaying` like any client; control it
-  with commands to `server:<uid>`. For a `tv:` entry or a Cast TV running the Slopify TV app,
+  with commands to `server:<uid>`. For a `tv:` entry or a Cast TV running the Musilient TV app,
   the server opens the TV app and forwards the transfer to it (`deviceId: "local"`).
 - **Releasing**: the active client sends `nowplaying: null` (stopped) → session frozen, active
   = null, others get `session`.

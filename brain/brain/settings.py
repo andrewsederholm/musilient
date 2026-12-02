@@ -1,16 +1,16 @@
-"""The household's rules for the brain, set in Slopify (Settings > Admin >
-Tasks > Brain) and read from it every 30 s along with Slopify's time zone and
-whether anyone is listening. A Slopify too old to have them, or one that is
+"""The household's rules for the brain, set in Musilient (Settings > Admin >
+Tasks > Brain) and read from it every 30 s along with Musilient's time zone and
+whether anyone is listening. A Musilient too old to have them, or one that is
 down, leaves the last rules read (the defaults at first)."""
 import time, httpx
 from . import config
 
-# Until Slopify says otherwise (an older Slopify never does): work as before
-# the rules existed, without breaks. Slopify's own default for a new
+# Until Musilient says otherwise (an older Musilient never does): work as before
+# the rules existed, without breaks. Musilient's own default for a new
 # install is Normal.
 DEFAULTS = {"enabled": True, "power": "full", "fromHour": 0, "toHour": 0, "pauseListening": False,
             "otherGb": 0, "pauseEncoding": False, "location": ""}
-_s = {"at": 0.0, "rules": dict(DEFAULTS), "tz": None, "listening": False, "from_slopify": False}
+_s = {"at": 0.0, "rules": dict(DEFAULTS), "tz": None, "listening": False, "from_musilient": False}
 
 def merge(got):
     """Known keys of the right type over the defaults; anything else ignored."""
@@ -25,12 +25,12 @@ def refresh(force=False, get=None):
         return _s
     _s["at"] = time.time()
     try:
-        r = (get or httpx.get)(f"{config.SLOPIFY_URL}/api/brain/settings", headers={"X-Brain-Key": config.BRAIN_KEY}, timeout=5)
-        if r.status_code == 404:          # a Slopify from before the Brain task
-            _s["from_slopify"] = False
+        r = (get or httpx.get)(f"{config.MUSILIENT_URL}/api/brain/settings", headers={"X-Brain-Key": config.BRAIN_KEY}, timeout=5)
+        if r.status_code == 404:          # a Musilient from before the Brain task
+            _s["from_musilient"] = False
             return _s
         j = r.raise_for_status().json()
-        _s.update(rules=merge(j.get("settings")), tz=j.get("tz") or None, listening=bool(j.get("listening")), from_slopify=True)
+        _s.update(rules=merge(j.get("settings")), tz=j.get("tz") or None, listening=bool(j.get("listening")), from_musilient=True)
     except Exception:  # noqa: BLE001 - down or busy: keep the last rules
         pass
     return _s

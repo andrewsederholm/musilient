@@ -10,12 +10,12 @@ const tmp = (p: string) => fs.mkdtempSync(path.join(os.tmpdir(), p));
 
 describe('deleting an ingested folder from the SSD', () => {
   it('a Thumbs.db or SYNO index file next to the songs never keeps the folder there forever', async () => {
-    const incoming = tmp('slopify-in-'), nas = tmp('slopify-nas-'), cache = tmp('slopify-c-');
+    const incoming = tmp('musilient-in-'), nas = tmp('musilient-nas-'), cache = tmp('musilient-c-');
     const album = path.join(incoming, 'The Fixture Band', 'First Light');
     fs.cpSync(path.join(MUSIC, 'The Fixture Band', 'First Light'), album, { recursive: true, preserveTimestamps: true });
     const old = new Date(Date.now() - 86400000);
     for (const junk of ['Thumbs.db', 'SYNOINDEX_MEDIA_INFO', '.DS_Store']) { fs.writeFileSync(path.join(album, junk), 'x'); fs.utimesSync(path.join(album, junk), old, old); }
-    const db = openDb(tmp('slopify-idb-'));
+    const db = openDb(tmp('musilient-idb-'));
     const ing = new Ingest(db, { incomingDir: incoming, nasDir: nas, musicDir: nas, cacheDir: cache, headSeconds: 1, settleMs: 0, deleteAfter: true, deleteSettleMs: 0 });
     const st = await ing.sweep();
     expect(st.errors).toEqual([]);

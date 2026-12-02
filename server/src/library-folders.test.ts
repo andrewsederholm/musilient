@@ -9,7 +9,7 @@ import { MIGRATIONS, openDb } from './db.js';
 import sharp from 'sharp';
 
 const MUSIC = path.resolve(process.env.MUSIC_DIR || path.join(process.cwd(), '..', 'fixtures', 'music'));
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-libfolders-'));
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-libfolders-'));
 let app: Awaited<ReturnType<typeof buildServer>>; let tok = ''; let tok2 = ''; let db: any;
 const send = (method: any, url: string, payload?: any, t = tok) => app.inject({ method, url, payload, headers: { authorization: `Bearer ${t}` } });
 const get = (url: string, t = tok) => send('GET', url, undefined, t);
@@ -139,8 +139,8 @@ describe('library folders and order', () => {
 
 describe('the upgrade keeps the order people dragged into', () => {
   it('moves prefs.libraryOrder to the server\'s library order', () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-mig33-'));
-    const raw = new Database(path.join(dir, 'slopify.db'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-mig33-'));
+    const raw = new Database(path.join(dir, 'musilient.db'));
     for (let i = 0; i < 32; i++) raw.exec(MIGRATIONS[i]);
     raw.pragma('user_version = 32');
     raw.prepare("INSERT INTO users (id, name, pass_hash, role, created) VALUES ('u1', 'u1', 'x', 'user', 1)").run();

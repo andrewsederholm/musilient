@@ -10,7 +10,7 @@
 
     <!-- usesCleartextTraffic: home (LAN) servers are plain http (API.md §4). -->
     <application
-        android:name=".app.SlopifyApplication"
+        android:name=".app.MusilientApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:enableOnBackInvokedCallback="true"
@@ -18,7 +18,7 @@
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Slopify"
+        android:theme="@style/Theme.Musilient"
         android:usesCleartextTraffic="true">
         <activity
             android:name=".app.MainActivity"
@@ -29,12 +29,12 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Invite / share links (slopify://...): singleTop hands them to the open app (onNewIntent listeners). -->
+            <!-- Invite / share links (musilient://...): singleTop hands them to the open app (onNewIntent listeners). -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="slopify" />
+                <data android:scheme="musilient" />
             </intent-filter>
         </activity>
 

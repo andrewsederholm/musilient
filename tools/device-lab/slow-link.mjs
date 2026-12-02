@@ -16,7 +16,7 @@ import { adbFor, cdpPage, sleep, writeJson } from './android.mjs';
 const [serial, port, password, out, apk, album = 'Long Tones', secs = '150'] = process.argv.slice(2);
 if (!apk) { console.error('usage: slow-link.mjs SERIAL PORT PASSWORD OUTDIR APK [ALBUM] [SECONDS]'); process.exit(2); }
 fs.mkdirSync(out, { recursive: true });
-const PKG = 'com.lukasbaxter.slopify';
+const PKG = 'com.musilient';
 const KBPS = Number(process.env.KBPS || 480);
 const PROXY = Number(process.env.PROXY_PORT || Number(port) + 1);
 const CDP = Number(process.env.APP_CDP_PORT || 9335);
@@ -99,15 +99,15 @@ const t0 = Date.now();
 // The element as the page sees it, every 5 s: clock, readyState, what it says is buffered.
 const samples = []; const connLog = [];
 while (Date.now() - t0 < Number(secs) * 1000) {
-  samples.push(await page.evaluate(() => { const el = window.__slopifyAudio?.().active; if (!el) return null; const b = []; for (let k = 0; k < el.buffered.length; k++) b.push([Math.round(el.buffered.start(k) * 10) / 10, Math.round(el.buffered.end(k) * 10) / 10]); return { s: Math.round(performance.now() / 1000), t: Math.round(el.currentTime * 10) / 10, rs: el.readyState, ns: el.networkState, paused: el.paused, b }; }).catch(() => null));
+  samples.push(await page.evaluate(() => { const el = window.__musilientAudio?.().active; if (!el) return null; const b = []; for (let k = 0; k < el.buffered.length; k++) b.push([Math.round(el.buffered.start(k) * 10) / 10, Math.round(el.buffered.end(k) * 10) / 10]); return { s: Math.round(performance.now() / 1000), t: Math.round(el.currentTime * 10) / 10, rs: el.readyState, ns: el.networkState, paused: el.paused, b }; }).catch(() => null));
   connLog.push(`${Math.round((Date.now() - t0) / 1000)}s ` + [...conns].filter((c) => c.sent > 20000 || c.chunks.length).map((c) => `${c.path}:${Math.round(c.sent / 1024)}K${c.up.isPaused() ? '(held)' : ''}`).join(' | '));
   await sleep(5000);
 }
 for (const x of samples) console.log('sample', JSON.stringify(x));
 for (const x of connLog) console.log('conns', x);
-const log = await page.evaluate(() => window.__slopifyMediaLog || []);
+const log = await page.evaluate(() => window.__musilientMediaLog || []);
 console.log('keepalive', JSON.stringify(await page.evaluate(() => window.__conduitKeepAliveState?.() || null).catch(() => null)));
-const res = await page.evaluate(() => { const el = window.__slopifyAudio?.().active; return { t: el?.currentTime, track: el?.dataset.track?.slice(0, 6), paused: el?.paused }; });
+const res = await page.evaluate(() => { const el = window.__musilientAudio?.().active; return { t: el?.currentTime, track: el?.dataset.track?.slice(0, 6), paused: el?.paused }; });
 adb.sh('svc wifi enable');
 const lines = log.filter((l) => /load |el playing|el waiting|starving|whole-song|gapless|error/.test(l));
 // From the element's own events (old builds too): per song, seconds from

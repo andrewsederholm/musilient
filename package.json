@@ -1,5 +1,5 @@
 {
-  "name": "slopify",
+  "name": "musilient",
   "private": true,
   "version": "0.1.218",
   "description": "Self-hosted music server + Spotify-style clients. One container, your music folder.",
@@ -33,11 +33,11 @@
   "license": "AGPL-3.0-or-later",
   "repository": {
     "type": "git",
-    "url": "https://github.com/lukasbaxter/slopify.git"
+    "url": "https://github.com/andrewsederholm/musilient.git"
   },
-  "homepage": "https://github.com/lukasbaxter/slopify",
+  "homepage": "https://github.com/andrewsederholm/musilient",
   "bugs": {
-    "url": "https://github.com/lukasbaxter/slopify/issues"
+    "url": "https://github.com/andrewsederholm/musilient/issues"
   },
   "prettier": {
     "singleQuote": true,

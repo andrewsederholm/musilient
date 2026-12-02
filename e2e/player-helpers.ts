@@ -24,7 +24,7 @@ export async function open(page: Page) {
   await page.goto('/?debug=1'); await waitForLibrary(page);
   await expect.poll(() => page.evaluate(() => typeof (window as any).__updatePrefs), { timeout: 15000 }).toBe('function');
 }
-export const token = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('slopify.session') || '{}').token || '');
+export const token = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('musilient.session') || '{}').token || '');
 export async function api(page: Page, path: string, method = 'GET', data?: unknown) {
   const r = await page.request.fetch(path, { method, data, headers: { Authorization: `Bearer ${await token(page)}` } });
   return r.json();
@@ -50,6 +50,6 @@ export async function play(page: Page, ids: string[], ctx: string | null) {
     await w.__player.playQueue(rows, 0, ctx);
   }, { ids, ctx });
 }
-export const activeEl = (page: Page) => page.evaluate(() => { const a = (window as any).__slopifyAudio().active; return { track: a.dataset.track || null, paused: a.paused, src: a.getAttribute('src') || '' }; });
+export const activeEl = (page: Page) => page.evaluate(() => { const a = (window as any).__musilientAudio().active; return { track: a.dataset.track || null, paused: a.paused, src: a.getAttribute('src') || '' }; });
 // Devices other tests left open would be the account's active player.
 export const closeAll = async ({ browser }: { browser: import('@playwright/test').Browser }) => { for (const c of browser.contexts()) await c.close().catch(() => {}); };

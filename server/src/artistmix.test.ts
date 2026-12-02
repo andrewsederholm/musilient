@@ -6,7 +6,7 @@ import { openDb } from './db.js';
 import { artistMix, genreFill, rngOf, type TrackRow } from './library.js';
 import { nearOf } from './dailymix.js';
 
-const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-artistmix-')));
+const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-artistmix-')));
 const aid = (name: string) => name.toLowerCase().replace(/\W/g, '').padEnd(32, '0').slice(0, 32);
 const track = (id: string, title: string, artist: string, genres: string[]) => {
   const a = aid(artist);

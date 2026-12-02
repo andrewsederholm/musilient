@@ -11,16 +11,16 @@ from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.slopify.const import CONF_DEFAULT_SOURCE, CONF_TOKEN, DOMAIN
+from custom_components.musilient.const import CONF_DEFAULT_SOURCE, CONF_TOKEN, DOMAIN
 
-from .fake_slopify import SERVER_CLIENT, SERVER_ID, SPEAKER_KITCHEN, USER_ID, FakeSlopify
+from .fake_musilient import SERVER_CLIENT, SERVER_ID, SPEAKER_KITCHEN, USER_ID, FakeMusilient
 
 
-def _form(fake: FakeSlopify, **over: object) -> dict[str, object]:
+def _form(fake: FakeMusilient, **over: object) -> dict[str, object]:
     return {CONF_URL: fake.url, CONF_USERNAME: "alice", CONF_PASSWORD: fake.password, CONF_VERIFY_SSL: True, **over}
 
 
-async def test_sign_in_keeps_a_token_never_the_password(hass: HomeAssistant, fake: FakeSlopify) -> None:
+async def test_sign_in_keeps_a_token_never_the_password(hass: HomeAssistant, fake: FakeMusilient) -> None:
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
     assert result["type"] is FlowResultType.FORM and result["step_id"] == "user"
     result = await hass.config_entries.flow.async_configure(
@@ -37,7 +37,7 @@ async def test_sign_in_keeps_a_token_never_the_password(hass: HomeAssistant, fak
     await hass.async_block_till_done()
 
 
-async def test_errors_are_shown_on_the_form(hass: HomeAssistant, fake: FakeSlopify) -> None:
+async def test_errors_are_shown_on_the_form(hass: HomeAssistant, fake: FakeMusilient) -> None:
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
     flow = result["flow_id"]
 
@@ -56,7 +56,7 @@ async def test_errors_are_shown_on_the_form(hass: HomeAssistant, fake: FakeSlopi
 
     fake.health_ok = False
     result = await hass.config_entries.flow.async_configure(flow, _form(fake))
-    assert result["errors"] == {CONF_URL: "not_slopify"}
+    assert result["errors"] == {CONF_URL: "not_musilient"}
     fake.health_ok = True
 
     fake.must_change = True
@@ -72,7 +72,7 @@ async def test_errors_are_shown_on_the_form(hass: HomeAssistant, fake: FakeSlopi
 
 
 async def test_the_same_account_twice_is_refused(
-    hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeSlopify
+    hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeMusilient
 ) -> None:
     before = set(fake.tokens)
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
@@ -81,20 +81,20 @@ async def test_the_same_account_twice_is_refused(
     assert set(fake.tokens) == before
 
 
-def _zc(fake: FakeSlopify, server_id: str = SERVER_ID) -> ZeroconfServiceInfo:
+def _zc(fake: FakeMusilient, server_id: str = SERVER_ID) -> ZeroconfServiceInfo:
     port = int(fake.url.rsplit(":", 1)[1])
     return ZeroconfServiceInfo(
         ip_address=ip_address("127.0.0.1"),
         ip_addresses=[ip_address("127.0.0.1")],
         port=port,
-        hostname="slopify-55555555.local.",
-        type="_slopify._tcp.local.",
-        name="Slopify on box._slopify._tcp.local.",
-        properties={"id": server_id, "name": "Slopify on box"},
+        hostname="musilient-55555555.local.",
+        type="_musilient._tcp.local.",
+        name="Musilient on box._musilient._tcp.local.",
+        properties={"id": server_id, "name": "Musilient on box"},
     )
 
 
-async def test_discovered_server_prefills_the_address(hass: HomeAssistant, fake: FakeSlopify) -> None:
+async def test_discovered_server_prefills_the_address(hass: HomeAssistant, fake: FakeMusilient) -> None:
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": config_entries.SOURCE_ZEROCONF}, data=_zc(fake)
     )
@@ -104,7 +104,7 @@ async def test_discovered_server_prefills_the_address(hass: HomeAssistant, fake:
     }
     assert schema[CONF_URL] == fake.url
     flows = hass.config_entries.flow.async_progress()
-    assert flows[0]["context"]["title_placeholders"] == {"name": "Slopify on box"}
+    assert flows[0]["context"]["title_placeholders"] == {"name": "Musilient on box"}
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {CONF_URL: fake.url, CONF_USERNAME: "alice", CONF_PASSWORD: fake.password}
     )
@@ -114,7 +114,7 @@ async def test_discovered_server_prefills_the_address(hass: HomeAssistant, fake:
 
 
 async def test_discovery_of_a_server_already_set_up_under_another_address(
-    hass: HomeAssistant, fake: FakeSlopify
+    hass: HomeAssistant, fake: FakeMusilient
 ) -> None:
     MockConfigEntry(
         domain=DOMAIN,
@@ -127,7 +127,7 @@ async def test_discovery_of_a_server_already_set_up_under_another_address(
     assert result["type"] is FlowResultType.ABORT and result["reason"] == "already_configured"
 
 
-async def test_discovery_respects_ignore(hass: HomeAssistant, fake: FakeSlopify) -> None:
+async def test_discovery_respects_ignore(hass: HomeAssistant, fake: FakeMusilient) -> None:
     MockConfigEntry(domain=DOMAIN, unique_id=f"server-{SERVER_ID}", source=config_entries.SOURCE_IGNORE).add_to_hass(
         hass
     )
@@ -137,7 +137,7 @@ async def test_discovery_respects_ignore(hass: HomeAssistant, fake: FakeSlopify)
     assert result["type"] is FlowResultType.ABORT and result["reason"] == "already_configured"
 
 
-async def test_reauth(hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeSlopify) -> None:
+async def test_reauth(hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeMusilient) -> None:
     result = await loaded.start_reauth_flow(hass)
     assert result["step_id"] == "reauth_confirm"
     result = await hass.config_entries.flow.async_configure(
@@ -152,7 +152,7 @@ async def test_reauth(hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeSl
     await hass.async_block_till_done()
 
 
-async def test_reauth_as_another_account_is_refused(hass: HomeAssistant, fake: FakeSlopify) -> None:
+async def test_reauth_as_another_account_is_refused(hass: HomeAssistant, fake: FakeMusilient) -> None:
     other = MockConfigEntry(
         domain=DOMAIN,
         unique_id="someone-else",
@@ -168,7 +168,7 @@ async def test_reauth_as_another_account_is_refused(hass: HomeAssistant, fake: F
     assert set(fake.tokens) == before
 
 
-async def test_reconfigure_moves_the_server(hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeSlopify) -> None:
+async def test_reconfigure_moves_the_server(hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeMusilient) -> None:
     result = await loaded.start_reconfigure_flow(hass)
     assert result["step_id"] == "reconfigure"
     moved = f"{fake.url}/moved"
@@ -179,7 +179,7 @@ async def test_reconfigure_moves_the_server(hass: HomeAssistant, loaded: MockCon
     await hass.async_block_till_done()
 
 
-async def test_options_offer_the_sources_found(hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeSlopify) -> None:
+async def test_options_offer_the_sources_found(hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeMusilient) -> None:
     await fake.set_roster(lan=[{**SPEAKER_KITCHEN, "viaClient": SERVER_CLIENT}])
     await fake.wait_for(lambda: loaded.runtime_data.session.lan_devices)
     result = await hass.config_entries.options.async_init(loaded.entry_id)

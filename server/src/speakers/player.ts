@@ -47,8 +47,8 @@ export type PlayerDeps = {
   sleepAtTrackEnd?: () => boolean; sleepDone?: () => void;
 };
 
-// Groups Slopify has linked with BluOS sync right now: leader id -> member ids.
-// Anything else linked on the network is not Slopify's (see the group sweep).
+// Groups Musilient has linked with BluOS sync right now: leader id -> member ids.
+// Anything else linked on the network is not Musilient's (see the group sweep).
 export const linkedGroups = new Map<string, string[]>();
 
 // One physical speaker, one driver: whichever account claimed a device last
@@ -293,7 +293,7 @@ export class ServerPlayer {
   // The device's group plays along: each member is claimed, taken out of any
   // other BluOS group, and linked to the leader. Only the picked speaker is
   // ever taken from something else: a member busy with other music (its own
-  // input, Spotify, someone else's Slopify) is left alone, unless someone
+  // input, Spotify, someone else's Musilient) is left alone, unless someone
   // put it into this group on purpose while the music plays (takeBusy).
   // Speakers being taken from us right now: never pulled back into the group.
   private excluded = new Set<string>();
@@ -664,7 +664,7 @@ export class ServerPlayer {
   // and leave the session paused where it was.
   private foreignReads = 0;
   private async lose(by: string) {
-    this.d.log(`speaker ${this.device?.name || '?'}: taken by ${by}; Slopify lets go without stopping it`);
+    this.d.log(`speaker ${this.device?.name || '?'}: taken by ${by}; Musilient lets go without stopping it`);
     this.foreignReads = 0;
     this.stopPolling();
     this.cancelLogPlay();
@@ -677,7 +677,7 @@ export class ServerPlayer {
   // The server is shutting down. Only a speaker still playing OUR stream is
   // stopped; one another app took over (Spotify on the group) is left
   // exactly as it is, group links included. A restart used to stop Spotify
-  // on a whole group Slopify had played on earlier and still thought it had.
+  // on a whole group Musilient had played on earlier and still thought it had.
   async shutdown() {
     this.stopPolling(); this.cancelLogPlay();
     const t = this.transport;

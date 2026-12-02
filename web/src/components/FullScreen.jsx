@@ -205,7 +205,7 @@ export default function FullScreen({ player, jf, onClose, onOpenArtist, onOpenAl
   // one (640 on the phone: 3x of the 24pt gutter width, 1280 on the desktop,
   // 1920 on the TV, whose Album view is the cover across the whole 1080p
   // screen) downloads behind it and swaps in.
-  const tv = window.slopifyShell?.deviceForm === 'tv';
+  const tv = window.musilientShell?.deviceForm === 'tv';
   const artHi = nowPlaying?.artId ? jf.imageUrl(nowPlaying.artId, { maxHeight: phone ? 640 : tv ? 1920 : 1280, full: true }) : nowPlaying?.artUrl || null;
   const artLo = nowPlaying?.artId ? jf.imageUrl(nowPlaying.artId, { maxHeight: 320 }) : null;
   const { src: art, bg: artBg, key: artKey } = useSteadyArt(artLo, artHi);
@@ -248,7 +248,7 @@ export default function FullScreen({ player, jf, onClose, onOpenArtist, onOpenAl
   useEffect(() => { let alive = true; if (!art) { setNp(null); return undefined; } vibrantColor(art).then((rgb) => { if (alive) setNp(rgb ? `rgb(${rgb.join(',')})` : null); }); return () => { alive = false; }; }, [art]);
   const from = usePlayingFrom(player, jf); // { kind, name }, always both lines
   // The TV's Album tab: the cover is the whole screen, not a square in the middle.
-  const tvFull = tab === 'album' && window.slopifyShell?.deviceForm === 'tv';
+  const tvFull = tab === 'album' && window.musilientShell?.deviceForm === 'tv';
   const vizEl = (
     <Visualizer player={player} jf={jf} active={tab === 'viz'} settings={viz} offset={offset || 0}
       calibrate={calibrating} onCalibrated={saveOffset} onCalibrateClose={() => setCalibrating(null)} />
@@ -364,7 +364,7 @@ export default function FullScreen({ player, jf, onClose, onOpenArtist, onOpenAl
           </div>
         </div>
         {/* Phone-only bottom row (Spotify: devices bottom-left, share / queue
-            bottom-right; Slopify adds lyrics and the visualizer beside them). */}
+            bottom-right; Musilient adds lyrics and the visualizer beside them). */}
         {phone && (
           <div className="fs-phone-row">
             <div className="fs-phone-device">

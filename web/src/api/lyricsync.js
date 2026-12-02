@@ -13,7 +13,7 @@ let timer = null;
 let jfRef = null;
 const emit = () => { version++; subs.forEach((f) => f()); };
 const subscribe = (f) => { subs.add(f); return () => subs.delete(f); };
-const toast = (text, ms = 2200) => window.dispatchEvent(new CustomEvent('slopify:toast', { detail: { text, ms } }));
+const toast = (text, ms = 2200) => window.dispatchEvent(new CustomEvent('musilient:toast', { detail: { text, ms } }));
 const active = (j) => j && (j.state === 'queued' || j.state === 'running');
 
 function absorb(list) {
@@ -24,7 +24,7 @@ function absorb(list) {
     if (before) {
       jobs.delete(j.trackId);
       toast(`${title}: ${j.result || (j.state === 'failed' ? t("Couldn't sync") : t('Done'))}`, 5000);
-      window.dispatchEvent(new CustomEvent('slopify:lyricschanged', { detail: j.trackId }));
+      window.dispatchEvent(new CustomEvent('musilient:lyricschanged', { detail: j.trackId }));
     }
   }
   emit();

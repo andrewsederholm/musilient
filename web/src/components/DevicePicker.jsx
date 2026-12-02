@@ -20,7 +20,7 @@ const ICONS = {
 };
 
 // Phone sheet: Spotify's device glyphs by kind (this phone, a TV for Cast, a
-// speaker for Bluesound, a laptop for another Slopify).
+// speaker for Bluesound, a laptop for another Musilient).
 const PHONE_ICONS = {
   local: 'M16 1H8a3 3 0 0 0-3 3v16a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V4a3 3 0 0 0-3-3zm1.5 19a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 20V4A1.5 1.5 0 0 1 8 2.5h8A1.5 1.5 0 0 1 17.5 4v16zM12 17.25a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5z',
   cast: 'M21 3H3a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5v-1.5H3a.5.5 0 0 1-.5-.5V5a.5.5 0 0 1 .5-.5h18a.5.5 0 0 1 .5.5v12a.5.5 0 0 1-.5.5h-5V19h5a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zM8 21.5h8V23H8v-1.5z',
@@ -28,7 +28,7 @@ const PHONE_ICONS = {
   relay: 'M4 4.5A2.5 2.5 0 0 1 6.5 2h11A2.5 2.5 0 0 1 20 4.5v10a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 14.5v-10zm2.5-1a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-10a1 1 0 0 0-1-1h-11zM1 19.25h22v1.5H1v-1.5z',
 };
 
-// Slopify devices by their shape (each reports one: the desktop app looks
+// Musilient devices by their shape (each reports one: the desktop app looks
 // for a battery, the phone app knows phone from tablet, a browser guesses
 // from its user agent).
 const FORM_ICONS = {
@@ -155,7 +155,7 @@ export default function DevicePicker({ devices, active, onSelect, showName = fal
   const slaveHosts = new Set(
     devices.flatMap((d) => (d.slaves || []).map((s) => s.host))
   );
-  // Slopify's own speaker groups (the server's speakers carry `group`, the
+  // Musilient's own speaker groups (the server's speakers carry `group`, the
   // speaker itself first): each speaker is listed, says who it plays with,
   // and every speaker the music is on shows as playing.
   const nameOf = new Map(devices.map((d) => [d.id, d.name]));
@@ -185,7 +185,7 @@ export default function DevicePicker({ devices, active, onSelect, showName = fal
 
   const remoteCount = visible.length;
   const isBrowser = typeof window !== 'undefined' && !window.conduit;
-  const kindLabel = (d) => (d.kind === 'local' ? t('This phone') : d.kind === 'cast' ? 'Google Cast' : d.kind === 'bluos' ? 'Bluesound' : d.kind === 'bridge' ? (d.model ? t(d.model) : t('Speaker')) : d.kind === 'airplay' ? 'AirPlay' : d.kind === 'upnp' || d.kind === 'roku' ? d.model : 'Slopify');
+  const kindLabel = (d) => (d.kind === 'local' ? t('This phone') : d.kind === 'cast' ? 'Google Cast' : d.kind === 'bluos' ? 'Bluesound' : d.kind === 'bridge' ? (d.model ? t(d.model) : t('Speaker')) : d.kind === 'airplay' ? 'AirPlay' : d.kind === 'upnp' || d.kind === 'roku' ? d.model : 'Musilient');
   const playing = new Set(active.playingOn || [active.id]);
   const isActive = (d) => playing.has(d.id);
   const others = all.filter((d) => !isActive(d));
@@ -232,7 +232,7 @@ export default function DevicePicker({ devices, active, onSelect, showName = fal
           ))}
           <p className="dm-note">
             {isBrowser
-              ? t('Speakers and TVs show up in the Slopify app. In the browser, playback stays on this device.')
+              ? t('Speakers and TVs show up in the Musilient app. In the browser, playback stays on this device.')
               : t('Chromecast and Bluesound players on this network appear here automatically once they are awake.')}
           </p>
           {active.kind !== 'local' && onVolume && typeof volume === 'number' && <SheetVolume volume={volume} onChange={onVolume} />}
@@ -269,7 +269,7 @@ export default function DevicePicker({ devices, active, onSelect, showName = fal
 
           {!remoteCount && isBrowser && (
             <p className="devicemenu-empty">
-              {t('Speaker control lives in the Slopify desktop app for now. In your browser you can play through this device.')}
+              {t('Speaker control lives in the Musilient desktop app for now. In your browser you can play through this device.')}
             </p>
           )}
           {!remoteCount && !isBrowser && (

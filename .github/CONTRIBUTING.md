@@ -26,7 +26,7 @@ npm test                # server tests
 npm run e2e             # browser tests against the fixture library
 ```
 
-The Home Assistant integration (`custom_components/slopify`) has its own tests:
+The Home Assistant integration (`custom_components/musilient`) has its own tests:
 
 ```
 python3 -m venv .venv && .venv/bin/pip install -r ha/requirements_test.txt
@@ -46,8 +46,8 @@ If you change dependencies, run `npm run licenses` and commit the updated
 
 ## License of contributions
 
-Slopify is licensed under the [GNU AGPL v3 or later](LICENSE); the Home
-Assistant integration in `custom_components/slopify` is licensed under the
-[Apache License 2.0](custom_components/slopify/LICENSE). By sending a
+Musilient is licensed under the [GNU AGPL v3 or later](LICENSE); the Home
+Assistant integration in `custom_components/musilient` is licensed under the
+[Apache License 2.0](custom_components/musilient/LICENSE). By sending a
 contribution you agree that it is licensed under the license of the part of the
 repository it changes.

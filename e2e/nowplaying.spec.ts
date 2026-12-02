@@ -43,7 +43,7 @@ async function device(browser: Browser, phone: boolean, homeScreenApp = false) {
   await expect.poll(() => page.evaluate(() => typeof (window as any).__player), { timeout: 15000 }).toBe('object');
   return page;
 }
-const token = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('slopify.session') || '{}').token || '');
+const token = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('musilient.session') || '{}').token || '');
 async function albumIds(page: Page, name: string) {
   const h = { Authorization: `Bearer ${await token(page)}` };
   const a = (await (await page.request.get('/api/albums?limit=100', { headers: h })).json()).items.find((x: any) => x.name === name);
@@ -175,7 +175,7 @@ test('iOS: the lock-screen clock is told again once a waited-for song is heard',
   await phone.context().route('**/api/stream/**', async (route) => { await new Promise((r) => setTimeout(r, 600)); await route.continue(); });
   const ids = await albumIds(phone, 'First Light');
   await play(phone, ids);
-  await expect.poll(() => phone.evaluate(() => ((window as any).__slopifyMediaLog || []).some((l: string) => /lock screen clock re-anchored/.test(l))), { timeout: 15000 }).toBe(true);
+  await expect.poll(() => phone.evaluate(() => ((window as any).__musilientMediaLog || []).some((l: string) => /lock screen clock re-anchored/.test(l))), { timeout: 15000 }).toBe(true);
   const told = await phone.evaluate(() => { const w = window as any; const el = w.__els.find((e: any) => e !== w.__conduitKeepAlive && e !== w.__conduitFace && !e.paused); const last = w.__ps[w.__ps.length - 1]; return { album: navigator.mediaSession.metadata?.album || '', pos: last.position + (Date.now() - last.at) / 1000, el: el?.currentTime }; });
   expect(told.album.endsWith('​')).toBe(true);
   expect(Math.abs(told.pos - told.el)).toBeLessThan(0.5);

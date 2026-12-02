@@ -9,7 +9,7 @@ import { verifyFlac } from './tasks.js';
 // Real files, made here: a good FLAC, one cut short (its header still says
 // the full length: what a broken download or a saved preview looks like),
 // an MP3 whose length on record is wrong, and a stub under a second.
-const DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-damage-'));
+const DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-damage-'));
 const MUSIC = path.join(DIR, 'music', 'Band', 'Album'); fs.mkdirSync(MUSIC, { recursive: true });
 const tone = (out: string, secs: number, extra: string[] = []) => execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', `sine=frequency=440:duration=${secs}`, ...extra, out]);
 const tag = (title: string) => ['-metadata', `title=${title}`, '-metadata', 'artist=Band', '-metadata', 'album=Album'];

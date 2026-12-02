@@ -6,23 +6,23 @@ plugins {
 }
 
 android {
-    namespace = "com.lukasbaxter.slopify.android"
+    namespace = "com.musilient.android"
     compileSdk = 36
 
     defaultConfig {
         // The Expo app's id (owner, 11-12: the native app replaces it), so the release apk installs as an update over it.
-        applicationId = "com.lukasbaxter.slopify"
+        applicationId = "com.musilient"
         minSdk = 29
         targetSdk = 36
-        // The release tag sets these (-PslopifyVersion=0.1.179 -> versionCode 1179, the Expo app's scheme).
-        val version = (findProperty("slopifyVersion") as String?) ?: "0.1.218"
+        // The release tag sets these (-PmusilientVersion=0.1.179 -> versionCode 1179, the Expo app's scheme).
+        val version = (findProperty("musilientVersion") as String?) ?: "0.1.218"
         val (a, b, c) = version.split(".").map { it.toInt() }
         versionCode = a * 1_000_000 + b * 1_000 + c
         versionName = version
     }
 
     // The release keystore (the Expo app's key, alias "conduit"); only CI has it. Without it, release is unsigned.
-    val keystore = System.getenv("SLOPIFY_KEYSTORE")?.let { file(it) }?.takeIf { it.exists() }
+    val keystore = System.getenv("MUSILIENT_KEYSTORE")?.let { file(it) }?.takeIf { it.exists() }
     signingConfigs {
         if (keystore != null) {
             create("release") {

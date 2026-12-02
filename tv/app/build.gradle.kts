@@ -4,16 +4,16 @@ plugins {
 }
 
 android {
-    namespace = "com.lukasbaxter.slopify.tv"
+    namespace = "com.musilient.tv"
     compileSdk = 34
     defaultConfig {
-        applicationId = "com.lukasbaxter.slopify.tv"
+        applicationId = "com.musilient.tv"
         minSdk = 28
         targetSdk = 34
         versionCode = 1
         versionName = "0.1"
-        // The server to open (-PslopifyUrl=https://your.server); empty asks on the TV.
-        buildConfigField("String", "SERVER_URL", "\"${project.findProperty("slopifyUrl") ?: ""}\"")
+        // The server to open (-PmusilientUrl=https://your.server); empty asks on the TV.
+        buildConfigField("String", "SERVER_URL", "\"${project.findProperty("musilientUrl") ?: ""}\"")
     }
     buildFeatures { buildConfig = true }
     buildTypes {

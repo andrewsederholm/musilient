@@ -69,7 +69,7 @@ const idle = (a) => { if (!WEBKIT && a.paused && a.getAttribute('src')) { a.remo
 // in the foreground, 'auto' once hidden, and it runs only then. Every step
 // checked in tools/ios-sim against WebKit's own ProcessSuspension log.
 const IOS_APP = typeof window !== 'undefined' && (/iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
-  && (!!window.slopifyShell || navigator.standalone === true);
+  && (!!window.musilientShell || navigator.standalone === true);
 const TONE_AFTER_HIDDEN_MS = 1000; // the app is in the background by then: 'auto' before that loses the exemption
 let toneCtx = null, toneWanted = false, toneTimer = null, hiddenAt = 0;
 const sessionType = (t) => { try { navigator.audioSession.type = t; } catch { /* no audioSession */ } };
@@ -85,7 +85,7 @@ function primeTone() {
     toneCtx.addEventListener('statechange', () => note(`tone ${toneCtx.state}`));
     toneCtx.suspend().catch(() => {});
     document.addEventListener('visibilitychange', () => { hiddenAt = document.hidden ? Date.now() : 0; syncTone(); });
-    if (typeof window !== 'undefined') window.__slopifyTone = toneCtx; // diagnostics
+    if (typeof window !== 'undefined') window.__musilientTone = toneCtx; // diagnostics
   } catch (e) { note(`tone ${e?.name}`); }
 }
 function syncTone() {

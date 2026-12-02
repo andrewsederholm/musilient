@@ -2,7 +2,7 @@
 // failed or crawled, errors, pages opened. Settings › Logs shows it and sends
 // it with a problem report. The last 500 lines, in localStorage so a log of
 // what went wrong is still there after the app is closed and opened again.
-const KEY = 'slopify.log';
+const KEY = 'musilient.log';
 const MAX = 500;
 let lines = null;
 let timer = null;

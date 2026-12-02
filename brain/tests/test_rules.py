@@ -1,9 +1,9 @@
 """The household's rules and the retry-later path, without a GPU or a
-Slopify: run with `python -m pytest brain/tests` (the CPU image has all it
+Musilient: run with `python -m pytest brain/tests` (the CPU image has all it
 needs: `docker run --rm -v $PWD/tests:/app/tests IMAGE python -m pytest tests`)."""
 import http.server, json, os, threading, tempfile
 os.environ.setdefault("DATA_DIR", tempfile.mkdtemp())
-os.environ["SLOPIFY_URL"] = "http://127.0.0.1:9"   # nothing listens: unreachable
+os.environ["MUSILIENT_URL"] = "http://127.0.0.1:9"   # nothing listens: unreachable
 os.environ["BRAIN_KEY"] = "k"
 import pytest
 from brain import gate, settings, weather, store, config
@@ -44,7 +44,7 @@ def test_power_works_in_bursts():
     l = gate.Burst(); l.blocked("light", 0)
     assert l.blocked("light", 300) is not None and l.blocked("light", 300 + 899) is not None and l.blocked("light", 1200) is None
 
-def test_rules_from_slopify_typed_or_ignored():
+def test_rules_from_musilient_typed_or_ignored():
     m = settings.merge({"power": "light", "otherGb": "8", "location": "London, ON", "nonsense": 1, "enabled": None})
     assert m["power"] == "light" and m["otherGb"] == 0 and m["location"] == "London, ON" and m["enabled"] is True and "nonsense" not in m
 
@@ -55,13 +55,13 @@ class R:
         return self
     def json(self): return self._b
 
-def test_old_or_down_slopify_keeps_last_rules():
-    settings._s.update(at=0, rules=dict(settings.DEFAULTS), from_slopify=False)
+def test_old_or_down_musilient_keeps_last_rules():
+    settings._s.update(at=0, rules=dict(settings.DEFAULTS), from_musilient=False)
     s = settings.refresh(force=True, get=lambda *a, **k: R(200, {"settings": {"power": "full"}, "tz": "America/Toronto", "listening": True}))
-    assert s["rules"]["power"] == "full" and s["tz"] == "America/Toronto" and s["listening"] and s["from_slopify"]
+    assert s["rules"]["power"] == "full" and s["tz"] == "America/Toronto" and s["listening"] and s["from_musilient"]
     def down(*a, **k): raise ConnectionError("refused")
     assert settings.refresh(force=True, get=down)["rules"]["power"] == "full"            # kept
-    assert settings.refresh(force=True, get=lambda *a, **k: R(404))["from_slopify"] is False
+    assert settings.refresh(force=True, get=lambda *a, **k: R(404))["from_musilient"] is False
 
 GEO = {"results": [
     {"name": "London", "latitude": 51.5085, "longitude": -0.1257, "country": "United Kingdom", "country_code": "GB", "admin1": "England", "timezone": "Europe/London"},
@@ -77,8 +77,8 @@ def test_location_by_name():
     assert weather.lookup("London", get=get)["timezone"] == "Europe/London"          # first hit without a hint
     assert weather.lookup("London, Narnia", get=get) == {"name": "London, Narnia", "error": "not found"}
 
-def test_unreachable_slopify_is_not_damage():
-    """Every fetch fails while Slopify restarts: nothing is recorded as
+def test_unreachable_musilient_is_not_damage():
+    """Every fetch fails while Musilient restarts: nothing is recorded as
     undecodable, and songs an older brain recorded that way go back in line."""
     pytest.importorskip("torch")
     from brain import audio
@@ -94,7 +94,7 @@ def test_unreachable_slopify_is_not_damage():
     assert audio.forget_unreachable() == 1
     assert [r[0] for r in d.execute("SELECT track_id FROM emb")] == ["b" * 32]
 
-def test_damaged_song_with_slopify_up_is_recorded():
+def test_damaged_song_with_musilient_up_is_recorded():
     pytest.importorskip("torch")
     from brain import audio
     class H(http.server.BaseHTTPRequestHandler):
@@ -104,14 +104,14 @@ def test_damaged_song_with_slopify_up_is_recorded():
         def log_message(self, *a): pass
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
     try:
-        config.SLOPIFY_URL = f"http://127.0.0.1:{srv.server_address[1]}"
+        config.MUSILIENT_URL = f"http://127.0.0.1:{srv.server_address[1]}"
         d = store.db(); d.execute("DELETE FROM emb"); d.execute("DELETE FROM tracks")
         d.execute("INSERT INTO tracks (id, seq, title, artist, duration_ms, gone) VALUES (?, 1, 't', 'a', 200000, 0)", ("c" * 32,)); d.commit()
         r = audio.run(limit=1)
         assert r["failed"] == 1 and r["later"] == 0
         assert d.execute("SELECT err FROM emb WHERE track_id = ?", ("c" * 32,)).fetchone()[0]
     finally:
-        srv.shutdown(); config.SLOPIFY_URL = "http://127.0.0.1:9"
+        srv.shutdown(); config.MUSILIENT_URL = "http://127.0.0.1:9"
 
 def test_length_on_record_too_long_still_heard(tmp_path):
     """The Moby rips: 22 minutes on record, 4 of audio. The clips at 35% and
@@ -129,11 +129,11 @@ def test_length_on_record_too_long_still_heard(tmp_path):
         def log_message(self, *a): pass
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
     try:
-        config.SLOPIFY_URL = f"http://127.0.0.1:{srv.server_address[1]}"
+        config.MUSILIENT_URL = f"http://127.0.0.1:{srv.server_address[1]}"
         clips = audio.clips_for("d" * 32, 1_300_000)
         assert len(clips) == 1 and len(clips[0]) > audio.SR * 10
     finally:
-        srv.shutdown(); config.SLOPIFY_URL = "http://127.0.0.1:9"
+        srv.shutdown(); config.MUSILIENT_URL = "http://127.0.0.1:9"
 
 def test_similar_by_sound_skips_and_caps_artists():
     """Home's Daily Mixes: closest by CLAP, no seed, skips, odd versions or
@@ -176,7 +176,7 @@ def test_similar_weighs_the_artists_whole_sound():
         assert ids[1] not in out and len(out) == 3 and all(info[t][1] == "R" for t in out)
 
 def test_similar_keeps_to_the_artists_scene():
-    """Two artists sound as close as each other to the seed; the one Slopify
+    """Two artists sound as close as each other to the seed; the one Musilient
     says is related (near) is the one the mix takes."""
     pytest.importorskip("torch")
     import numpy as np

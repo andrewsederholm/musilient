@@ -1,4 +1,4 @@
-// Slopify's service worker: makes the app installable, quick to open on a
+// Musilient's service worker: makes the app installable, quick to open on a
 // bad connection, and lets it work with no connection. What it kept comes
 // first; the network refreshes it in the background:
 //   - the app (index.html and its files): the kept copy opens at once, and
@@ -10,25 +10,25 @@
 //     the kept copy is used and the answer refreshes it in the background,
 //     and the app is told when it changed ('api-fresh') to show it. Right
 //     after the app changed something (a write), the server is waited for.
-//     No connection: the kept copy, marked X-Slopify-Offline.
+//     No connection: the kept copy, marked X-Musilient-Offline.
 //   - covers: kept as they load, served from here, checked again after a
 //     day; with nothing kept, the copy saved with downloaded music.
 // Network-first opens took 2.6 s (page) and 5 to 9 s (Home's data) on a
 // 2.5 s round-trip link with everything kept (10-30, a throttled proxy).
-// Downloaded songs live in 'slopify-offline' (web/src/offline/store.js) and
+// Downloaded songs live in 'musilient-offline' (web/src/offline/store.js) and
 // are played from there by the app, not through here.
-const SHELL = 'slopify-app-shell';
-const API = 'slopify-api';
-const SONGS = 'slopify-offline';
-const COVERS = 'slopify-covers';
-// API answers are kept per account (slopify-api-<user id>, the id rides in
-// the X-Slopify-User header the app sends): one person's playlists and
+const SHELL = 'musilient-app-shell';
+const API = 'musilient-api';
+const SONGS = 'musilient-offline';
+const COVERS = 'musilient-covers';
+// API answers are kept per account (musilient-api-<user id>, the id rides in
+// the X-Musilient-User header the app sends): one person's playlists and
 // history were served to the next person signing in on the same phone.
 // A request without the id (sent before the app knows the user) is not
 // kept or answered from here at all: it used to share one cache,
-// 'slopify-api', across accounts, and that old cache is dropped.
+// 'musilient-api', across accounts, and that old cache is dropped.
 const keepCache = (k) => k === SHELL || k === SONGS || k === COVERS || k.startsWith(`${API}-`);
-const apiCacheOf = (req) => { const u = req.headers.get('X-Slopify-User'); return u && /^[\w-]{1,64}$/.test(u) ? `${API}-${u}` : null; };
+const apiCacheOf = (req) => { const u = req.headers.get('X-Musilient-User'); return u && /^[\w-]{1,64}$/.test(u) ? `${API}-${u}` : null; };
 const SCOPE = self.registration.scope;
 const PLACEHOLDER = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#282828"/><path d="M58 30v30.5a9 9 0 1 1-4-7.5V36l-14 3.5v25a9 9 0 1 1-4-7.5V35.5L58 30z" fill="#7f7f7f"/></svg>';
 const INDEX = new URL('./', SCOPE).href;
@@ -114,7 +114,7 @@ const withTimeout = (p, ms) => new Promise((resolve, reject) => {
   const t = setTimeout(() => reject(new Error('timeout')), ms);
   p.then((r) => { clearTimeout(t); resolve(r); }, (err) => { clearTimeout(t); reject(err); });
 });
-const marked = async (r, header = 'X-Slopify-Offline') => new Response(await r.blob(), { status: r.status, headers: { 'Content-Type': r.headers.get('Content-Type') || 'application/json', [header]: '1' } });
+const marked = async (r, header = 'X-Musilient-Offline') => new Response(await r.blob(), { status: r.status, headers: { 'Content-Type': r.headers.get('Content-Type') || 'application/json', [header]: '1' } });
 // The kept copies of API answers, pruned when they pile up (a long listen
 // keeps lyrics for every song): Safari evicts a whole origin under quota
 // pressure, downloaded songs included.
@@ -133,7 +133,7 @@ async function pruneApi() {
 // every URL with its own sign-in page, status 200: that is no answer from
 // the server. The API never answers HTML; covers are never HTML.
 const portalPage = (res) => res.ok && /text\/html/i.test(res.headers.get('Content-Type') || '');
-const offlineJson = () => new Response(JSON.stringify({ error: 'offline' }), { status: 503, headers: { 'Content-Type': 'application/json', 'X-Slopify-Offline': '1' } });
+const offlineJson = () => new Response(JSON.stringify({ error: 'offline' }), { status: 503, headers: { 'Content-Type': 'application/json', 'X-Musilient-Offline': '1' } });
 
 // What the API answers that is worth keeping for offline: the library and
 // its pages. Not media, not searches, not admin or job polling.
@@ -182,9 +182,9 @@ async function refreshApi(req, key, cacheName, kept) {
 }
 
 // Slow is not offline: an answer from the kept copy because the server was
-// slow is marked X-Slopify-Stale (the app shows it, nothing else changes);
+// slow is marked X-Musilient-Stale (the app shows it, nothing else changes);
 // only no answer at all, the proxy answering for a server that is down
-// (502/503/504) or a captive portal's page mark it X-Slopify-Offline.
+// (502/503/504) or a captive portal's page mark it X-Musilient-Offline.
 async function api(e, req) {
   const key = apiKey(req.url);
   const cacheName = apiCacheOf(req);
@@ -203,7 +203,7 @@ async function api(e, req) {
   const first = await Promise.race([fromServer, late]);
   if (first) return first;
   e.waitUntil(live.catch(() => {}));
-  return marked(has.clone(), 'X-Slopify-Stale');
+  return marked(has.clone(), 'X-Musilient-Stale');
 }
 
 // The copy saved with downloaded music: /offline/cover/<albumId> or
@@ -236,7 +236,7 @@ const COVER_DAY = 86400000;
 const coverKey = (url) => { const u = new URL(url); u.searchParams.delete('token'); u.searchParams.delete('n'); return u.href; };
 async function keepCover(key, res) {
   if (!res.ok || portalPage(res)) return;
-  const h = new Headers(res.headers); h.set('X-Slopify-Kept', String(Date.now()));
+  const h = new Headers(res.headers); h.set('X-Musilient-Kept', String(Date.now()));
   await (await caches.open(COVERS)).put(key, new Response(await res.blob(), { status: 200, headers: h }));
 }
 async function pruneCovers() {
@@ -250,13 +250,13 @@ async function cover(e, req, id) {
   const key = coverKey(req.url);
   const kept = await caches.match(key, { cacheName: COVERS }).catch(() => null);
   if (kept) {
-    if (Date.now() - Number(kept.headers.get('X-Slopify-Kept') || 0) > COVER_DAY) {
+    if (Date.now() - Number(kept.headers.get('X-Musilient-Kept') || 0) > COVER_DAY) {
       e.waitUntil(background(async () => { const r = await withTimeout(fetch(req, { cache: 'no-cache' }), 60000); if (r.status === 404) await (await caches.open(COVERS)).delete(key); else await keepCover(key, r); }));
     }
     return kept;
   }
   const res = await coverFromServer(req, id);
-  if (res.ok && !res.headers.get('X-Slopify-Offline')) e.waitUntil(keepCover(key, res.clone()).catch(() => {}));
+  if (res.ok && !res.headers.get('X-Musilient-Offline')) e.waitUntil(keepCover(key, res.clone()).catch(() => {}));
   return res;
 }
 // A cover: the server's, else the copy saved with downloaded music.
@@ -280,7 +280,7 @@ async function coverFromServer(req, id) {
     // None kept: a plain dark square with a note (Spotify's empty cover), the
     // same box as any cover, instead of the browser's broken-image glyph.
     // Not cached anywhere; back online the app asks again with new URLs.
-    return hit || new Response(PLACEHOLDER, { headers: { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'no-store', 'X-Slopify-Offline': '1' } });
+    return hit || new Response(PLACEHOLDER, { headers: { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'no-store', 'X-Musilient-Offline': '1' } });
   }
 }
 

@@ -1,7 +1,7 @@
 // What each BluOS speaker is doing on its own: its volume, its inputs
-// (Bluetooth, HDMI, Spotify...) and whatever it plays that is not Slopify's.
+// (Bluetooth, HDMI, Spotify...) and whatever it plays that is not Musilient's.
 // Polled for every app, so a speaker can be shown and controlled as a whole
-// (volume, inputs, play/pause) even while no Slopify music is on it.
+// (volume, inputs, play/pause) even while no Musilient music is on it.
 import type { Discovery } from './discovery.js';
 import { BluOSTransport } from './transports.js';
 import { heldVolume, releaseSpeaker } from './player.js';
@@ -66,7 +66,7 @@ export class SpeakerStates {
   private speaker(id: string) {
     const d = this.discovery.get(id);
     if (!d) throw Object.assign(new Error(`no such speaker ${id}`), { status: 404 });
-    if (d.kind !== 'bluos') throw Object.assign(new Error(`${d.name} can only play Slopify music`), { status: 400 });
+    if (d.kind !== 'bluos') throw Object.assign(new Error(`${d.name} can only play Musilient music`), { status: 400 });
     return { d, t: new BluOSTransport(d) };
   }
 

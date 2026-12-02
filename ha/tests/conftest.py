@@ -1,4 +1,4 @@
-"""Fixtures: a fake Slopify server and a config entry signed in to it."""
+"""Fixtures: a fake Musilient server and a config entry signed in to it."""
 
 from __future__ import annotations
 
@@ -10,9 +10,9 @@ from homeassistant.core import HomeAssistant
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.slopify.const import CONF_TOKEN, CONF_USER_ID, DOMAIN
+from custom_components.musilient.const import CONF_TOKEN, CONF_USER_ID, DOMAIN
 
-from .fake_slopify import SERVER_ID, USER_ID, FakeSlopify
+from .fake_musilient import SERVER_ID, USER_ID, FakeMusilient
 
 
 @pytest.fixture(autouse=True)
@@ -21,16 +21,16 @@ def auto_enable_custom_integrations(enable_custom_integrations: None) -> None:
 
 
 @pytest.fixture
-async def fake(socket_enabled: Any) -> AsyncGenerator[FakeSlopify]:
-    """A running fake Slopify server."""
-    server = FakeSlopify()
+async def fake(socket_enabled: Any) -> AsyncGenerator[FakeMusilient]:
+    """A running fake Musilient server."""
+    server = FakeMusilient()
     await server.start()
     yield server
     await server.stop()
 
 
 @pytest.fixture
-def entry(fake: FakeSlopify) -> MockConfigEntry:
+def entry(fake: FakeMusilient) -> MockConfigEntry:
     """A config entry signed in to the fake server."""
     return MockConfigEntry(
         domain=DOMAIN,
@@ -48,7 +48,7 @@ def entry(fake: FakeSlopify) -> MockConfigEntry:
 
 
 @pytest.fixture
-async def loaded(hass: HomeAssistant, entry: MockConfigEntry, fake: FakeSlopify) -> MockConfigEntry:
+async def loaded(hass: HomeAssistant, entry: MockConfigEntry, fake: FakeMusilient) -> MockConfigEntry:
     """The integration set up and connected."""
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)

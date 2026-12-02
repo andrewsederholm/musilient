@@ -70,7 +70,7 @@ function audit(rootSel: string) {
 test('every screen is readable in a light theme', async ({ page, isMobile }) => {
   test.setTimeout(240000);
   await login(page); await waitForLibrary(page);
-  const token = await page.evaluate(() => JSON.parse(localStorage.getItem('slopify.session') || '{}').token);
+  const token = await page.evaluate(() => JSON.parse(localStorage.getItem('musilient.session') || '{}').token);
   const headers = { Authorization: `Bearer ${token}` };
   await page.request.patch('/api/prefs', { headers, data: { theme: THEME } });
   await page.reload(); await waitForLibrary(page);
@@ -178,7 +178,7 @@ test('every screen is readable in a light theme', async ({ page, isMobile }) => 
 test('the play button shows its icon in a light theme', async ({ page, isMobile }) => {
   test.skip(isMobile, 'the phone mini player has no filled play button');
   await login(page); await waitForLibrary(page);
-  const token = await page.evaluate(() => JSON.parse(localStorage.getItem('slopify.session') || '{}').token);
+  const token = await page.evaluate(() => JSON.parse(localStorage.getItem('musilient.session') || '{}').token);
   await page.request.patch('/api/prefs', { headers: { Authorization: `Bearer ${token}` }, data: { theme: PAPER } });
   await page.reload(); await waitForLibrary(page);
   const play = page.locator('.player-buttons .play');
@@ -189,6 +189,6 @@ test('the play button shows its icon in a light theme', async ({ page, isMobile 
 
 test.afterEach(async ({ page }) => {
   // The account is shared with the other specs: put its theme back.
-  const token = await page.evaluate(() => JSON.parse(localStorage.getItem('slopify.session') || '{}').token).catch(() => null);
+  const token = await page.evaluate(() => JSON.parse(localStorage.getItem('musilient.session') || '{}').token).catch(() => null);
   if (token) await page.request.patch('/api/prefs', { headers: { Authorization: `Bearer ${token}` }, data: { theme: { accent: '#1ed760', bg: '#121212', surface: '#1f1f1f', fg: '#ffffff' } } });
 });

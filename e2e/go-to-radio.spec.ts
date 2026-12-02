@@ -10,7 +10,7 @@ test('Go to radio on an artist opens their radio page without playing it', async
   await login(page);
   await page.goto('/?debug=1'); await waitForLibrary(page);
   await expect.poll(() => page.evaluate(() => typeof (window as any).__player), { timeout: 15000 }).toBe('object');
-  const h = { Authorization: `Bearer ${await page.evaluate(() => JSON.parse(localStorage.getItem('slopify.session') || '{}').token || '')}` };
+  const h = { Authorization: `Bearer ${await page.evaluate(() => JSON.parse(localStorage.getItem('musilient.session') || '{}').token || '')}` };
   const artists = (await (await page.request.get('/api/artists?limit=100', { headers: h })).json()).items;
   const band = artists.find((a: any) => a.name === 'The Fixture Band');
   await page.goto(`/?debug=1&artist=${band.id}`); await waitForLibrary(page);

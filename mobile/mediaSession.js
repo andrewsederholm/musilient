@@ -1,5 +1,5 @@
 // Android: the page's media session (App.js's navigator.mediaSession
-// stand-in) to the playback service (modules/slopify-media). The page says
+// stand-in) to the playback service (modules/musilient-media). The page says
 // "none" whenever it has no song, and it has none for a moment between
 // songs too: stopping the service then tore it down mid-queue, and Android
 // 12+ refuses to start it again from the background. So "none" stops it only

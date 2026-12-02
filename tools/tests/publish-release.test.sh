@@ -44,16 +44,16 @@ dl=https://github.com/o/r/releases/download/v0.1.162
 
 # Run 1: Android failed, so out/ has the desktop and iPhone files only.
 mkdir out
-touch out/Slopify-0.1.162-arm64.dmg out/Slopify-0.1.162-arm64-mac.zip out/Slopify.Setup.0.1.162.exe out/Slopify.0.1.162.exe out/Slopify-0.1.162.ipa
+touch out/Musilient-0.1.162-arm64.dmg out/Musilient-0.1.162-arm64-mac.zip out/Musilient.Setup.0.1.162.exe out/Musilient.0.1.162.exe out/Musilient-0.1.162.ipa
 bash "$publish" v0.1.162 o/r out >/dev/null
 check 'first run: no apk yet' '| Android | Phones and tablets | not in this release |'
 
 # Run 2: the re-run of the Android job succeeded; out/ now has the APK too.
-touch out/Slopify-0.1.162.apk
+touch out/Musilient-0.1.162.apk
 bash "$publish" v0.1.162 o/r out >/dev/null
-check 're-run: apk linked' "[Slopify-0.1.162.apk]($dl/Slopify-0.1.162.apk)"
-check 're-run: windows linked' "[Slopify.Setup.0.1.162.exe]($dl/Slopify.Setup.0.1.162.exe) (installer)"
+check 're-run: apk linked' "[Musilient-0.1.162.apk]($dl/Musilient-0.1.162.apk)"
+check 're-run: windows linked' "[Musilient.Setup.0.1.162.exe]($dl/Musilient.Setup.0.1.162.exe) (installer)"
 check 're-run: commits kept' '- Second'
-grep -qxF Slopify-0.1.162.apk "$REL/assets" && echo 'ok   apk uploaded' || { echo 'FAIL apk not uploaded'; fails=$((fails + 1)); }
+grep -qxF Musilient-0.1.162.apk "$REL/assets" && echo 'ok   apk uploaded' || { echo 'FAIL apk not uploaded'; fails=$((fails + 1)); }
 
 [ "$fails" -eq 0 ] || { echo "$fails failed"; exit 1; }

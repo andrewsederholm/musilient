@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Bring an account's Conduit/Jellyfin world into Slopify: playlists (from
+"""Bring an account's Conduit/Jellyfin world into Musilient: playlists (from
 Jellyfin, in order), likes with their original timestamps (from the relay's
 likes table; Jellyfin favourites as the fallback), and listening history
 (the relay's listens, matched to tracks).
 
-Tracks are matched through Slopify's Jellyfin alias id (tracks.jf_id, the
+Tracks are matched through Musilient's Jellyfin alias id (tracks.jf_id, the
 Jellyfin id of the same path), so nothing depends on tags.
 
-  import-conduit.py --slopify https://music.example.com --slopify-db slopify.db \
+  import-conduit.py --musilient https://music.example.com --musilient-db musilient.db \
       --relay-db relay.db --jellyfin http://jellyfin.local:8096 --jf-admin USER:PASS \
       --user alice:PASS --jf-user alice [--jf-user bob]
 """
@@ -28,26 +28,26 @@ def req(url, method='GET', body=None, headers=None, timeout=60):
     raise RuntimeError(f'{method} {url}: rate limited')
 
 ap = argparse.ArgumentParser()
-ap.add_argument('--slopify', required=True); ap.add_argument('--slopify-db', required=True)
+ap.add_argument('--musilient', required=True); ap.add_argument('--musilient-db', required=True)
 ap.add_argument('--relay-db'); ap.add_argument('--jellyfin', required=True); ap.add_argument('--jf-admin', required=True)
-ap.add_argument('--user', required=True, help='slopify user:password')
+ap.add_argument('--user', required=True, help='musilient user:password')
 ap.add_argument('--jf-user', action='append', required=True, help='Jellyfin account name(s) to import from')
 ap.add_argument('--skip-plays', action='store_true')
 a = ap.parse_args()
 
-# --- Slopify: log in, what is already there ---
+# --- Musilient: log in, what is already there ---
 su, sp = a.user.split(':', 1)
-S = req(f'{a.slopify}/api/auth/login', 'POST', {'username': su, 'password': sp})
+S = req(f'{a.musilient}/api/auth/login', 'POST', {'username': su, 'password': sp})
 SH = {'Authorization': f"Bearer {S['token']}"}
-have_pl = {(p['name'], p['trackCount']) for p in req(f'{a.slopify}/api/playlists', headers=SH)['items']}
-have_likes = req(f'{a.slopify}/api/likes', headers=SH)['at']
-sdb = sqlite3.connect(a.slopify_db)
+have_pl = {(p['name'], p['trackCount']) for p in req(f'{a.musilient}/api/playlists', headers=SH)['items']}
+have_likes = req(f'{a.musilient}/api/likes', headers=SH)['at']
+sdb = sqlite3.connect(a.musilient_db)
 by_jf = {r[0]: r[1] for r in sdb.execute('SELECT jf_id, id FROM tracks WHERE jf_id IS NOT NULL')}
-print(f'slopify: {su}, {len(by_jf)} tracks with a Jellyfin alias, {len(have_pl)} playlists, {len(have_likes)} likes already')
+print(f'musilient: {su}, {len(by_jf)} tracks with a Jellyfin alias, {len(have_pl)} playlists, {len(have_likes)} likes already')
 
 # --- Jellyfin: admin login, resolve the source accounts ---
 ju, jp = a.jf_admin.split(':', 1)
-JA = 'MediaBrowser Client="slopify-import", Device="import", DeviceId="slopify-import", Version="1"'
+JA = 'MediaBrowser Client="musilient-import", Device="import", DeviceId="musilient-import", Version="1"'
 J = req(f'{a.jellyfin}/Users/AuthenticateByName', 'POST', {'Username': ju, 'Pw': jp}, {'Authorization': JA})
 JH = {'Authorization': f'{JA}, Token="{J["AccessToken"]}"'}
 users = {u['Name'].lower(): u['Id'] for u in req(f'{a.jellyfin}/Users', headers=JH)}
@@ -71,7 +71,7 @@ for uid in jf_ids:
             else: stats['missing'] += 1
         if (p['Name'], len(ids)) in have_pl: print(f'  = {p["Name"]} ({len(ids)}) already'); continue
         if not ids: print(f'  - {p["Name"]}: nothing matched'); continue
-        req(f'{a.slopify}/api/playlists', 'POST', {'name': p['Name'], 'trackIds': ids}, SH)
+        req(f'{a.musilient}/api/playlists', 'POST', {'name': p['Name'], 'trackIds': ids}, SH)
         stats['playlists'] += 1; stats['rows'] += len(ids)
         print(f'  + {p["Name"]} ({len(ids)} of {len(items)})')
         time.sleep(0.15)
@@ -93,7 +93,7 @@ for uid in jf_ids:  # favourites the relay never saw
 n = 0
 for tid, at in sorted(likes.items(), key=lambda x: x[1]):
     if tid in have_likes: continue
-    req(f'{a.slopify}/api/likes/{tid}', 'PUT', {'at': at}, SH); stats['likes'] += 1; n += 1
+    req(f'{a.musilient}/api/likes/{tid}', 'PUT', {'at': at}, SH); stats['likes'] += 1; n += 1
     if n % 100 == 0: print(f'  likes {n}...'); time.sleep(1)
     else: time.sleep(0.11)  # under the 600/min limit
 
@@ -112,7 +112,7 @@ if a.relay_db and not a.skip_plays:
             if tid and at not in have: rows.append((at, tid))
     rows.sort()
     for i, (at, tid) in enumerate(rows):
-        req(f'{a.slopify}/api/plays', 'POST', {'trackId': tid, 'at': at, 'client': 'import'}, SH); stats['plays'] += 1
+        req(f'{a.musilient}/api/plays', 'POST', {'trackId': tid, 'at': at, 'client': 'import'}, SH); stats['plays'] += 1
         if i % 100 == 99: print(f'  plays {i + 1}/{len(rows)}...'); time.sleep(1)
         else: time.sleep(0.11)
 

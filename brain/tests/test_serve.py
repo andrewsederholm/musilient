@@ -3,7 +3,7 @@ hold up /status or anything else, and two of them never run the model at the
 same time. Needs torch (the brain's images have it; skipped without)."""
 import asyncio, os, tempfile, threading, time
 os.environ.setdefault("DATA_DIR", tempfile.mkdtemp())
-os.environ.setdefault("SLOPIFY_URL", "http://127.0.0.1:9")
+os.environ.setdefault("MUSILIENT_URL", "http://127.0.0.1:9")
 os.environ.setdefault("BRAIN_KEY", "k")
 import pytest
 pytest.importorskip("torch")

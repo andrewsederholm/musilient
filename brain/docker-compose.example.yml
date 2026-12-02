@@ -1,14 +1,14 @@
-# The brain beside Slopify, both on host networking (see README.md).
-# .env next to this file: BRAIN_KEY=<openssl rand -hex 32>, also given to Slopify.
+# The brain beside Musilient, both on host networking (see README.md).
+# .env next to this file: BRAIN_KEY=<openssl rand -hex 32>, also given to Musilient.
 services:
   brain:
-    image: ghcr.io/lukasbaxter/slopify-brain:nvidia   # or :intel, :cpu
-    container_name: slopify-brain
+    image: ghcr.io/andrewsederholm/musilient-brain:nvidia   # or :intel, :cpu
+    container_name: musilient-brain
     restart: unless-stopped
     network_mode: host
     environment:
       BRAIN_KEY: ${BRAIN_KEY}
-      SLOPIFY_URL: http://127.0.0.1:8080
+      MUSILIENT_URL: http://127.0.0.1:8080
     volumes:
       - ./brain:/data
     deploy:

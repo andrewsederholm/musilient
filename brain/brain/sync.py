@@ -1,9 +1,9 @@
-"""Pull what is new from Slopify: catalog, plays, how plays went, likes."""
+"""Pull what is new from Musilient: catalog, plays, how plays went, likes."""
 import time, httpx
 from . import config, store
 
 def client():
-    return httpx.Client(base_url=config.SLOPIFY_URL, headers={"X-Brain-Key": config.BRAIN_KEY}, timeout=120)
+    return httpx.Client(base_url=config.MUSILIENT_URL, headers={"X-Brain-Key": config.BRAIN_KEY}, timeout=120)
 
 def _pages(c, path, cursor_key, insert):
     after = store.kv_get(cursor_key, 0); n = 0

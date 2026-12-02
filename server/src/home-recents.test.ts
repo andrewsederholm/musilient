@@ -8,7 +8,7 @@ import { scanLibrary } from './scanner.js';
 // artist the listener PICKED and played a song from; a song picked by itself
 // counts as its album (a single is its own album).
 const MUSIC = path.resolve(process.env.MUSIC_DIR || path.join(process.cwd(), '..', 'fixtures', 'music'));
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-recents-'));
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-recents-'));
 let app: Awaited<ReturnType<typeof buildServer>>; let db: any; let tok = '';
 const get = (url: string) => app.inject({ method: 'GET', url, headers: { authorization: `Bearer ${tok}` } });
 const send = (url: string, payload: any) => app.inject({ method: 'POST', url, payload, headers: { authorization: `Bearer ${tok}` } });

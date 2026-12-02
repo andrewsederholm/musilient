@@ -1,5 +1,5 @@
 // The version the server reports (/api/server, Settings › About, problem
-// reports) is the release the image was built from (SLOPIFY_VERSION, set by
+// reports) is the release the image was built from (MUSILIENT_VERSION, set by
 // the Dockerfile from docker.yml), not server/package.json, which stays at
 // whatever it was last bumped to.
 import { describe, it, expect, vi, afterEach } from 'vitest';
@@ -9,8 +9,8 @@ const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.ur
 
 async function load(env: string | undefined) {
   vi.resetModules();
-  if (env === undefined) vi.stubEnv('SLOPIFY_VERSION', undefined as any);
-  else vi.stubEnv('SLOPIFY_VERSION', env);
+  if (env === undefined) vi.stubEnv('MUSILIENT_VERSION', undefined as any);
+  else vi.stubEnv('MUSILIENT_VERSION', env);
   return (await import('./app.js')).VERSION;
 }
 

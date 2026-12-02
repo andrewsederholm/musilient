@@ -34,9 +34,9 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.components.diagnostics import get_diagnostics_for_config_entry
 from pytest_homeassistant_custom_component.typing import ClientSessionGenerator, WebSocketGenerator
 
-from custom_components.slopify.const import CONF_DEFAULT_SOURCE
+from custom_components.musilient.const import CONF_DEFAULT_SOURCE
 
-from .fake_slopify import (
+from .fake_musilient import (
     ALBUM_KID,
     ALBUM_OK,
     ARTIST_RH,
@@ -49,17 +49,17 @@ from .fake_slopify import (
     T3,
     T4,
     T5,
-    FakeSlopify,
+    FakeMusilient,
     now_playing,
     row,
 )
 
-E = "media_player.slopify_alice"
+E = "media_player.musilient_alice"
 WEB = {"id": "web-1", "name": "Web Player (1)", "kind": "web", "canPlay": True, "nowPlaying": None, "sameNetwork": True}
 SPEAKERS = [{**SPEAKER_KITCHEN, "viaClient": SERVER_CLIENT}, {**SPEAKER_DEN, "viaClient": SERVER_CLIENT}]
 
 
-async def play_on_web(hass: HomeAssistant, fake: FakeSlopify, tid: str = T2, **np: Any) -> None:
+async def play_on_web(hass: HomeAssistant, fake: FakeMusilient, tid: str = T2, **np: Any) -> None:
     """The browser is playing the album OK Computer, at song `tid`."""
     await fake.send_queue("web-1", [row(T1), row(T2), row(T3)])
     await fake.set_roster(
@@ -70,7 +70,7 @@ async def play_on_web(hass: HomeAssistant, fake: FakeSlopify, tid: str = T2, **n
     await settle(hass, fake)
 
 
-async def settle(hass: HomeAssistant, fake: FakeSlopify) -> None:
+async def settle(hass: HomeAssistant, fake: FakeMusilient) -> None:
     await hass.async_block_till_done()
     for _ in range(5):
         await fake.wait_for(lambda: True)
@@ -81,7 +81,7 @@ async def call(hass: HomeAssistant, service: str, **data: Any) -> None:
     await hass.services.async_call(MP, service, {ATTR_ENTITY_ID: E, **data}, blocking=True)
 
 
-async def last_command(fake: FakeSlopify, n: int = 1) -> dict[str, Any]:
+async def last_command(fake: FakeMusilient, n: int = 1) -> dict[str, Any]:
     await fake.wait_for(lambda: len(fake.commands()) >= n)
     return fake.commands()[-1]
 
@@ -99,7 +99,7 @@ async def test_nothing_played_yet(hass: HomeAssistant, loaded: MockConfigEntry) 
 
 
 async def test_shows_what_the_account_is_playing(
-    hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeSlopify
+    hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeMusilient
 ) -> None:
     await play_on_web(hass, fake, volume=70, shuffle="smart", repeat="one")
     state = hass.states.get(E)
@@ -124,7 +124,7 @@ async def test_shows_what_the_account_is_playing(
 
 
 async def test_playing_on_a_speaker_shows_the_speaker_as_source(
-    hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeSlopify
+    hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeMusilient
 ) -> None:
     np = now_playing(T4, playing=False, device={"id": "cast:kitchen", "kind": "cast", "name": "Kitchen"})
     await fake.set_roster(players=[{"id": SERVER_CLIENT, "nowPlaying": np}], lan=SPEAKERS, active=SERVER_CLIENT)
@@ -135,7 +135,7 @@ async def test_playing_on_a_speaker_shows_the_speaker_as_source(
 
 
 async def test_after_the_music_stops_it_shows_the_last_session(
-    hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeSlopify
+    hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeMusilient
 ) -> None:
     await play_on_web(hass, fake)
     remembered = now_playing(
@@ -156,7 +156,7 @@ async def test_after_the_music_stops_it_shows_the_last_session(
 
 
 async def test_position_is_only_rewritten_when_it_jumps(
-    hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeSlopify, freezer: FrozenDateTimeFactory
+    hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeMusilient, freezer: FrozenDateTimeFactory
 ) -> None:
     await play_on_web(hass, fake, position=30.0)
     first = hass.states.get(E).attributes[ATTR_MEDIA_POSITION_UPDATED_AT]
@@ -195,7 +195,7 @@ async def test_position_is_only_rewritten_when_it_jumps(
 async def test_controls_go_to_the_client_making_the_sound(
     hass: HomeAssistant,
     loaded: MockConfigEntry,
-    fake: FakeSlopify,
+    fake: FakeMusilient,
     service: str,
     data: dict[str, Any],
     command: dict[str, Any],
@@ -208,7 +208,7 @@ async def test_controls_go_to_the_client_making_the_sound(
 
 
 async def test_play_and_pause_never_flip_the_wrong_way(
-    hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeSlopify
+    hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeMusilient
 ) -> None:
     await play_on_web(hass, fake)
     await call(hass, "media_play")
@@ -223,7 +223,7 @@ async def test_play_and_pause_never_flip_the_wrong_way(
     assert (await last_command(fake))["command"] == {"action": "toggle"}
 
 
-async def test_unmute_restores_the_volume(hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeSlopify) -> None:
+async def test_unmute_restores_the_volume(hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeMusilient) -> None:
     await play_on_web(hass, fake, volume=64)
     await call(hass, "volume_mute", **{ATTR_MEDIA_VOLUME_MUTED: True})
     await fake.set_roster(players=[{**WEB, "nowPlaying": now_playing(T2, queue_index=1, volume=0)}])
@@ -234,7 +234,7 @@ async def test_unmute_restores_the_volume(hass: HomeAssistant, loaded: MockConfi
 
 
 async def test_controls_with_nothing_playing_are_not_offered(
-    hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeSlopify
+    hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeMusilient
 ) -> None:
     with pytest.raises(ServiceNotSupported):
         await call(hass, "media_next_track")
@@ -245,7 +245,7 @@ async def test_controls_with_nothing_playing_are_not_offered(
 
 
 async def test_select_source_moves_the_session_with_its_queue(
-    hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeSlopify
+    hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeMusilient
 ) -> None:
     await play_on_web(hass, fake, position=40.0)
     await call(hass, "select_source", source="Kitchen")
@@ -259,7 +259,7 @@ async def test_select_source_moves_the_session_with_its_queue(
 
 
 async def test_select_source_to_an_app_plays_on_its_own_output(
-    hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeSlopify
+    hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeMusilient
 ) -> None:
     np = now_playing(T4, device={"id": "cast:kitchen", "kind": "cast", "name": "Kitchen"})
     await fake.set_roster(players=[{"id": SERVER_CLIENT, "nowPlaying": np}, WEB], lan=SPEAKERS, active=SERVER_CLIENT)
@@ -271,7 +271,7 @@ async def test_select_source_to_an_app_plays_on_its_own_output(
 
 
 async def test_selecting_the_current_source_does_nothing(
-    hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeSlopify
+    hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeMusilient
 ) -> None:
     await play_on_web(hass, fake)
     await call(hass, "select_source", source="Web Player (1)")
@@ -279,14 +279,14 @@ async def test_selecting_the_current_source_does_nothing(
     assert fake.commands() == []
 
 
-async def test_unknown_source(hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeSlopify) -> None:
+async def test_unknown_source(hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeMusilient) -> None:
     await play_on_web(hass, fake)
     with pytest.raises(ServiceValidationError, match="Available: Den, Kitchen, Web Player"):
         await call(hass, "select_source", source="Garage")
 
 
 async def test_play_resumes_the_last_session_where_it_last_played(
-    hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeSlopify
+    hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeMusilient
 ) -> None:
     await fake.set_roster(lan=SPEAKERS, active=None)
     await fake.send_session(
@@ -314,7 +314,7 @@ async def test_play_resumes_the_last_session_where_it_last_played(
 
 
 async def test_play_with_nowhere_to_play_explains_what_to_do(
-    hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeSlopify
+    hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeMusilient
 ) -> None:
     await fake.set_roster(players=[WEB], lan=SPEAKERS, active=None)
     await fake.send_session(now_playing(T2, playing=False), [row(T2)])
@@ -323,7 +323,7 @@ async def test_play_with_nowhere_to_play_explains_what_to_do(
         await call(hass, "media_play")
 
 
-async def test_default_source_option(hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeSlopify) -> None:
+async def test_default_source_option(hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeMusilient) -> None:
     hass.config_entries.async_update_entry(loaded, options={CONF_DEFAULT_SOURCE: "speaker:cast:kitchen"})
     await fake.set_roster(players=[WEB], lan=SPEAKERS, active=None)
     await settle(hass, fake)
@@ -364,7 +364,7 @@ async def test_default_source_option(hass: HomeAssistant, loaded: MockConfigEntr
 async def test_play_media_while_playing_replaces_the_queue(
     hass: HomeAssistant,
     loaded: MockConfigEntry,
-    fake: FakeSlopify,
+    fake: FakeMusilient,
     media_type: str,
     media_id: str,
     ids: list[str],
@@ -378,7 +378,7 @@ async def test_play_media_while_playing_replaces_the_queue(
 
 
 async def test_play_an_artist_plays_their_songs_shuffled(
-    hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeSlopify
+    hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeMusilient
 ) -> None:
     await play_on_web(hass, fake)
     await call(hass, "play_media", media_content_type="artist", media_content_id="Radiohead")
@@ -386,7 +386,7 @@ async def test_play_an_artist_plays_their_songs_shuffled(
     assert sorted(sent["command"]["trackIds"]) == sorted([T1, T2, T4])
 
 
-async def test_enqueue(hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeSlopify) -> None:
+async def test_enqueue(hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeMusilient) -> None:
     await play_on_web(hass, fake)
     await call(
         hass,
@@ -406,7 +406,7 @@ async def test_enqueue(hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeS
     assert (await last_command(fake, 2))["command"] == {"action": "enqueue", "trackIds": [T2]}
 
 
-async def test_play_media_on_a_named_source(hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeSlopify) -> None:
+async def test_play_media_on_a_named_source(hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeMusilient) -> None:
     await play_on_web(hass, fake)
     await call(
         hass,
@@ -425,12 +425,12 @@ async def test_play_media_on_a_named_source(hass: HomeAssistant, loaded: MockCon
     [
         ("media-source://media_source/local/song.mp3", "only plays music from its own library"),
         ("https://example.com/stream.mp3", "only plays music from its own library"),
-        ("no such words anywhere", "Nothing in the Slopify library matches"),
-        (f"album:{'0' * 32}", "Nothing in the Slopify library matches"),
+        ("no such words anywhere", "Nothing in the Musilient library matches"),
+        (f"album:{'0' * 32}", "Nothing in the Musilient library matches"),
     ],
 )
 async def test_play_media_errors(
-    hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeSlopify, media_id: str, message: str
+    hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeMusilient, media_id: str, message: str
 ) -> None:
     await play_on_web(hass, fake)
     with pytest.raises(ServiceValidationError, match=message):
@@ -455,7 +455,7 @@ async def browse(
 
 async def test_browse_root(hass: HomeAssistant, loaded: MockConfigEntry, hass_ws_client: WebSocketGenerator) -> None:
     root = await browse(hass_ws_client, hass)
-    assert root["title"] == "Slopify" and root["can_search"] is True
+    assert root["title"] == "Musilient" and root["can_search"] is True
     assert [c["title"] for c in root["children"]] == [
         "Recently played",
         "Liked Songs",
@@ -512,7 +512,7 @@ async def test_browse_lists(
 async def test_browse_a_big_library_by_letter(
     hass: HomeAssistant, loaded: MockConfigEntry, hass_ws_client: WebSocketGenerator, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr("custom_components.slopify.library.LETTER_FOLDERS_OVER", 1)
+    monkeypatch.setattr("custom_components.musilient.library.LETTER_FOLDERS_OVER", 1)
     node = await browse(hass_ws_client, hass, "albums")
     assert [c["title"] for c in node["children"]] == ["K", "O"]
     k = await browse(hass_ws_client, hass, "albums:K")
@@ -561,7 +561,7 @@ async def test_search(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
 async def test_artwork_is_fetched_with_the_accounts_sign_in(
     hass: HomeAssistant,
     loaded: MockConfigEntry,
-    fake: FakeSlopify,
+    fake: FakeMusilient,
     hass_client: ClientSessionGenerator,
     hass_ws_client: WebSocketGenerator,
 ) -> None:
@@ -583,9 +583,9 @@ async def test_artwork_is_fetched_with_the_accounts_sign_in(
 
 
 async def test_unavailable_while_disconnected_and_back_after(
-    hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeSlopify, monkeypatch: pytest.MonkeyPatch
+    hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeMusilient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr("custom_components.slopify.api.RECONNECT_MIN", 0.05)
+    monkeypatch.setattr("custom_components.musilient.api.RECONNECT_MIN", 0.05)
     await play_on_web(hass, fake)
     hellos = len(fake.hellos)
     await fake.drop_sockets()
@@ -596,9 +596,9 @@ async def test_unavailable_while_disconnected_and_back_after(
 
 
 async def test_a_revoked_sign_in_asks_to_sign_in_again(
-    hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeSlopify, monkeypatch: pytest.MonkeyPatch
+    hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeMusilient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr("custom_components.slopify.api.RECONNECT_MIN", 0.05)
+    monkeypatch.setattr("custom_components.musilient.api.RECONNECT_MIN", 0.05)
     fake.tokens.pop("tok-valid")
     await fake.drop_sockets()
     await fake.wait_for(lambda: hass.config_entries.flow.async_progress())
@@ -615,7 +615,7 @@ async def test_setup_retries_when_the_server_is_down(hass: HomeAssistant, entry:
 
 
 async def test_setup_with_a_dead_token_starts_reauth(
-    hass: HomeAssistant, entry: MockConfigEntry, fake: FakeSlopify
+    hass: HomeAssistant, entry: MockConfigEntry, fake: FakeMusilient
 ) -> None:
     fake.tokens.pop("tok-valid")
     entry.add_to_hass(hass)
@@ -624,7 +624,7 @@ async def test_setup_with_a_dead_token_starts_reauth(
     assert hass.config_entries.flow.async_progress()[0]["context"]["source"] == "reauth"
 
 
-async def test_unload_and_remove_sign_out(hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeSlopify) -> None:
+async def test_unload_and_remove_sign_out(hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeMusilient) -> None:
     assert await hass.config_entries.async_unload(loaded.entry_id)
     await fake.wait_for(lambda: not fake.sockets)
     assert hass.states.get(E).state == "unavailable"
@@ -633,7 +633,7 @@ async def test_unload_and_remove_sign_out(hass: HomeAssistant, loaded: MockConfi
 
 
 async def test_diagnostics_never_include_the_token(
-    hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeSlopify, hass_client: ClientSessionGenerator
+    hass: HomeAssistant, loaded: MockConfigEntry, fake: FakeMusilient, hass_client: ClientSessionGenerator
 ) -> None:
     await play_on_web(hass, fake)
     diag = await get_diagnostics_for_config_entry(hass, hass_client, loaded)

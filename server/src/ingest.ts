@@ -216,7 +216,7 @@ export class Ingest {
       }
       const target = this.nasPath(f);
       await fsp.mkdir(path.dirname(target), { recursive: true });
-      const tmp = path.join(path.dirname(target), `.slopify-${process.pid}-${path.basename(target)}`);
+      const tmp = path.join(path.dirname(target), `.musilient-${process.pid}-${path.basename(target)}`);
       await fsp.copyFile(f, tmp);
       await fsp.utimes(tmp, s.atime, s.mtime);
       await fsp.rename(tmp, target);

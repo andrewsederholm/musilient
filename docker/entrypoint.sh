@@ -18,8 +18,8 @@ if [ "$(id -u)" = 0 ]; then
     marker="$d/.owned-by"
     if [ "$(cat "$marker" 2>/dev/null)" != "$PUID:$PGID" ]; then
       if [ "$(stat -c %u "$d")" != "$PUID" ] || [ -n "$(find "$d" \( ! -user "$PUID" -o ! -group "$PGID" \) -print -quit 2>/dev/null)" ]; then
-        echo "slopify: making $d owned by $PUID:$PGID"
-        chown -R "$PUID:$PGID" "$d" || echo "slopify: could not chown $d (a share without ownership?); carrying on"
+        echo "musilient: making $d owned by $PUID:$PGID"
+        chown -R "$PUID:$PGID" "$d" || echo "musilient: could not chown $d (a share without ownership?); carrying on"
       fi
       echo "$PUID:$PGID" > "$marker" 2>/dev/null && chown "$PUID:$PGID" "$marker" 2>/dev/null
     fi

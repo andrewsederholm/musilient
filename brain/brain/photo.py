@@ -1,4 +1,4 @@
-"""Artist photos for playlist covers (Slopify's typecover.ts):
+"""Artist photos for playlist covers (Musilient's typecover.ts):
   - is this "artist photo" really a photo of the artist? Many are their
     album cover, a logo or a drawing; CLIP (LAION ViT-B/32) says which;
   - the person cut out of the background (BiRefNet), as a PNG with alpha.

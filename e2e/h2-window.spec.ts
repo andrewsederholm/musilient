@@ -22,7 +22,7 @@ let server: ChildProcess | null = null, front: http2.Http2SecureServer | null = 
 test.beforeAll(async ({}, info) => { // eslint-disable-line no-empty-pattern -- Playwright wants the fixtures destructured
   if (info.project.name !== 'chromium') return;
   test.setTimeout(120000);
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-h2-'));
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-h2-'));
   const music = path.join(dir, 'music', 'Big', 'Long');
   fs.mkdirSync(music, { recursive: true });
   // Noise does not compress: 7 minutes of FLAC is ~46 MB, an original's size.

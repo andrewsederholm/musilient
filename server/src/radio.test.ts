@@ -5,7 +5,7 @@ import { scanLibrary } from './scanner.js';
 import { artistRadio, setRadio, type RadioAsk } from './library.js';
 
 const MUSIC = path.resolve(process.env.MUSIC_DIR || path.join(process.cwd(), '..', 'fixtures', 'music'));
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-radio-'));
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-radio-'));
 let app: Awaited<ReturnType<typeof buildServer>>; let db: any;
 let band: { id: string; name: string }; let ada: { id: string; name: string };
 

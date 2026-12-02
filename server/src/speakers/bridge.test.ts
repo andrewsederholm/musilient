@@ -5,14 +5,14 @@ import { BridgeTransport } from './transports.js';
 import { Discovery } from './discovery.js';
 import { ServerPlayer } from './player.js';
 
-// A slopify-speaker/1 device: remembers what it was asked, answers /status from `unit.status`.
+// A musilient-speaker/1 device: remembers what it was asked, answers /status from `unit.status`.
 const unit: { calls: string[]; status: any; down: boolean } = { calls: [], status: { state: 'idle' }, down: false };
 let server: http.Server; let port = 0;
 beforeAll(async () => {
   server = http.createServer((req, res) => {
     if (unit.down) { res.destroy(); return; }
     unit.calls.push(req.url || '');
-    if (req.url?.startsWith('/info')) res.end(JSON.stringify({ api: 'slopify-speaker/1', id: 'AA:BB', name: 'Soundbar', model: 'JBL bridge', formats: ['mp3'], maxKbps: 128 }));
+    if (req.url?.startsWith('/info')) res.end(JSON.stringify({ api: 'musilient-speaker/1', id: 'AA:BB', name: 'Soundbar', model: 'JBL bridge', formats: ['mp3'], maxKbps: 128 }));
     else res.end(JSON.stringify(req.url?.startsWith('/status') ? unit.status : { state: 'buffering' }));
   });
   await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
@@ -22,7 +22,7 @@ afterAll(() => server.close());
 const speaker = () => new BridgeTransport({ id: 'bridge:aa:bb', kind: 'bridge', name: 'Soundbar', model: 'JBL bridge', host: '127.0.0.1', port });
 const lastPlay = () => new URL(`http://x${unit.calls.filter((c) => c.startsWith('/play')).pop()}`).searchParams;
 
-describe('slopify-speaker transport', () => {
+describe('musilient-speaker transport', () => {
   it('hands the device the mp3 transcode at the bitrate it asked for', async () => {
     const t = speaker();
     await t.play('http://192.0.2.10:8090/api/stream/abc?token=T', {}, 12.5);

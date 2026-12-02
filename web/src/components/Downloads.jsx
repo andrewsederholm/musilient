@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { t, N_ } from '../i18n.js';
 
-// Profile menu › Downloads: albums requested through Slopify (artist page
+// Profile menu › Downloads: albums requested through Musilient (artist page
 // Request buttons, generated playlists' missing songs) and where each one is.
 // "Everyone" shows everything wanted or moving in Lidarr. Refreshes every 5 s while
 // open; stuck = downloading with no finished song for the server's limit.

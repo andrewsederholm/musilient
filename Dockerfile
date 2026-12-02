@@ -30,9 +30,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certifi
  && curl -fsSL -o doc/LICENSE "$BASE/LICENSE" && curl -fsSL -o doc/THIRD_PARTY_NOTICES.md "$BASE/THIRD_PARTY_NOTICES.md"
 
 FROM node:22-bookworm-slim AS base
-LABEL org.opencontainers.image.title="Slopify" \
+LABEL org.opencontainers.image.title="Musilient" \
       org.opencontainers.image.description="Self-hosted music server and apps" \
-      org.opencontainers.image.source="https://github.com/lukasbaxter/slopify" \
+      org.opencontainers.image.source="https://github.com/andrewsederholm/musilient" \
       org.opencontainers.image.licenses="AGPL-3.0-or-later"
 RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg libchromaprint-tools ca-certificates libcap2-bin && rm -rf /var/lib/apt/lists/*
 COPY --from=cliairplay /out/cliairplay /usr/local/bin/cliairplay
@@ -51,12 +51,12 @@ COPY --from=build /app/server/dist server/dist
 COPY server/assets server/assets
 COPY --from=build /app/web/dist web/dist
 COPY aligner/align.py aligner/align.py
-COPY docker/entrypoint.sh /usr/local/bin/slopify-entrypoint
+COPY docker/entrypoint.sh /usr/local/bin/musilient-entrypoint
 VOLUME ["/data"]
 # The entrypoint makes /data (and CACHE_DIR) belong to PUID:PGID (default
 # 1000, the bundled `node` user) and runs the server as that user.
 EXPOSE 8080
-ENTRYPOINT ["slopify-entrypoint"]
+ENTRYPOINT ["musilient-entrypoint"]
 HEALTHCHECK --interval=30s CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||8080)+'/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 # 64 KB of headers: older apps ask for 500 track ids in one URL (~16.5 KB),
 # just past Node's 16 KB default.
@@ -74,13 +74,13 @@ RUN python3 -m venv /opt/align \
 # The release this image is, for /api/server and Settings › About: docker.yml
 # passes the version (0.1.162, or main-<commit> off main). Last, so a new
 # value rebuilds only this layer.
-ARG SLOPIFY_VERSION=
-ENV SLOPIFY_VERSION=$SLOPIFY_VERSION
+ARG MUSILIENT_VERSION=
+ENV MUSILIENT_VERSION=$MUSILIENT_VERSION
 
 # The default target: the slim image.
 FROM base AS runtime
 # The release this image is, for /api/server and Settings › About: docker.yml
 # passes the version (0.1.162, or main-<commit> off main). Last, so a new
 # value rebuilds only this layer.
-ARG SLOPIFY_VERSION=
-ENV SLOPIFY_VERSION=$SLOPIFY_VERSION
+ARG MUSILIENT_VERSION=
+ENV MUSILIENT_VERSION=$MUSILIENT_VERSION

@@ -4,7 +4,7 @@
   np-audit.py <media.log> --music ID[,ID] [--standin ID] [--since HH:MM:SS] [--until HH:MM:SS] [--app com.apple.webapp]
 
 IDs are WebKit's per-element log identifiers (ios-sim.sh ids prints them for
-Slopify's active, spare and stand-in elements). The music is "playing" while
+Musilient's active, spare and stand-in elements). The music is "playing" while
 any music element's MediaElementSession state is Playing; Now Playing is
 mediaremoted's "PlaybackState changed" for the app. Reports every stretch
 where Now Playing says Paused while the music plays (a wrong glyph on the lock

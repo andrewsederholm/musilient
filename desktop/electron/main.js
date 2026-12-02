@@ -10,8 +10,8 @@ const { BluOSTransport } = require('./transports/bluos');
 const { transportCache } = require('./transports/cache');
 const updater = require('./updater');
 
-// SLOPIFY_DEV=1: load the Vite dev server instead of the shipped web build.
-const isDev = !app.isPackaged && process.env.SLOPIFY_DEV === '1';
+// MUSILIENT_DEV=1: load the Vite dev server instead of the shipped web build.
+const isDev = !app.isPackaged && process.env.MUSILIENT_DEV === '1';
 
 // "Lukass-MBP-2.localdomain" -> "Lukass MBP 2"
 function friendlyHostname() {
@@ -147,17 +147,17 @@ app.on('before-quit', () => {
 // Every handler returns {ok, ...} rather than throwing across the bridge, so the
 // renderer can surface a device error without an unhandled rejection.
 
-// Set SLOPIFY_TRACE=1 to log every device call with timings. Invaluable for
+// Set MUSILIENT_TRACE=1 to log every device call with timings. Invaluable for
 // telling "the speaker is misbehaving" apart from "the UI is calling us wrong",
 // which look identical from the renderer. Off unless asked for: the file is
 // in the temp folder, readable by other programs, and a line used to carry
 // most of the session token (the stream URL's last 40 characters).
 // Written to a file rather than stdout: Electron's stdout does not survive the
 // concurrently wrapper in dev, so console logging here silently goes nowhere.
-const TRACE = process.env.SLOPIFY_TRACE === '1';
-const TRACE_FILE = path.join(require('os').tmpdir(), 'slopify-trace.log');
+const TRACE = process.env.MUSILIENT_TRACE === '1';
+const TRACE_FILE = path.join(require('os').tmpdir(), 'musilient-trace.log');
 const t0 = Date.now();
-try { if (TRACE) fs.writeFileSync(TRACE_FILE, `--- slopify trace ${new Date().toISOString()} ---\n`, { mode: 0o600 }); } catch (e) { /* non-fatal */ }
+try { if (TRACE) fs.writeFileSync(TRACE_FILE, `--- musilient trace ${new Date().toISOString()} ---\n`, { mode: 0o600 }); } catch (e) { /* non-fatal */ }
 // Never a credential in the file: tokens ride in URLs (?token=) and are masked.
 const mask = (x) => String(x).replace(/([?&](?:token|api_key|key)=)[^&#\s]*/gi, '$1***');
 const trace = (...a) => {

@@ -1,4 +1,4 @@
-# make gen        generate Slopify.xcodeproj (XcodeGen)
+# make gen        generate Musilient.xcodeproj (XcodeGen)
 # make build      simulator build
 # make test       unit tests on a simulator
 # make uitest     gesture UI tests against a local fixture server (UITEST_PORT, default 18765)
@@ -13,7 +13,7 @@ XCRUN = DEVELOPER_DIR=$(DEVELOPER_DIR) xcrun
 DD ?= build/dd
 SIM ?= $(shell $(XCRUN) simctl list devices available -j | python3 -c 'import json,sys;d=json.load(sys.stdin)["devices"];print(next(x["udid"] for k in sorted(d,reverse=True) if "iOS" in k for x in d[k] if x["name"].startswith("iPhone")))')
 DEVICE ?= $(shell $(XCRUN) devicectl list devices 2>/dev/null | awk '/available \(paired\)/ && /physical/ {for(i=1;i<=NF;i++) if ($$i ~ /^[0-9A-F]{8}-[0-9A-F]{16}$$/) print $$i; exit}')
-XB = xcodebuild -project Slopify.xcodeproj -scheme Slopify -derivedDataPath $(DD) -quiet
+XB = xcodebuild -project Musilient.xcodeproj -scheme Musilient -derivedDataPath $(DD) -quiet
 
 Local.xcconfig:
 	@echo "DEVELOPMENT_TEAM = $(DEVELOPMENT_TEAM)" > $@
@@ -31,16 +31,16 @@ UITEST_PORT ?= 18765
 uitest: gen
 	@# Through a file, not $$(...): the server it starts keeps the capture open and $$(...) never returns.
 	@tools/uitest-server.sh $(UITEST_PORT) $(abspath $(DD))/uitest-server > $(DD)/uitest-url && \
-	TEST_RUNNER_SLOPIFY_UITEST_SERVER=$$(cat $(DD)/uitest-url) $(XB) -destination 'id=$(SIM)' test -only-testing:$(or $(ONLY),SlopifyUITests)
+	TEST_RUNNER_MUSILIENT_UITEST_SERVER=$$(cat $(DD)/uitest-url) $(XB) -destination 'id=$(SIM)' test -only-testing:$(or $(ONLY),MusilientUITests)
 
 install: gen
 	@grep -q 'DEVELOPMENT_TEAM = .\+' Local.xcconfig || { echo "set DEVELOPMENT_TEAM=<team id> (once)"; exit 1; }
 	$(XB) -configuration Release -destination 'id=$(DEVICE)' -allowProvisioningUpdates -allowProvisioningDeviceRegistration build
-	$(XCRUN) devicectl device install app --device $(DEVICE) $(DD)/Build/Products/Release-iphoneos/Slopify.app
+	$(XCRUN) devicectl device install app --device $(DEVICE) $(DD)/Build/Products/Release-iphoneos/Musilient.app
 
 install-all: gen
 	@grep -q 'DEVELOPMENT_TEAM = .\+' Local.xcconfig || { echo "set DEVELOPMENT_TEAM=<team id> (once)"; exit 1; }
 	$(XB) -configuration Release -destination 'generic/platform=iOS' -allowProvisioningUpdates -allowProvisioningDeviceRegistration build
-	tools/install-all.sh $(DD)/Build/Products/Release-iphoneos/Slopify.app $(HOURS)
+	tools/install-all.sh $(DD)/Build/Products/Release-iphoneos/Musilient.app $(HOURS)
 
 .PHONY: gen build test uitest install install-all

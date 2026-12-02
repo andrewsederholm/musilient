@@ -1,6 +1,6 @@
 // Is the server reachable? Offline when the browser says so, when a request
 // fails to connect, or when the service worker answered from its copy
-// (sw.js marks those X-Slopify-Offline). While offline, /healthz is tried
+// (sw.js marks those X-Musilient-Offline). While offline, /healthz is tried
 // every 15 s; the first answer (or any live API response) ends it. The app
 // uses this to play only downloaded songs, keep play commands on this
 // device, and grey out what cannot play.
@@ -43,14 +43,14 @@ async function probe(timeoutMs = 8000) {
     try { r = await fetch('/healthz', { cache: 'no-store', signal: ctrl?.signal }); } finally { if (t) clearTimeout(t); }
     // The server's own answer only: a captive portal (a plane's or a hotel's
     // Wi-Fi before signing in) answers every URL with its sign-in page, 200.
-    if (!r.ok || r.headers.get('X-Slopify-Offline') || !(r.headers.get('Content-Type') || '').includes('json')) return false;
+    if (!r.ok || r.headers.get('X-Musilient-Offline') || !(r.headers.get('Content-Type') || '').includes('json')) return false;
     if ((await r.json())?.ok === true) { setOffline(false); return true; }
     return false;
   } catch { return false; }
 }
 /** After every API response: was it the live server or the worker's copy?
  * A stale copy (the worker answering for a slow server) says nothing. */
-export const noteResponse = (res) => { if (res.headers.get('X-Slopify-Stale')) return; setOffline(!!res.headers.get('X-Slopify-Offline')); };
+export const noteResponse = (res) => { if (res.headers.get('X-Musilient-Stale')) return; setOffline(!!res.headers.get('X-Musilient-Offline')); };
 export const subscribeNet = (f) => { subs.add(f); return () => subs.delete(f); };
 export const useOfflineMode = () => useSyncExternalStore(subscribeNet, isOffline, () => false);
 

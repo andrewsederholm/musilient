@@ -5,7 +5,7 @@ Discovers the receiver over mDNS (_raop._tcp, instance name containing --name), 
 service from the real TXT record, then streams a file with title/artist/album/artwork metadata
 and changes volume mid-stream. Run it with the lab venv:
 
-  ~/apps/slopify-lab/receivers/venv/bin/python airplay_test.py --name "Lab AirPlay" --file tone.mp3
+  ~/apps/musilient-lab/receivers/venv/bin/python airplay_test.py --name "Lab AirPlay" --file tone.mp3
   ... --name "Lab AirPlay Locked" --expect-auth-failure          (no password: must be refused)
   ... --name "Lab AirPlay Locked" --password labpass             (must play)
 
@@ -131,7 +131,7 @@ def main():
     ap.add_argument("--file", required=True)
     ap.add_argument("--artwork")
     ap.add_argument("--title", default="Lab Tone 440")
-    ap.add_argument("--artist", default="Slopify Lab")
+    ap.add_argument("--artist", default="Musilient Lab")
     ap.add_argument("--album", default="Receiver Tests")
     ap.add_argument("--password")
     ap.add_argument("--expect-auth-failure", action="store_true")

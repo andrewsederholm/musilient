@@ -8,7 +8,7 @@ import { registerDiscover } from './discover.js';
 // of Legends") must still count as the solo artist's in Everywhere search and
 // on their artist page; before, both said "not on the server".
 describe('library matching for catalog releases', () => {
-  const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-discover-')));
+  const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-discover-')));
   const artist = db.prepare('INSERT INTO artists (id, name, sort_name) VALUES (?, ?, ?)');
   artist.run('porter', 'Porter Robinson', 'porter robinson');
   artist.run('lol', 'League of Legends', 'league of legends');
@@ -55,7 +55,7 @@ describe('library matching for catalog releases', () => {
 // library or mid-request changes by the minute and is flagged per look.
 describe('release radar', () => {
   it('serves fresh inLibrary/requestStatus from the cached raw list, without refetching discographies', async () => {
-    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-radar-')));
+    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-radar-')));
     db.prepare("INSERT INTO artists (id, name, sort_name) VALUES ('tycho', 'Tycho', 'tycho')").run();
     db.prepare("INSERT INTO albums (id, name, artist_id, artist, dir, track_count, added_at, sort_name) VALUES ('al-dive', 'Dive', 'tycho', 'Tycho', '/m/dive', 1, 0, 'dive')").run();
     db.prepare(`INSERT INTO tracks (id, path, mtime, size, title, artist, artists, artist_ids, album_id, album, album_artist, added_at)
@@ -85,7 +85,7 @@ describe('release radar', () => {
   let radarRuns = 0; // discography() caches per artist: each test its own
   const radarSetup = () => {
     const id = `radar-artist-${++radarRuns}`;
-    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-radar-')));
+    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-radar-')));
     db.prepare("INSERT INTO artists (id, name, sort_name) VALUES (?, 'Tycho', 'tycho')").run(id);
     db.prepare("INSERT INTO albums (id, name, artist_id, artist, dir, track_count, added_at, sort_name) VALUES ('al-dive', 'Dive', ?, 'Tycho', '/m/dive', 1, 0, 'dive')").run(id);
     db.prepare(`INSERT INTO tracks (id, path, mtime, size, title, artist, artists, artist_ids, album_id, album, album_artist, added_at)
@@ -144,7 +144,7 @@ describe('release radar', () => {
 
 describe('release radar fetches what it finds', () => {
   it('asks Lidarr for each new release the library lacks, and shows only the ones that play', async () => {
-    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-radar-grab-')));
+    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-radar-grab-')));
     db.prepare("INSERT INTO artists (id, name, sort_name) VALUES ('fka', 'Fka', 'fka')").run();
     db.prepare("INSERT INTO albums (id, name, artist_id, artist, dir, track_count, added_at, sort_name) VALUES ('al-old', 'Old One', 'fka', 'Fka', '/m/old', 1, 0, 'old one')").run();
     db.prepare("INSERT INTO albums (id, name, artist_id, artist, dir, track_count, added_at, sort_name) VALUES ('al-here', 'Here', 'fka', 'Fka', '/m/here', 1, 0, 'here')").run();
@@ -172,7 +172,7 @@ describe('release radar fetches what it finds', () => {
 
 describe('release radar and a busy Lidarr', () => {
   it('a rebuild stops once Lidarr keeps answering slowly, keeps the list, and is not begun again within the hour', async () => {
-    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-radar-busy-')));
+    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-radar-busy-')));
     const track = db.prepare(`INSERT INTO tracks (id, path, mtime, size, title, artist, artists, artist_ids, album_id, album, album_artist, added_at)
       VALUES (?, ?, 0, 0, 'Song', ?, ?, ?, ?, 'Album', ?, 0)`);
     for (let i = 0; i < 40; i++) {
@@ -215,7 +215,7 @@ describe('release radar and a busy Lidarr', () => {
 // artists THEY like (follows, liked songs/albums, plays), nobody else's.
 describe('Release Radar per person', () => {
   it('shows each listener only their artists, new albums/EPs/singles already out, a shared release once', async () => {
-    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-radar-mine-')));
+    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-radar-mine-')));
     const artist = db.prepare('INSERT INTO artists (id, name, sort_name) VALUES (?, ?, ?)');
     const album = db.prepare("INSERT INTO albums (id, name, artist_id, artist, dir, track_count, added_at, sort_name) VALUES (?, ?, ?, ?, ?, 1, 0, ?)");
     const track = db.prepare(`INSERT INTO tracks (id, path, mtime, size, title, artist, artists, artist_ids, album_id, album, album_artist, added_at)

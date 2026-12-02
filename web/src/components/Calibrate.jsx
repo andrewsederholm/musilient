@@ -11,7 +11,7 @@ const bold = (s) => s.split(/<b>(.*?)<\/b>/).map((part, i) => (i % 2 ? <b key={i
 // coming out of it; the gap is its output buffer and neither Cast nor BluOS
 // reports it. The person listening can measure it, so this asks them to tap:
 //
-//   1. Slopify pauses, jumps ahead and plays. Tap when the music comes back.
+//   1. Musilient pauses, jumps ahead and plays. Tap when the music comes back.
 //      That is a reaction, so it lands a little after the truth, but it pins
 //      the delay to within a fraction of a second (the coarse estimate).
 //   2. Tap along to the beat for a while. Taps to a beat are anticipatory and
@@ -168,7 +168,7 @@ export default function Calibrate({ player, device, shadow, reported, onDone, on
           <>
             <p className="cal-text">{t("Speakers play a little behind what they report, so the bars can run ahead of the sound. Two quick steps measure {name}'s delay so the visualizer lines up.", { name })}</p>
             <ol className="cal-steps">
-              <li>{bold(t('Slopify pauses and jumps ahead. <b>Tap the moment you hear the music.</b> (Twice.)'))}</li>
+              <li>{bold(t('Musilient pauses and jumps ahead. <b>Tap the moment you hear the music.</b> (Twice.)'))}</li>
               <li>{bold(t('<b>Tap along to the beat</b> for {n} seconds.', { n: BEAT_SECONDS }))}</li>
             </ol>
             <p className="cal-text muted">{t('Tap anywhere, or press Space. No microphone is used.')}</p>

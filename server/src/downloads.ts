@@ -1,8 +1,8 @@
-// The Downloads page: albums requested through Slopify (the artist page's
+// The Downloads page: albums requested through Musilient (the artist page's
 // Request buttons, generated playlists' missing songs) and where each one
 // is: waiting in line, downloading, stuck, done or failed.
 //
-// Lidarr owns the queue and the downloaders and knows nothing about Slopify
+// Lidarr owns the queue and the downloaders and knows nothing about Musilient
 // accounts, so who asked for what is kept here (my_requests, by Lidarr's
 // album id); the live state is read from Lidarr on every look.
 import fsp from 'node:fs/promises';

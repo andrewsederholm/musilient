@@ -23,7 +23,7 @@ const https = require('https');
 const crypto = require('crypto');
 const { execFile, spawn } = require('child_process');
 
-const REPO = 'lukasbaxter/slopify';
+const REPO = 'andrewsederholm/musilient';
 const EVERY = 15 * 60 * 1000;
 
 let state = { status: 'idle', version: null, error: null }; // idle | checking | downloading | ready | current | error
@@ -40,7 +40,7 @@ function newer(a, b) {
 
 function get(url, { json = false, to = null, redirects = 5 } = {}) {
   return new Promise((resolve, reject) => {
-    const req = https.get(url, { headers: { 'User-Agent': `Slopify/${app.getVersion()}`, Accept: json ? 'application/vnd.github+json' : '*/*' } }, (res) => {
+    const req = https.get(url, { headers: { 'User-Agent': `Musilient/${app.getVersion()}`, Accept: json ? 'application/vnd.github+json' : '*/*' } }, (res) => {
       if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && redirects > 0) {
         res.resume(); resolve(get(new URL(res.headers.location, url).href, { json, to, redirects: redirects - 1 })); return;
       }
@@ -68,7 +68,7 @@ function pickAsset(assets, { platform = process.platform, arch = process.arch, e
     const own = arch === 'arm64' ? find(/-arm64-mac\.zip$/) : arch === 'x64' ? find(/-x64-mac\.zip$/) || find(/-\d+\.\d+\.\d+-mac\.zip$/) : null;
     return own || find(/-universal-mac\.zip$/);
   }
-  if (platform === 'win32') return env.PORTABLE_EXECUTABLE_FILE ? find(/^Slopify\.\d+\.\d+\.\d+\.exe$/) : find(/Setup\.\d+\.\d+\.\d+\.exe$/);
+  if (platform === 'win32') return env.PORTABLE_EXECUTABLE_FILE ? find(/^Musilient\.\d+\.\d+\.\d+\.exe$/) : find(/Setup\.\d+\.\d+\.\d+\.exe$/);
   if (platform === 'linux' && env.APPIMAGE) return find(/\.AppImage$/);
   return null;
 }
@@ -111,7 +111,7 @@ async function check() {
       return state;
     }
     set({ status: 'downloading', version });
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-update-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-update-'));
     const file = await get(asset.browser_download_url, { to: path.join(dir, asset.name) });
     if (asset.size && fs.statSync(file).size !== asset.size) throw new Error('download incomplete');
     await checkDigest(file, asset.digest);
@@ -133,7 +133,7 @@ async function check() {
   return state;
 }
 
-// The running Mac bundle: /Applications/Slopify.app (from .../Contents/MacOS/Slopify).
+// The running Mac bundle: /Applications/Musilient.app (from .../Contents/MacOS/Musilient).
 const macBundle = () => path.resolve(path.dirname(process.execPath), '..', '..');
 
 // quiet: reopen in the background (an unattended install), not in front.

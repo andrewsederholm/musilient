@@ -3,10 +3,10 @@
 # a ./data folder Docker creates as root, a read-only music folder with one
 # song, the default network. Passes when the server starts, scans the song,
 # forces the first password change, plays the song and leaves the music alone.
-#   tools/smoke-install.sh ghcr.io/lukasbaxter/slopify:latest [port]
+#   tools/smoke-install.sh ghcr.io/andrewsederholm/musilient:latest [port]
 set -eu
 IMAGE="$1"; PORT="${2:-18080}"
-DIR="$(mktemp -d)"; NAME="slopify-smoke-$$"
+DIR="$(mktemp -d)"; NAME="musilient-smoke-$$"
 cleanup() { docker rm -f "$NAME" >/dev/null 2>&1 || true; docker run --rm -v "$DIR:/x" --entrypoint rm "$IMAGE" -rf /x/data /x/music >/dev/null 2>&1 || true; rm -rf "$DIR"; }
 trap cleanup EXIT
 fail() { echo "FAIL: $*"; docker logs "$NAME" 2>&1 | tail -30; exit 1; }
@@ -33,5 +33,5 @@ docker logs "$NAME" 2>&1 | grep -q 'host networking' || fail "no warning about s
 after="$(find "$DIR/music" | sort | md5sum 2>/dev/null || find "$DIR/music" | sort | md5)"
 [ "$before" = "$after" ] || fail "the music folder changed"
 NAMEJ="$(curl -sf "$B/api/server" -H "Authorization: Bearer $TOK")"
-echo "$NAMEJ" | grep -q '"name":"Slopify"' || fail "server name: $NAMEJ"
+echo "$NAMEJ" | grep -q '"name":"Musilient"' || fail "server name: $NAMEJ"
 echo "PASS: $NAMEJ"

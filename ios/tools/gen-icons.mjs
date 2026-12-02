@@ -1,4 +1,4 @@
-// Generates ios/Slopify/Design/Icons/IconData.swift from the web's inline SVG.
+// Generates ios/Musilient/Design/Icons/IconData.swift from the web's inline SVG.
 // Each entry names the JSX file and a unique anchor string; the first <svg>...</svg>
 // after the anchor is parsed (svg/g/path/circle, inherited fill/stroke) and written
 // out verbatim as path data, so the native glyphs never drift from the web.
@@ -9,7 +9,7 @@ import url from 'node:url';
 
 const here = path.dirname(url.fileURLToPath(import.meta.url));
 const web = path.resolve(here, '../../web/src');
-const out = path.resolve(here, '../Slopify/Design/Icons/IconData.swift');
+const out = path.resolve(here, '../Musilient/Design/Icons/IconData.swift');
 const src = {};
 const read = (f) => (src[f] ??= fs.readFileSync(path.join(web, f), 'utf8'));
 

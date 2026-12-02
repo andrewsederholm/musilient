@@ -3,7 +3,7 @@ import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'
 import { buildServer } from './app.js';
 import { tempPassword } from './auth.js';
 
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-pwreset-'));
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-pwreset-'));
 let app: Awaited<ReturnType<typeof buildServer>>;
 beforeAll(async () => { app = await buildServer({ dataDir: DATA }); });
 afterAll(async () => { await app.close(); });

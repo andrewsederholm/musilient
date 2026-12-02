@@ -6,7 +6,7 @@ import { login, waitForLibrary } from './helpers';
 // reloads onto it once that interrupts nobody (nothing playing here, out of
 // sight or untouched for 2 minutes), and never twice for the same build.
 test('a page on an old build reloads onto the new one, but not while it plays', async ({ page }) => {
-  await page.addInitScript(() => { const w = window as any; w.__builds = []; window.addEventListener('slopify:webbuild', (e: any) => w.__builds.push(e.detail)); });
+  await page.addInitScript(() => { const w = window as any; w.__builds = []; window.addEventListener('musilient:webbuild', (e: any) => w.__builds.push(e.detail)); });
   await login(page);
   await page.goto('/?debug=1'); await waitForLibrary(page);
   await expect.poll(() => page.evaluate(() => typeof (window as any).__player), { timeout: 15000 }).toBe('object');
@@ -16,14 +16,14 @@ test('a page on an old build reloads onto the new one, but not while it plays', 
   await expect.poll(() => page.evaluate(() => (window as any).__builds[0] || null), { timeout: 10000 }).toBe(running);
 
   // Playing here: a newer build waits, even out of sight.
-  const h = { Authorization: `Bearer ${await page.evaluate(() => JSON.parse(localStorage.getItem('slopify.session') || '{}').token || '')}` };
+  const h = { Authorization: `Bearer ${await page.evaluate(() => JSON.parse(localStorage.getItem('musilient.session') || '{}').token || '')}` };
   const albums = (await (await page.request.get('/api/albums?limit=100', { headers: h })).json()).items;
   const ids = (await (await page.request.get(`/api/albums/${albums[0].id}`, { headers: h })).json()).tracks.map((t: any) => t.id);
   await page.evaluate(async (ids) => { const w = window as any; await w.__player.playQueue(await w.__jf.itemsByIds(ids), 0, null); }, ids);
   await expect(page.locator('.player button[title="Pause"]').first()).toBeVisible({ timeout: 20000 });
   const hide = () => page.evaluate(() => { Object.defineProperty(document, 'visibilityState', { get: () => 'hidden', configurable: true }); (window as any).__marker = 1; document.dispatchEvent(new Event('visibilitychange')); });
   await hide();
-  await page.evaluate(() => window.dispatchEvent(new CustomEvent('slopify:webbuild', { detail: 'assets/index-NEWBUILD.js' })));
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent('musilient:webbuild', { detail: 'assets/index-NEWBUILD.js' })));
   await page.waitForTimeout(1500);
   expect(await page.evaluate(() => (window as any).__marker)).toBe(1);
 
@@ -37,7 +37,7 @@ test('a page on an old build reloads onto the new one, but not while it plays', 
   // existed): it is not tried again.
   await waitForLibrary(page);
   await hide();
-  await page.evaluate(() => window.dispatchEvent(new CustomEvent('slopify:webbuild', { detail: 'assets/index-NEWBUILD.js' })));
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent('musilient:webbuild', { detail: 'assets/index-NEWBUILD.js' })));
   await page.waitForTimeout(1500);
   expect(await page.evaluate(() => (window as any).__marker)).toBe(1);
 });

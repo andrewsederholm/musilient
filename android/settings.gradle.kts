@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "slopify-android"
+rootProject.name = "musilient-android"
 include(":app")

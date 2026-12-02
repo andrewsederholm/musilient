@@ -16,7 +16,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: Slopify version
+      label: Musilient version
       description: Settings › About, or the image tag you run
     validations:
       required: true
@@ -30,5 +30,5 @@ body:
     id: logs
     attributes:
       label: Logs
-      description: "Server log lines around the problem (docker logs slopify). Remove tokens and addresses you do not want public."
+      description: "Server log lines around the problem (docker logs musilient). Remove tokens and addresses you do not want public."
       render: text

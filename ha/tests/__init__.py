@@ -1,1 +1,1 @@
-"""Tests for the Slopify integration."""
+"""Tests for the Musilient integration."""

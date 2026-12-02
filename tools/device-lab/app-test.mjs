@@ -1,4 +1,4 @@
-// The Slopify Android app (mobile/, an Expo WebView shell) on the phone
+// The Musilient Android app (mobile/, an Expo WebView shell) on the phone
 // emulator, pointed at the lab server (built from this tree: lab.sh apk-src), driven through the
 // WebView's DevTools socket (webview_devtools_remote_<pid>, open in release
 // builds). Launch, sign in, play, the hardware volume buttons (the phone's own
@@ -16,7 +16,7 @@ import path from 'node:path';
 const [serial, port, password, out, apk] = process.argv.slice(2);
 if (!apk) { console.error('usage: app-test.mjs SERIAL PORT PASSWORD OUTDIR APK'); process.exit(2); }
 fs.mkdirSync(out, { recursive: true });
-const PKG = 'com.lukasbaxter.slopify';
+const PKG = 'com.musilient';
 const adb = adbFor(serial);
 const base = `http://localhost:${port}`;
 const CDP = Number(process.env.APP_CDP_PORT || 9334);
@@ -28,7 +28,7 @@ const within = (p, ms) => Promise.race([p, sleep(ms).then(() => { throw new Erro
 const musicIndex = () => { const m = adb.sh('cmd media_session volume --stream 3 --get 2>/dev/null').match(/volume is (\d+)/); return m ? Number(m[1]) : null; };
 
 // Fresh install, the lab server reachable as localhost. Chrome stopped: a
-// Slopify tab left playing there (phone-test) is another device of the same
+// Musilient tab left playing there (phone-test) is another device of the same
 // account and would take the session.
 adb.sh('am force-stop com.android.chrome');
 adb.sh(`pm uninstall ${PKG}`);
@@ -55,11 +55,11 @@ const page = await cdpPage(CDP, base);
 check('the app opened the lab server', page, page?.target?.url);
 if (!page) { writeJson(path.join(out, 'app.json'), results); process.exit(1); }
 await page.waitFor(() => document.readyState !== 'loading');
-results.shell = await page.evaluate(() => ({ shell: window.slopifyShell || null, bridge: !!window.ReactNativeWebView, ua: navigator.userAgent, secure: isSecureContext, sw: 'serviceWorker' in navigator, mediaSession: 'mediaSession' in navigator, mediaMetadata: typeof MediaMetadata }));
+results.shell = await page.evaluate(() => ({ shell: window.musilientShell || null, bridge: !!window.ReactNativeWebView, ua: navigator.userAgent, secure: isSecureContext, sw: 'serviceWorker' in navigator, mediaSession: 'mediaSession' in navigator, mediaMetadata: typeof MediaMetadata }));
 note(`WebView: mediaSession in navigator=${results.shell.mediaSession}, MediaMetadata=${results.shell.mediaMetadata}, secure=${results.shell.secure}`);
 // Record what the page tells the shell (session: remote or not, volume).
 await page.evaluate(() => { const rn = window.ReactNativeWebView; if (!rn || rn.__labWrapped) return; const orig = rn.postMessage.bind(rn); window.__bridgeLog = []; rn.postMessage = (m) => { window.__bridgeLog.push(`${new Date().toISOString().slice(11, 23)} ${m}`); return orig(m); }; rn.__labWrapped = true; });
-check('the shell told the page who it is (window.slopifyShell)', results.shell.shell?.platform === 'android', results.shell.shell);
+check('the shell told the page who it is (window.musilientShell)', results.shell.shell?.platform === 'android', results.shell.shell);
 shot('app-01-launch');
 
 // Sign in.
@@ -77,8 +77,8 @@ await page.touch('.card, .shortcut', 'Second Wind');
 await page.waitFor(() => !!document.querySelector('.trackrow'), null, 15000);
 await sleep(800); await page.touch('.trackrow');
 const state = () => within(page.evaluate(() => {
-  const el = window.__slopifyAudio?.().active; const md = navigator.mediaSession?.metadata;
-  return { paused: el?.paused, t: el ? Math.round(el.currentTime * 10) / 10 : null, track: el?.dataset.track?.slice(0, 6) || null, title: md?.title || null, hidden: document.hidden, volume: el?.volume, log: (window.__slopifyMediaLog || []).slice(-6) };
+  const el = window.__musilientAudio?.().active; const md = navigator.mediaSession?.metadata;
+  return { paused: el?.paused, t: el ? Math.round(el.currentTime * 10) / 10 : null, track: el?.dataset.track?.slice(0, 6) || null, title: md?.title || null, hidden: document.hidden, volume: el?.volume, log: (window.__musilientMediaLog || []).slice(-6) };
 }), 5000).catch((e) => ({ error: e.message }));
 await sleep(3000);
 const a = await state(); await sleep(1500); const b = await state();
@@ -136,7 +136,7 @@ const focus = adb.sh('logcat -d').split('\n').filter((l) => l.includes(PKG) && /
 results.audioFocusLog = focus.slice(-20);
 const denied = focus.filter((l) => /HardeningEnforcer/.test(l));
 if (denied.length) note(`audio focus refused ${denied.length}x, first: ${denied[0]}`);
-results.mediaLogBackground = await page.evaluate(() => (window.__slopifyMediaLog || []).filter((l) => / bg |bg el|reconcile|app (background|active)/.test(` ${l}`)).slice(-25)).catch(() => []);
+results.mediaLogBackground = await page.evaluate(() => (window.__musilientMediaLog || []).filter((l) => / bg |bg el|reconcile|app (background|active)/.test(` ${l}`)).slice(-25)).catch(() => []);
 
 // Volume buttons drive another device: a headless "laptop" takes the music.
 const desk = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--mute-audio'] });
@@ -147,7 +147,7 @@ await dp.locator('.login .primary').click();
 await dp.waitForFunction(() => typeof window.__player === 'object' && typeof window.__jf === 'object', null, { timeout: 30000 });
 await dp.waitForFunction(() => document.querySelectorAll('.card, .shortcut').length > 0, null, { timeout: 30000 });
 await dp.evaluate(async () => {
-  const tok = JSON.parse(localStorage.getItem('slopify.session') || '{}').token; const h = { Authorization: `Bearer ${tok}` };
+  const tok = JSON.parse(localStorage.getItem('musilient.session') || '{}').token; const h = { Authorization: `Bearer ${tok}` };
   const a = (await (await fetch('/api/albums?limit=100', { headers: h })).json()).items.find((x) => x.name === 'First Light');
   const ids = (await (await fetch(`/api/albums/${a.id}`, { headers: h })).json()).tracks.map((t) => t.id);
   const p = window.__player; if (p.mirroring) p.relay?.claim();
@@ -166,7 +166,7 @@ const seq = [];
 const sample = async (what) => seq.push({ what, laptop: await deskVol(), phoneIndex: musicIndex() });
 await sample('start');
 for (const k of ['KEYCODE_VOLUME_UP', 'KEYCODE_VOLUME_UP', 'KEYCODE_VOLUME_DOWN']) { adb.key(k); await sleep(2000); await sample(k.replace('KEYCODE_VOLUME_', '')); }
-const log = await page.evaluate(() => (window.__slopifyMediaLog || []).filter((l) => /volume|shell/.test(l)).slice(-8)).catch(() => []);
+const log = await page.evaluate(() => (window.__musilientMediaLog || []).filter((l) => /volume|shell/.test(l)).slice(-8)).catch(() => []);
 results.remoteVolume = { seq, log, bridge: await page.evaluate(() => (window.__bridgeLog || []).slice(-4)).catch(() => null) };
 for (const r of seq) note(`remote volume ${r.what}: laptop ${r.laptop}, phone music index ${r.phoneIndex}`);
 check('each volume press on the phone steps the laptop (up, up, down)', seq[1].laptop > seq[0].laptop && seq[2].laptop > seq[1].laptop && seq[3].laptop < seq[2].laptop, { laptop: seq.map((r) => r.laptop), log });

@@ -17,8 +17,8 @@ const tone = (file: string, hz: number, title: string, secs = 6) => {
 };
 
 function lib() {
-  const music = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-remap-m-'));
-  const data = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-remap-d-'));
+  const music = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-remap-m-'));
+  const data = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-remap-d-'));
   const db = openDb(data);
   db.prepare("INSERT INTO playlists (id, user_id, name, created, updated) VALUES ('pl', 'u', 'P', 0, 0)").run();
   const scan = () => scanLibrary(db, { musicDir: music, dataDir: data });

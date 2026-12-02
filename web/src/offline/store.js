@@ -7,11 +7,11 @@
 // is stored once; removing a playlist deletes only what nothing else holds.
 // Download URLs carry the login token, so they are never stored.
 
-export const CACHE = 'slopify-offline';
+export const CACHE = 'musilient-offline';
 // The library is per account (two people sharing a phone each see their own
 // downloads); the song and cover files are shared by id, and a removal
 // deletes only what no account's library still holds.
-const SESSION_KEY = 'slopify.session'; // api/slopify.js writes it: { baseUrl, token, userId }
+const SESSION_KEY = 'musilient.session'; // api/musilient.js writes it: { baseUrl, token, userId }
 const uid = () => { try { return String(JSON.parse(localStorage.getItem(SESSION_KEY) || 'null')?.userId || 'x').replace(/[^\w-]/g, '_'); } catch { return 'x'; } };
 const LEGACY_LIB = '/offline/library.json';
 const libKey = () => `/offline/${uid()}/library.json`;
@@ -77,7 +77,7 @@ export const hasSongs = (lib) => Object.values(lib.tracks).some((t) => t.file);
 // Read-modify-write of the library, one at a time across tabs (Web Locks
 // where there are any; the installed app is one page anyway).
 async function locked(fn) {
-  if (navigator.locks?.request) return navigator.locks.request('slopify-offline-lib', fn);
+  if (navigator.locks?.request) return navigator.locks.request('musilient-offline-lib', fn);
   return fn();
 }
 export async function readLib() {
@@ -173,9 +173,9 @@ async function runJob(job) {
       }
       // The song's lyrics: fetched through the service worker, which keeps the
       // answer like any API answer (sw.js), so they show offline too. With the
-      // account it is kept for: a request without X-Slopify-User is not kept
+      // account it is kept for: a request without X-Musilient-User is not kept
       // at all (sw.js, since v0.1.163), and these were not.
-      if (bytes && u.lyrics) await fetch(u.lyrics, { headers: { 'X-Slopify-User': uid() } }).catch(() => {});
+      if (bytes && u.lyrics) await fetch(u.lyrics, { headers: { 'X-Musilient-User': uid() } }).catch(() => {});
       if (bytes) {
         await update((lib) => { const t = lib.tracks[id]; if (t) { t.file = songKey(id); t.bytes = bytes; t.cover = cover; } });
         done++;

@@ -38,7 +38,7 @@ export default function SpotifyImport({ jf }) {
       const job = await jf.importSpotify(ids);
       const r = await jf.waitJob(job, (j) => setBusy(j.progress != null && j.progress < 1 ? `${j.step}` : j.step));
       setResult(r);
-      window.dispatchEvent(new CustomEvent('slopify:librarychanged'));
+      window.dispatchEvent(new CustomEvent('musilient:librarychanged'));
     } catch (e) {
       setError(String(e.message || e).replace(/^\d+: /, ''));
     } finally { setBusy(null); if (input.current) input.current.value = ''; }

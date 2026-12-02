@@ -26,8 +26,8 @@ It needs the GPU image and the card passed in:
 
 ```yaml
 services:
-  slopify:
-    image: ghcr.io/lukasbaxter/slopify:gpu   # or build with --target gpu
+  musilient:
+    image: ghcr.io/andrewsederholm/musilient:gpu   # or build with --target gpu
     deploy:
       resources:
         reservations:

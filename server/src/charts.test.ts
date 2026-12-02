@@ -9,7 +9,7 @@ import { wantSong, fetchSongs, songKey, localPath } from './songfetch.js';
 import { fillPending } from './spotifyImport.js';
 import { listMade, searchMade } from './madeforyou.js';
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-charts-'));
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-charts-'));
 const db = openDb(dir);
 const track = (id: string, title: string, artist: string) => {
   const aid = artist.toLowerCase().replace(/\W/g, '').padEnd(32, '0').slice(0, 32);
@@ -78,8 +78,8 @@ describe('fetching single songs', () => {
     db.prepare("UPDATE song_wants SET state = 'done-elsewhere' WHERE state = 'wanted'").run(); // only this test's songs
     wantSong(db, { artist: 'Shelf Artist', title: 'Shelf Song', source: 't', priority: 5 });
     wantSong(db, { artist: 'Wrong Artist', title: 'Wrong Song', source: 't', priority: 4 });
-    const downloads = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-dl-'));
-    const music = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-music-'));
+    const downloads = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-dl-'));
+    const music = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-music-'));
     const transfers: Record<string, string> = {};
     const fetcher = (async (url: string, init?: any) => {
       if (url.endsWith('/searches') && init?.method === 'POST') return Response.json({ id: JSON.parse(init.body).searchText.includes('Shelf') ? 's1' : 's2' });
@@ -110,8 +110,8 @@ describe('fetching single songs', () => {
   it("fetches a composer's piece by whoever plays it: searched by piece, the composer on the path or tags", async () => {
     db.prepare("UPDATE song_wants SET state = 'done-elsewhere' WHERE state = 'wanted'").run();
     wantSong(db, { artist: 'Frédéric Chopin', title: 'Nocturne No. 2 in E-Flat Major, Op. 9 No. 2', source: 'spotify', priority: 2000 });
-    const downloads = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-dl-'));
-    const music = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-music-'));
+    const downloads = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-dl-'));
+    const music = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-music-'));
     const transfers: Record<string, string> = {}; const searched: string[] = [];
     const good = '@@p\\Classical\\Chopin - Nocturnes - Pollini\\02 - Nocturne in E flat major, Op. 9 No. 2.flac';
     const fetcher = (async (url: string, init?: any) => {
@@ -145,8 +145,8 @@ describe('fetching single songs', () => {
     wantSong(db, { ...want, source: 'spotify', priority: 2000 });
     db.prepare("INSERT INTO playlists (id, user_id, name, created, updated) VALUES ('pl-ballet', 'u1', 'ballet', 0, 0)").run();
     db.prepare("INSERT INTO spotify_pending (user_id, kind, playlist_id, pos, at, artist, title, created) VALUES ('u1', 'playlist', 'pl-ballet', 0, 1, ?, ?, ?)").run(want.artist, want.title, Date.now());
-    const downloads = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-dl-'));
-    const music = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-music-'));
+    const downloads = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-dl-'));
+    const music = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-music-'));
     const transfers: Record<string, string> = {};
     const remote = '@@p\\Classic\\Pyotr Ilyich Tchaikovsky\\The Nutcracker - Jarvi\\20 - The Nutcracker, Op. 71, TH 14, Act II - No. 14a, Pas de deux.flac';
     const fetcher = (async (url: string, init?: any) => {

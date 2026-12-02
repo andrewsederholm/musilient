@@ -43,7 +43,7 @@ export function unlockShadowAudio() {
 // played at 45-54 fps. At 4096 points the draw is 7 ms, at 2048 5 ms (measured
 // on the Streamer, 10-26). A TV starts at 4096 and halves again while the
 // engine's own frame rate stays under 50.
-const IS_TV = typeof window !== 'undefined' && window.slopifyShell?.deviceForm === 'tv';
+const IS_TV = typeof window !== 'undefined' && window.musilientShell?.deviceForm === 'tv';
 const TV_FFT = 4096, TV_FFT_MIN = 2048, TV_MIN_FPS = 50;
 
 // A context whose clock advances in big blocks (a TV's HDMI output: 100 ms) cannot

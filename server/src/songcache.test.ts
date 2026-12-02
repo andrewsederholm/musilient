@@ -9,7 +9,7 @@ const settle = async (c: SongCache) => { for (let i = 0; i < 100 && c.stats().fe
 
 describe('song cache', () => {
   it('fetches a song whole, serves it locally, and drops the least recently played past the limit', async () => {
-    const db = openDb(tmp('slopify-sc-')); const cache = tmp('slopify-scc-'); const nas = tmp('slopify-scn-');
+    const db = openDb(tmp('musilient-sc-')); const cache = tmp('musilient-scc-'); const nas = tmp('musilient-scn-');
     const mk = (id: string) => { const f = path.join(nas, `${id}.flac`); fs.writeFileSync(f, Buffer.alloc(1000, id.charCodeAt(0))); return f; };
     const c = new SongCache(db, cache, 2500); // room for two 1000-byte songs
     for (const id of ['aa1', 'bb2']) { c.want(id, mk(id), 1000); await settle(c); }
@@ -24,16 +24,16 @@ describe('song cache', () => {
     expect(c.stats()).toMatchObject({ songs: 2, bytes: 2000 });
   });
   it('off at size 0; a changed file (size differs) is not served from the cache', async () => {
-    const db = openDb(tmp('slopify-sc2-'));
-    const off = new SongCache(db, tmp('slopify-sc2c-'), 0);
+    const db = openDb(tmp('musilient-sc2-'));
+    const off = new SongCache(db, tmp('musilient-sc2c-'), 0);
     off.want('x', '/nope', 10); expect(off.stats().fetching).toBe(0);
-    const cache = tmp('slopify-sc3c-'); const f = path.join(tmp('slopify-sc3n-'), 'a.mp3'); fs.writeFileSync(f, 'abcd');
+    const cache = tmp('musilient-sc3c-'); const f = path.join(tmp('musilient-sc3n-'), 'a.mp3'); fs.writeFileSync(f, 'abcd');
     const c = new SongCache(db, cache, 1e6); c.want('dd4', f, 4); await settle(c);
     expect(c.get('dd4', 5)).toBeNull(); expect(c.get('dd4', 4)).not.toBeNull();
   });
   it('a hung copy (a wedged NAS mount) times out and gives the fetch slot back', async () => {
-    const db = openDb(tmp('slopify-sc5-')); const cache = tmp('slopify-sc5c-');
-    const fifo = path.join(tmp('slopify-sc5n-'), 'pipe');
+    const db = openDb(tmp('musilient-sc5-')); const cache = tmp('musilient-sc5c-');
+    const fifo = path.join(tmp('musilient-sc5n-'), 'pipe');
     execFileSync('mkfifo', [fifo]); // a read of it blocks forever: no writer
     const c = new SongCache(db, cache, 1e6, () => {}, 2, 200); // 200 ms copy timeout
     c.want('ee5', fifo, 10);

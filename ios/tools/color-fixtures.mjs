@@ -1,9 +1,9 @@
 // Runs the web's own colour code (web/src/api/colors.js, prefs.js, and the
 // clampLightness / heroTint / phoneHero / blurhashAverage functions from the
 // JSX files) on fixed inputs and prints the expected values as JSON. The Swift
-// tests in SlopifyTests/Design/ArtworkColorTests.swift and ThemeTests.swift use
+// tests in MusilientTests/Design/ArtworkColorTests.swift and ThemeTests.swift use
 // these numbers. Re-run after a web colour change:
-//   node ios/tools/color-fixtures.mjs > ios/SlopifyTests/Design/ColorFixtures.json
+//   node ios/tools/color-fixtures.mjs > ios/MusilientTests/Design/ColorFixtures.json
 import fs from 'node:fs';
 import path from 'node:path';
 import url from 'node:url';

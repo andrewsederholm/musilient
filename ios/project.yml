@@ -1,9 +1,9 @@
 # Generated Xcode project: run `make gen` (XcodeGen). The .xcodeproj is not
 # committed, so parallel work never fights over project.pbxproj; every file
-# under Slopify/ is picked up by folder.
-name: Slopify
+# under Musilient/ is picked up by folder.
+name: Musilient
 options:
-  bundleIdPrefix: com.lukasbaxter
+  bundleIdPrefix: com.musilient
   deploymentTarget: { iOS: "18.0" }
   createIntermediateGroups: true
 settings:
@@ -12,70 +12,70 @@ settings:
     MARKETING_VERSION: "0.1.218"
     CURRENT_PROJECT_VERSION: "1218"
     # The keychain group the app and its widgets share (the team prefix is added at signing).
-    WIDGET_KEYCHAIN_GROUP: com.lukasbaxter.slopify.shared
+    WIDGET_KEYCHAIN_GROUP: com.musilient.shared
 configFiles:
   Debug: Local.xcconfig
   Release: Local.xcconfig
 targets:
-  Slopify:
+  Musilient:
     type: application
     platform: iOS
     sources:
-      - path: Slopify
+      - path: Musilient
       - path: Shared
     resources: []
-    dependencies: [{ target: SlopifyWidgets }]
+    dependencies: [{ target: MusilientWidgets }]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.lukasbaxter.slopify.native
-        CODE_SIGN_ENTITLEMENTS: Slopify/Resources/Slopify.entitlements
-        PRODUCT_NAME: Slopify
+        PRODUCT_BUNDLE_IDENTIFIER: com.musilient.native
+        CODE_SIGN_ENTITLEMENTS: Musilient/Resources/Musilient.entitlements
+        PRODUCT_NAME: Musilient
         TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_FILE: Slopify/Resources/Info.plist
+        INFOPLIST_FILE: Musilient/Resources/Info.plist
         CODE_SIGN_STYLE: Automatic
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: YES
         # CarPlay audio is not granted by Apple yet: simulator builds only. Device builds unchanged.
-        CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]: Slopify/Resources/Slopify-Sim.entitlements
+        CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]: Musilient/Resources/Musilient-Sim.entitlements
   # Home screen widgets. Reads what the app leaves in the shared keychain group.
-  SlopifyWidgets:
+  MusilientWidgets:
     type: app-extension
     platform: iOS
     sources:
-      - path: SlopifyWidgets
+      - path: MusilientWidgets
       - path: Shared
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.lukasbaxter.slopify.native.widgets
-        PRODUCT_NAME: SlopifyWidgets
+        PRODUCT_BUNDLE_IDENTIFIER: com.musilient.native.widgets
+        PRODUCT_NAME: MusilientWidgets
         TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_FILE: SlopifyWidgets/Info.plist
+        INFOPLIST_FILE: MusilientWidgets/Info.plist
         CODE_SIGN_STYLE: Automatic
-        CODE_SIGN_ENTITLEMENTS: SlopifyWidgets/SlopifyWidgets.entitlements
+        CODE_SIGN_ENTITLEMENTS: MusilientWidgets/MusilientWidgets.entitlements
         SKIP_INSTALL: YES
-  SlopifyTests:
+  MusilientTests:
     type: bundle.unit-test
     platform: iOS
-    sources: [SlopifyTests]
-    dependencies: [{ target: Slopify }]
+    sources: [MusilientTests]
+    dependencies: [{ target: Musilient }]
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
         BUNDLE_LOADER: $(TEST_HOST)
-        TEST_HOST: $(BUILT_PRODUCTS_DIR)/Slopify.app/Slopify
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/Musilient.app/Musilient
   # Gesture UI tests: need a fixture server (`make uitest`); skipped without one.
-  SlopifyUITests:
+  MusilientUITests:
     type: bundle.ui-testing
     platform: iOS
-    sources: [SlopifyUITests]
-    dependencies: [{ target: Slopify }]
+    sources: [MusilientUITests]
+    dependencies: [{ target: Musilient }]
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
-        TEST_TARGET_NAME: Slopify
+        TEST_TARGET_NAME: Musilient
 schemes:
-  Slopify:
-    build: { targets: { Slopify: all, SlopifyTests: [test], SlopifyUITests: [test] } }
-    test: { targets: [SlopifyTests, SlopifyUITests] }
+  Musilient:
+    build: { targets: { Musilient: all, MusilientTests: [test], MusilientUITests: [test] } }
+    test: { targets: [MusilientTests, MusilientUITests] }

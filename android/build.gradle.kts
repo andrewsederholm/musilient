@@ -7,9 +7,9 @@ plugins {
 
 // Parallel agents: `make ... TASK=<name>` builds into build-<name>/ (and its own .gradle-<name>
 // cache), so concurrent builds never wait on each other's locks.
-val slopifyTask = providers.gradleProperty("slopify.task").orNull
-if (!slopifyTask.isNullOrBlank()) {
+val musilientTask = providers.gradleProperty("musilient.task").orNull
+if (!musilientTask.isNullOrBlank()) {
     allprojects {
-        layout.buildDirectory.set(rootProject.layout.projectDirectory.dir("build-$slopifyTask/${project.name}"))
+        layout.buildDirectory.set(rootProject.layout.projectDirectory.dir("build-$musilientTask/${project.name}"))
     }
 }

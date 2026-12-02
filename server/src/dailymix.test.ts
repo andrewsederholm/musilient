@@ -5,7 +5,7 @@ import { scanLibrary } from './scanner.js';
 import { dailyMix, dayOf, type MakeMix } from './dailymix.js';
 
 const MUSIC = path.resolve(process.env.MUSIC_DIR || path.join(process.cwd(), '..', 'fixtures', 'music'));
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-dailymix-'));
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-dailymix-'));
 let app: Awaited<ReturnType<typeof buildServer>>; let tok = ''; let db: any;
 let artist = ''; let songs: string[] = [];
 

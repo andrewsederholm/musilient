@@ -40,7 +40,7 @@ enum WidgetLink: Equatable, Sendable {
     case artist(String)
     case radio(seedId: String, name: String?)
 
-    static let scheme = "slopify-widget"
+    static let scheme = "musilient-widget"
 
     var url: URL {
         var c = URLComponents()
@@ -108,11 +108,11 @@ enum WidgetLogic {
 enum WidgetStore {
     /// `<team prefix><shared id>`, from the Info.plist of whichever target is running.
     static var group: String? {
-        let g = Bundle.main.object(forInfoDictionaryKey: "SlopifyKeychainGroup") as? String
+        let g = Bundle.main.object(forInfoDictionaryKey: "MusilientKeychainGroup") as? String
         return g?.isEmpty == false ? g : nil
     }
 
-    private static let service = "slopify.widget"
+    private static let service = "musilient.widget"
     private static let snapshotKey = "snapshot"
     private static let coverPrefix = "cover:"
 

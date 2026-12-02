@@ -1,6 +1,6 @@
-"""Fill the brain's store from a copy of Slopify's database file (no server
+"""Fill the brain's store from a copy of Musilient's database file (no server
 needed): for a first training run before the brain endpoints are live.
-  python -m brain.devimport /path/to/slopify.db"""
+  python -m brain.devimport /path/to/musilient.db"""
 import json, sqlite3, sys
 from . import store
 

@@ -5,10 +5,10 @@ task starts, `project.yml`, `Makefile`, `docs/` (except API.md/UI.md authorship)
 
 | Task | Owns | Status |
 |---|---|---|
-| session | `Core/Session/SessionClient.swift`, `Core/Session/Socket*.swift` (new files ok), `SlopifyTests/Session/` | running |
-| player | `Player/`, `SlopifyTests/Player/` | running |
-| design | `Design/`, `Slopify/Resources/Icons*`, `Slopify/Resources/Locales/`, `SlopifyTests/Design/` | waiting for UI.md |
-| features-* | `Features/<Area>/`, `SlopifyTests/<Area>/` | waiting for design |
+| session | `Core/Session/SessionClient.swift`, `Core/Session/Socket*.swift` (new files ok), `MusilientTests/Session/` | running |
+| player | `Player/`, `MusilientTests/Player/` | running |
+| design | `Design/`, `Musilient/Resources/Icons*`, `Musilient/Resources/Locales/`, `MusilientTests/Design/` | waiting for UI.md |
+| features-* | `Features/<Area>/`, `MusilientTests/<Area>/` | waiting for design |
 
 ## Shared contracts (lead-owned, ask to change)
 - `Core/API/APIClient.swift`, `Core/API/Endpoints.swift`: REST + media URLs.
@@ -40,7 +40,7 @@ task starts, `project.yml`, `Makefile`, `docs/` (except API.md/UI.md authorship)
   FocalImage, page cache, lyric-sync job store (3 copies now), playlists store; offline store +
   app-wide offline flag; Player.prewarm.
 - library: LibraryStore owned by AppModel; .libraryChanged object = prefs patch; folder cover
-  endpoint with X-Slopify-Rev; CoverSource.folder cover hash; Likes.toggle throws + loaded flag;
+  endpoint with X-Musilient-Rev; CoverSource.folder cover hash; Likes.toggle throws + loaded flag;
   promote LibraryTrackMenu / LibraryLyricJobs; offline store; Player.prewarm.
   OWNER CALL: "Drag to reorder" item added to playlist ⋯ sheet (web has no entry point).
 - OWNER DECIDED (11-10): playlist reorder = long-press to drag. Hold lifts the row, drag moves it,

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Slopify's lyric aligner.
+"""Musilient's lyric aligner.
 
 A long-lived worker the server spawns for the "Sync lyrics" task. It loads
 Whisper once (and Demucs, to isolate the vocals), then answers one JSON

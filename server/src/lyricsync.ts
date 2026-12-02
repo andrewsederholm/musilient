@@ -178,7 +178,7 @@ const SOURCE_NAME: Record<string, string> = { lrclib: 'LrcLib', netease: 'NetEas
 export function lyricSyncTask(app: FastifyInstance, o: LyricSyncOptions): TaskDef {
   const db = o.db;
   const gpu = o.gpu ?? gpuStatus;
-  const lrclib = o.lrclib ?? ((url: string) => fetch(url, { headers: { 'User-Agent': 'slopify/0.1 (https://github.com/lukasbaxter/slopify)' } }) as any);
+  const lrclib = o.lrclib ?? ((url: string) => fetch(url, { headers: { 'User-Agent': 'musilient/0.1 (https://github.com/andrewsederholm/musilient)' } }) as any);
   const record = db.prepare(`INSERT INTO lyric_align (track_id, state, score, shift_ms, lang, lyrics_at, original, original_kind, original_source, error, checked_at)
     VALUES (@track_id, @state, @score, @shift_ms, @lang, @lyrics_at, @original, @original_kind, @original_source, @error, @checked_at)
     ON CONFLICT(track_id) DO UPDATE SET state=excluded.state, score=excluded.score, shift_ms=excluded.shift_ms, lang=excluded.lang,
@@ -195,7 +195,7 @@ export function lyricSyncTask(app: FastifyInstance, o: LyricSyncOptions): TaskDe
     const orig = audio.replace(/\.[^.]+$/, '.orig.lrc');
     try {
       if (originalSource === 'sidecar' && fs.existsSync(lrc) && !fs.existsSync(orig)) await fsp.copyFile(lrc, orig);
-      const tmp = path.join(path.dirname(lrc), `.slopify-${path.basename(lrc)}.tmp`);
+      const tmp = path.join(path.dirname(lrc), `.musilient-${path.basename(lrc)}.tmp`);
       await fsp.writeFile(tmp, toLrc(lines));
       await fsp.rename(tmp, lrc);
     } catch (e: any) { app.log.warn(`lyricsync sidecar ${lrc}: ${e.message}`); }
@@ -361,7 +361,7 @@ export function lyricSyncTask(app: FastifyInstance, o: LyricSyncOptions): TaskDe
   const run = async (ctx: TaskCtx): Promise<string> => {
     if (!fs.existsSync(o.python) || !fs.existsSync(o.script)) {
       db.prepare("UPDATE lyric_jobs SET state = 'failed', result = ?, step = NULL, finished = ? WHERE state IN ('queued','running')").run('This server cannot sync lyrics (it needs the GPU image)', Date.now());
-      return 'needs the GPU image (ghcr.io/lukasbaxter/slopify:gpu) - see the README';
+      return 'needs the GPU image (ghcr.io/andrewsederholm/musilient:gpu) - see the README';
     }
     let done = 0;
     try {

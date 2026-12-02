@@ -4,7 +4,7 @@
 //
 // Cast: the Default Media Receiver over CASTV2 (no registered app id).
 // BluOS: the plain HTTP API on :11000 (undocumented but stable, no auth).
-// Bridge: Slopify's own "slopify-speaker/1" HTTP API on :7780, small enough
+// Bridge: Musilient's own "musilient-speaker/1" HTTP API on :7780, small enough
 // for a microcontroller (see BridgeTransport).
 import http from 'node:http';
 import { createRequire } from 'node:module';
@@ -337,9 +337,9 @@ export class BluOSTransport implements Transport {
 
 const BLUOS_DEFAULT_PORT = 11000;
 
-// ---- slopify-speaker/1 ------------------------------------------------------
+// ---- musilient-speaker/1 ------------------------------------------------------
 // The whole protocol, plain GETs with JSON replies (no auth, LAN only):
-//   /info                  {api:"slopify-speaker/1", id, name, model, formats:["mp3"], maxKbps}
+//   /info                  {api:"musilient-speaker/1", id, name, model, formats:["mp3"], maxKbps}
 //   /play?url=&startAt=s   fetch that http:// URL and play it, starting the stream at s seconds
 //                          (the device appends startAt to the URL; the server's mp3 route honours it)
 //   /pause  /resume  /stop

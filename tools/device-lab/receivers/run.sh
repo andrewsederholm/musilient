@@ -3,7 +3,7 @@
 #   run.sh start|stop|restart|status [dlna|airplay|airplay-pw|all]   (default: all)
 #   run.sh logs <dlna|airplay|airplay-pw> [n]                        (tail of every log for it)
 # From the Mac it forwards to the lab host over ssh (LAB_HOST env or lab.env), using the copy
-# that build.sh rsyncs to ~/apps/slopify-lab/receivers/tools.
+# that build.sh rsyncs to ~/apps/musilient-lab/receivers/tools.
 #
 # Settings (env, or $L/lab.conf on the lab host, or lab.env here):
 #   LAB_IFACE        interface to bind/advertise on (default: interface of the default route)
@@ -17,11 +17,11 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 
 if [ "$(uname)" = Darwin ]; then
   : "${LAB_HOST:?set LAB_HOST=user@host (env or lab.env)}"
-  rsync -a "$HERE/" "$LAB_HOST:apps/slopify-lab/receivers/tools/"
-  exec ssh "$LAB_HOST" "bash ~/apps/slopify-lab/receivers/tools/run.sh $(printf '%q ' "$@")"
+  rsync -a "$HERE/" "$LAB_HOST:apps/musilient-lab/receivers/tools/"
+  exec ssh "$LAB_HOST" "bash ~/apps/musilient-lab/receivers/tools/run.sh $(printf '%q ' "$@")"
 fi
 
-L=$HOME/apps/slopify-lab/receivers
+L=$HOME/apps/musilient-lab/receivers
 [ -f "$L/lab.conf" ] && . "$L/lab.conf"
 P=$L/prefix
 T=$L/tools

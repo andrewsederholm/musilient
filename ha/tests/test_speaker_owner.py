@@ -15,18 +15,18 @@ from homeassistant.util import dt as dt_util
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
 
-from custom_components.slopify.const import CONF_TOKEN, CONF_USER_ID, DOMAIN
+from custom_components.musilient.const import CONF_TOKEN, CONF_USER_ID, DOMAIN
 
-from .fake_slopify import BOB_ID, SERVER_ID, SPEAKER_DEN, SPEAKER_KITCHEN, FakeSlopify
+from .fake_musilient import BOB_ID, SERVER_ID, SPEAKER_DEN, SPEAKER_KITCHEN, FakeMusilient
 from .test_household import EVERYONE, settle
 
-KITCHEN = "media_player.kitchen_slopify"
-DEN = "media_player.den_slopify"
+KITCHEN = "media_player.kitchen_musilient"
+DEN = "media_player.den_musilient"
 KITCHEN_UID = f"{SERVER_ID}-speaker-{SPEAKER_KITCHEN['id']}"
 DEN_UID = f"{SERVER_ID}-speaker-{SPEAKER_DEN['id']}"
 
 
-def bob_entry(fake: FakeSlopify) -> MockConfigEntry:
+def bob_entry(fake: FakeMusilient) -> MockConfigEntry:
     """A second entry on the same server, signed in as bob."""
     fake.tokens["tok-bob"] = BOB_ID
     return MockConfigEntry(
@@ -44,7 +44,7 @@ def bob_entry(fake: FakeSlopify) -> MockConfigEntry:
     )
 
 
-async def setup(hass: HomeAssistant, fake: FakeSlopify, *entries: MockConfigEntry) -> None:
+async def setup(hass: HomeAssistant, fake: FakeMusilient, *entries: MockConfigEntry) -> None:
     """Set the entries up together, as Home Assistant does at its start."""
     for entry in entries:
         if hass.config_entries.async_get_entry(entry.entry_id) is None:
@@ -60,7 +60,7 @@ def speaker_entities(hass: HomeAssistant) -> list[er.RegistryEntry]:
 
 
 async def test_two_entries_on_one_server_make_each_speaker_once(
-    hass: HomeAssistant, entry: MockConfigEntry, fake: FakeSlopify, caplog: pytest.LogCaptureFixture
+    hass: HomeAssistant, entry: MockConfigEntry, fake: FakeMusilient, caplog: pytest.LogCaptureFixture
 ) -> None:
     fake.admin = True
     fake.lan = [SPEAKER_KITCHEN, SPEAKER_DEN]
@@ -75,11 +75,11 @@ async def test_two_entries_on_one_server_make_each_speaker_once(
     assert {e.config_entry_id for e in ents} == {entry.entry_id}
     assert {e.entity_id for e in ents} == {KITCHEN, DEN}
     assert hass.states.get(KITCHEN).state != "unavailable"
-    assert hass.states.get("media_player.kitchen_slopify_2") is None
+    assert hass.states.get("media_player.kitchen_musilient_2") is None
 
 
 async def test_the_speakers_keep_their_entry_across_a_restart(
-    hass: HomeAssistant, entry: MockConfigEntry, fake: FakeSlopify
+    hass: HomeAssistant, entry: MockConfigEntry, fake: FakeMusilient
 ) -> None:
     """The entry that had them keeps them, even when the other one starts first."""
     fake.admin = True
@@ -88,16 +88,16 @@ async def test_the_speakers_keep_their_entry_across_a_restart(
     bob.add_to_hass(hass)
     entry.add_to_hass(hass)
     er.async_get(hass).async_get_or_create(
-        "media_player", DOMAIN, KITCHEN_UID, config_entry=entry, suggested_object_id="kitchen_slopify"
+        "media_player", DOMAIN, KITCHEN_UID, config_entry=entry, suggested_object_id="kitchen_musilient"
     )
     await setup(hass, fake, bob, entry)
     ents = speaker_entities(hass)
     assert [(e.entity_id, e.config_entry_id) for e in ents] == [(KITCHEN, entry.entry_id)]
-    assert hass.states.get(KITCHEN).attributes["source_list"] == [s for s in EVERYONE if s != "Slopify - bob"]
+    assert hass.states.get(KITCHEN).attributes["source_list"] == [s for s in EVERYONE if s != "Musilient - bob"]
 
 
 async def test_another_entry_takes_the_speakers_when_theirs_is_removed(
-    hass: HomeAssistant, entry: MockConfigEntry, fake: FakeSlopify
+    hass: HomeAssistant, entry: MockConfigEntry, fake: FakeMusilient
 ) -> None:
     fake.admin = True
     fake.lan = [SPEAKER_KITCHEN]
@@ -111,11 +111,11 @@ async def test_another_entry_takes_the_speakers_when_theirs_is_removed(
     assert [(e.entity_id, e.config_entry_id) for e in ents] == [(KITCHEN, bob.entry_id)]
     state = hass.states.get(KITCHEN)
     assert state.state != "unavailable"
-    assert state.attributes["source_list"] == ["Slopify - bob"]
+    assert state.attributes["source_list"] == ["Musilient - bob"]
 
 
 async def test_a_speaker_the_server_drops_goes_after_a_while(
-    hass: HomeAssistant, entry: MockConfigEntry, fake: FakeSlopify, freezer: FrozenDateTimeFactory
+    hass: HomeAssistant, entry: MockConfigEntry, fake: FakeMusilient, freezer: FrozenDateTimeFactory
 ) -> None:
     fake.admin = True
     fake.lan = [SPEAKER_KITCHEN, SPEAKER_DEN]
@@ -146,7 +146,7 @@ async def test_a_speaker_the_server_drops_goes_after_a_while(
 
 
 async def test_a_blip_does_not_remove_a_speaker(
-    hass: HomeAssistant, entry: MockConfigEntry, fake: FakeSlopify, freezer: FrozenDateTimeFactory
+    hass: HomeAssistant, entry: MockConfigEntry, fake: FakeMusilient, freezer: FrozenDateTimeFactory
 ) -> None:
     fake.admin = True
     fake.lan = [SPEAKER_KITCHEN, SPEAKER_DEN]
@@ -166,7 +166,7 @@ async def test_a_blip_does_not_remove_a_speaker(
 
 
 async def test_speakers_stay_while_the_server_is_away(
-    hass: HomeAssistant, entry: MockConfigEntry, fake: FakeSlopify, freezer: FrozenDateTimeFactory
+    hass: HomeAssistant, entry: MockConfigEntry, fake: FakeMusilient, freezer: FrozenDateTimeFactory
 ) -> None:
     """Not connected says nothing about the speakers: none are removed."""
     fake.admin = True
@@ -184,18 +184,18 @@ async def test_speakers_stay_while_the_server_is_away(
 
 
 async def test_speakers_stay_when_home_assistant_starts_without_the_server(
-    hass: HomeAssistant, entry: MockConfigEntry, fake: FakeSlopify, monkeypatch: pytest.MonkeyPatch
+    hass: HomeAssistant, entry: MockConfigEntry, fake: FakeMusilient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """The players from last time stay while the session has not connected yet."""
-    monkeypatch.setattr("custom_components.slopify.FIRST_CONNECT_WAIT", 0.1)
+    monkeypatch.setattr("custom_components.musilient.FIRST_CONNECT_WAIT", 0.1)
     # Gone at once, were they counted as gone: only "not connected" keeps them.
-    monkeypatch.setattr("custom_components.slopify.media_player.SPEAKER_GONE_AFTER", timedelta(0))
+    monkeypatch.setattr("custom_components.musilient.media_player.SPEAKER_GONE_AFTER", timedelta(0))
     fake.admin = True
     fake.lan = [SPEAKER_KITCHEN, SPEAKER_DEN]
     fake.ws_down = True
     entry.add_to_hass(hass)
     er.async_get(hass).async_get_or_create(
-        "media_player", DOMAIN, DEN_UID, config_entry=entry, suggested_object_id="den_slopify"
+        "media_player", DOMAIN, DEN_UID, config_entry=entry, suggested_object_id="den_musilient"
     )
     await setup(hass, fake, entry)
     async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=61))

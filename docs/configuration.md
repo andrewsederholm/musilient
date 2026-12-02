@@ -5,7 +5,7 @@ Everything is set in the environment (the `environment:` block in compose;
 Task schedules and per-task settings live in the app (Settings › Tasks); the
 environment values for them only seed the defaults.
 
-Addresses (`PUBLIC_URL`, `LIDARR_URL`, `SLSKD_URL`, `SOULARR_URL`, `BRAIN_URL`): `http://` in front is optional, Slopify adds it. Type `https://` yourself if the service really uses it.
+Addresses (`PUBLIC_URL`, `LIDARR_URL`, `SLSKD_URL`, `SOULARR_URL`, `BRAIN_URL`): `http://` in front is optional, Musilient adds it. Type `https://` yourself if the service really uses it.
 
 | Env | Default | What it does |
 | --- | --- | --- |
@@ -38,21 +38,21 @@ Addresses (`PUBLIC_URL`, `LIDARR_URL`, `SLSKD_URL`, `SOULARR_URL`, `BRAIN_URL`):
 | `RATE_MAX` | `600` | All API requests per IP per minute |
 | `SPEAKERS` | `1` | Speaker discovery: Chromecast, BluOS, Sonos / DLNA, AirPlay, Roku (needs host networking in Docker); `0` = off |
 | `CLIAIRPLAY` | bundled | Path to the `cliairplay` binary outside the Docker image; without it AirPlay speakers are not offered |
-| `MDNS` | `1` | Announce the server on the LAN (`_slopify._tcp`) so Home Assistant finds it; `0` = off |
-| `BLUOS_GROUPS` | `slopify` | BluOS speakers are grouped only by Slopify's speaker groups; a group made elsewhere (the BluOS app) is unlinked within a minute. `keep` leaves those alone |
-| `SOURCE_URL` | this repository | The source code link every app shows in Settings › About; point it at your fork if you run a modified Slopify (the AGPL asks you to offer your users its source) |
+| `MDNS` | `1` | Announce the server on the LAN (`_musilient._tcp`) so Home Assistant finds it; `0` = off |
+| `BLUOS_GROUPS` | `musilient` | BluOS speakers are grouped only by Musilient's speaker groups; a group made elsewhere (the BluOS app) is unlinked within a minute. `keep` leaves those alone |
+| `SOURCE_URL` | this repository | The source code link every app shows in Settings › About; point it at your fork if you run a modified Musilient (the AGPL asks you to offer your users its source) |
 | `LANGUAGE` | `auto` | The app's language for everyone: `en`, `es`, `fr`, `de`, `it`, `pt-BR`, `nl`, `pl`, `ru`, `uk`, `tr`, `sv`, `da`, `nb`, `fi`, `cs`, `ja`, `ko`, `zh-CN`, `zh-TW`, `id`, `vi`. `auto` follows each browser or phone. Anyone can still pick their own in Settings › Language |
-| `SERVER_NAME` | `Slopify on <host>` | Name the announced server is shown under (`Slopify` on Docker's default network) |
+| `SERVER_NAME` | `Musilient on <host>` | Name the announced server is shown under (`Musilient` on Docker's default network) |
 | `DEMO` | `0` | `1` makes a public try-it-out server: no sign-in form, every visitor gets a guest account of their own with a copy of the admin's playlists, likes and history. Guests can play, like and make playlists; settings, scans, accounts and uploads are refused. Idle guests are removed after a day |
 | `SLSKD_URL` / `SLSKD_API_KEY` / `SLSKD_DOWNLOADS_DIR` | (unset) | slskd for Upgrade to FLAC and Fetch songs (chart and pulled-playlist songs, one at a time; see Tasks); all three are needed |
 | `SPOTIFY_CLIENT_ID` / `SPOTIFY_CLIENT_SECRET` | (unset) | A Spotify app's client credentials (developer.spotify.com), to read playlists people and labels make: the TikTok Viral chart and Pull playlists. Spotify's own playlists are closed to outside apps |
 | `BRAIN_KEY` | (unset) | Turns on the [brain](../brain/README.md): a recommender on your GPU for smart shuffle, autoplay and radio. The same value on the brain. Its rules live in Settings › Admin › Tasks › Brain |
-| `BRAIN_URL` | `http://127.0.0.1:8097` when `BRAIN_KEY` is set | Where the brain is, when it isn't on this machine. Unset key or down brain = Slopify's own mixes |
-| `BRAIN_TIMEOUT_MS` | `1500` | How long to wait for the brain before using Slopify's own mix |
+| `BRAIN_URL` | `http://127.0.0.1:8097` when `BRAIN_KEY` is set | Where the brain is, when it isn't on this machine. Unset key or down brain = Musilient's own mixes |
+| `BRAIN_TIMEOUT_MS` | `1500` | How long to wait for the brain before using Musilient's own mix |
 | `BRAIN_DAILY_MIXES` | `0` | `1`: Home's Daily Mixes fill up with songs that *sound* like the artist's (the brain's CLAP audio embeddings) instead of similar artists and genres. Needs the brain on; any mix it can't answer in time is made the usual way |
 | `LIDARR_URL` / `LIDARR_API_KEY` | (unset) | Lidarr integration (discographies, requests, downloads page) |
 | `LIDARR_ROOT` | `/music` | The library as Lidarr's container sees it |
-| `LIDARR_QUALITY_PROFILE` / `LIDARR_METADATA_PROFILE` | (blank) | Profiles for artists Slopify adds; blank = Lidarr's first |
+| `LIDARR_QUALITY_PROFILE` / `LIDARR_METADATA_PROFILE` | (blank) | Profiles for artists Musilient adds; blank = Lidarr's first |
 | `LIDARR_SEARCH_ON_REQUEST` | `0` | `1`: a request also fires Lidarr's indexer search immediately |
 | `THEAUDIODB_KEY` | `123` | TheAudioDB key for wide artist photos (artist page banners); `123` is its free public key, empty turns it off. A `backdrop.jpg` / `fanart.jpg` in the artist's folder is used first |
 | `ENRICH_EVERY_H` | `1` | Fetch lyrics & artwork interval |

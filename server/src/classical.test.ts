@@ -62,7 +62,7 @@ describe('classical: the same piece under another title', () => {
 });
 
 describe('classical: matching a composer\'s song to the library', () => {
-  const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-classical-')));
+  const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-classical-')));
   const albums = new Set<string>();
   const add = (id: string, title: string, artist: string, album: string) => {
     if (!albums.has(album)) { albums.add(album); db.prepare('INSERT INTO albums (id, name, artist, dir, added_at, sort_name) VALUES (?, ?, ?, ?, 1, ?)').run(album, album, artist, album, album); }

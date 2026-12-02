@@ -11,7 +11,7 @@
 //
 // Every change tells the account's other clients over the session socket
 // ({ type: 'prefs', prefs: { _libraryLayout } }), which read it again.
-// x-slopify-rev is the writer's own mark for its change, sent back with the
+// x-musilient-rev is the writer's own mark for its change, sent back with the
 // ping so that client knows the change is the one it already shows.
 import crypto from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
@@ -79,7 +79,7 @@ export function registerLibraryLayout(app: FastifyInstance, db: DB, cacheDir?: s
   const auth = { preHandler: (app as any).requireUser };
   const uid = (req: any) => req.user.id as string;
   const told = (req: any) => {
-    const rev = String(req.headers['x-slopify-rev'] || '').slice(0, 64) || String(Date.now());
+    const rev = String(req.headers['x-musilient-rev'] || '').slice(0, 64) || String(Date.now());
     (app as any).sessionLibraryLayout?.(uid(req), rev);
   };
   const ownFolder = (req: any, id: string) => db.prepare('SELECT * FROM library_folders WHERE id = ? AND user_id = ?').get(id, uid(req)) as any;

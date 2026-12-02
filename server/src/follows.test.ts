@@ -4,7 +4,7 @@ import { buildServer } from './app.js';
 import { scanLibrary } from './scanner.js';
 
 const MUSIC = path.resolve(process.env.MUSIC_DIR || path.join(process.cwd(), '..', 'fixtures', 'music'));
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-follow-'));
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-follow-'));
 let app: Awaited<ReturnType<typeof buildServer>>; let tok = ''; let db: any;
 const send = (method: any, url: string) => app.inject({ method, url, headers: { authorization: `Bearer ${tok}` } });
 

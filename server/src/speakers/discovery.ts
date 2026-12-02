@@ -1,7 +1,7 @@
 // LAN discovery for the speaker families the server can drive:
 //   _googlecast._tcp       -> Chromecast / Google TV / Cast speakers (CASTV2 on :8009)
 //   _musc._tcp             -> Bluesound / BluOS players (plain HTTP on :11000)
-//   _slopify-speaker._tcp  -> anything speaking the small "slopify-speaker/1" HTTP API on :7780
+//   _musilient-speaker._tcp  -> anything speaking the small "musilient-speaker/1" HTTP API on :7780
 //                             (see BridgeTransport; e.g. an ESP32 bridge to a Bluetooth soundbar)
 //   _raop._tcp / _airplay._tcp -> AirPlay receivers: Apple TV, HomePod, AirPlay speakers (airplay.ts)
 //   SSDP MediaRenderer     -> DLNA renderers: Sonos, HEOS, smart TVs, Kodi... (upnp.ts)
@@ -48,7 +48,7 @@ const RANK: Record<SpeakerKind, number> = { bluos: 0, bridge: 1, cast: 2, upnp: 
 const CAST_PORT = 8009;
 export const BLUOS_PORT = 11000;
 export const BRIDGE_PORT = 7780;
-// A TV whose home screen runs the Slopify TV agent: it can open the Slopify TV
+// A TV whose home screen runs the Musilient TV agent: it can open the Musilient TV
 // app on request, so a Cast target that is such a TV is played through the app.
 export const TV_AGENT_PORT = 7781;
 export type TvAgent = { host: string; port: number; name: string; app: boolean };
@@ -89,7 +89,7 @@ export class Discovery {
     catch (e: any) { this.log(`mdns: ${e.message}`); return; }
     const cast = this.bonjour.find({ type: 'googlecast' }, (s) => this.add(this.fromCast(s)));
     const blu = this.bonjour.find({ type: 'musc' }, (s) => this.add(this.fromBluOS(s)));
-    const bridge = this.bonjour.find({ type: 'slopify-speaker' }, (s) => { this.identifyBridge(this.address(s), s.port || BRIDGE_PORT).then((d) => d && this.add({ ...d, swept: false })).catch(() => {}); });
+    const bridge = this.bonjour.find({ type: 'musilient-speaker' }, (s) => { this.identifyBridge(this.address(s), s.port || BRIDGE_PORT).then((d) => d && this.add({ ...d, swept: false })).catch(() => {}); });
     const raop = this.bonjour.find({ type: 'raop' }, (s) => this.addAirPlay(s, 'raop'));
     const air = this.bonjour.find({ type: 'airplay' }, (s) => this.addAirPlay(s, 'airplay'));
     this.browsers = [cast, blu, bridge];
@@ -122,7 +122,7 @@ export class Discovery {
   agentAt(host: string): TvAgent | null { return this.agents.get(host) ?? null; }
   async identifyTvAgent(host: string, port = TV_AGENT_PORT): Promise<TvAgent | null> {
     const info = JSON.parse(await this.getText(`http://${host}:${port}/info`));
-    if (!info || info.kind !== 'slopify-tv') return null;
+    if (!info || info.kind !== 'musilient-tv') return null;
     return { host, port, name: String(info.name || 'TV').slice(0, 56), app: !!info.app };
   }
 
@@ -274,10 +274,10 @@ export class Discovery {
     if (!name) return null;
     return { id: `bluos:${host}`, kind: 'bluos', name: name.replace(/&amp;/g, '&'), model: 'BluOS', host, port: BLUOS_PORT, swept: true };
   }
-  // A "slopify-speaker/1" device says who it is at /info.
+  // A "musilient-speaker/1" device says who it is at /info.
   async identifyBridge(host: string, port = BRIDGE_PORT): Promise<Speaker | null> {
     const info = JSON.parse(await this.getText(`http://${host}:${port}/info`));
-    if (!/^slopify-speaker\//.test(String(info.api || '')) || !info.name) return null;
+    if (!/^musilient-speaker\//.test(String(info.api || '')) || !info.name) return null;
     return { id: `bridge:${String(info.id || host).toLowerCase()}`, kind: 'bridge', name: String(info.name), model: String(info.model || 'Speaker'), host, port, swept: true };
   }
   async sweep() {

@@ -1,6 +1,6 @@
-// Speaker groups belong to Slopify: a household setting saying which speakers
+// Speaker groups belong to Musilient: a household setting saying which speakers
 // play together. Picking any speaker of a group plays the whole group. A group
-// is only played as one while music is on it: Slopify links the speakers with
+// is only played as one while music is on it: Musilient links the speakers with
 // BluOS's own sync for as long as it plays there (so neighbouring rooms stay
 // in time) and unlinks them when the music leaves.
 //

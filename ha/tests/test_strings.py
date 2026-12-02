@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-ROOT = Path(__file__).parents[2] / "custom_components" / "slopify"
+ROOT = Path(__file__).parents[2] / "custom_components" / "musilient"
 
 
 def test_translations_match_strings() -> None:

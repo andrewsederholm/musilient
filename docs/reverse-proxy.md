@@ -1,6 +1,6 @@
 # HTTPS and a reverse proxy
 
-On your home network you can use Slopify at `http://<server>:8080` as is. To
+On your home network you can use Musilient at `http://<server>:8080` as is. To
 reach it from outside, put it behind a reverse proxy that adds HTTPS: the apps
 send a sign-in token with every request, and that should never cross the
 internet unencrypted.
@@ -12,7 +12,7 @@ What the proxy has to do:
   browse but playback control and Home Assistant's player stay dead.
 - **Not buffer audio.** Songs are streamed with range requests; buffering
   makes seeking slow and long songs start late.
-- **Forward the client address** (`X-Forwarded-For`). Slopify trusts one
+- **Forward the client address** (`X-Forwarded-For`). Musilient trusts one
   proxy hop by default (`TRUST_PROXY=1`) and rate-limits sign-ins per client
   address. With two proxies in a row (say Cloudflare, then nginx) set
   `TRUST_PROXY=2`.
@@ -68,9 +68,9 @@ map $http_upgrade $connection_upgrade { default upgrade; '' close; }
 ```yaml
     labels:
       - traefik.enable=true
-      - traefik.http.routers.slopify.rule=Host(`music.example.com`)
-      - traefik.http.routers.slopify.tls.certresolver=letsencrypt
-      - traefik.http.services.slopify.loadbalancer.server.port=8080
+      - traefik.http.routers.musilient.rule=Host(`music.example.com`)
+      - traefik.http.routers.musilient.tls.certresolver=letsencrypt
+      - traefik.http.services.musilient.loadbalancer.server.port=8080
 ```
 
 Traefik passes WebSockets without extra settings. With `network_mode: host`,

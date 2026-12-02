@@ -4,7 +4,7 @@ import { buildServer } from './app.js';
 // @ts-expect-error plain JS from the web app
 import { match, resolve } from '../../web/src/i18n.js';
 
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-i18n-'));
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-i18n-'));
 let app: Awaited<ReturnType<typeof buildServer>>;
 beforeAll(async () => { app = await buildServer({ dataDir: DATA, musicDir: DATA }); }, 60000);
 afterAll(async () => { await app.close(); });

@@ -2,7 +2,7 @@
 # Installs the built app on every iPhone paired with this Mac, over Wi-Fi or
 # cable, whichever the phone is on. A phone that is away or asleep is retried
 # until it shows up, so nobody has to plug in:
-#   tools/install-all.sh <Slopify.app> [hours to keep trying, default 24]
+#   tools/install-all.sh <Musilient.app> [hours to keep trying, default 24]
 # Starting it again replaces a run that is still waiting, so the newest build wins.
 set -u
 app=$1

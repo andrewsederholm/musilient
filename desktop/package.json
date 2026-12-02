@@ -1,11 +1,11 @@
 {
-  "name": "slopify-desktop",
+  "name": "musilient-desktop",
   "version": "0.1.218",
   "private": true,
-  "description": "Slopify desktop: the web app in a window, with Chromecast and BluOS speakers driven from this machine (for speakers away from home; at home the server drives them).",
+  "description": "Musilient desktop: the web app in a window, with Chromecast and BluOS speakers driven from this machine (for speakers away from home; at home the server drives them).",
   "main": "electron/main.js",
   "scripts": {
-    "dev": "SLOPIFY_DEV=1 electron .",
+    "dev": "MUSILIENT_DEV=1 electron .",
     "start": "electron .",
     "web": "node copy-web.js",
     "dist:mac": "npm run web && electron-builder -m",
@@ -22,8 +22,8 @@
     "electron-builder": "^26.15.3"
   },
   "build": {
-    "appId": "io.baxtergroup.slopify",
-    "productName": "Slopify",
+    "appId": "io.baxtergroup.musilient",
+    "productName": "Musilient",
     "files": [
       "electron/**/*",
       "!electron/**/*.test.js",
@@ -66,6 +66,6 @@
   "license": "AGPL-3.0-or-later",
   "repository": {
     "type": "git",
-    "url": "https://github.com/lukasbaxter/slopify.git"
+    "url": "https://github.com/andrewsederholm/musilient.git"
   }
 }

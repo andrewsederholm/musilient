@@ -7,7 +7,7 @@ import { buildServer } from './app.js';
 import { scanLibrary } from './scanner.js';
 
 const MUSIC = path.resolve(process.env.MUSIC_DIR || path.join(process.cwd(), '..', 'fixtures', 'music'));
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-covers-'));
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-covers-'));
 let app: Awaited<ReturnType<typeof buildServer>>; let tok = ''; let db: any;
 const send = (method: any, url: string, payload?: any, t = tok) => app.inject({ method, url, payload, headers: { authorization: `Bearer ${t}` } });
 const get = (url: string, t = tok) => send('GET', url, undefined, t);

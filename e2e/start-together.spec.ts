@@ -17,7 +17,7 @@ test.afterEach(closeAll);
 test('a song picked on the laptop waits for the slow phone before its clock runs', async ({ browser }, info) => {
   test.skip(info.project.name !== 'chromium', 'two devices of its own');
   const pctx = await browser.newContext({ viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true });
-  await pctx.addInitScript(() => { (window as any).slopifyShell = { deviceName: 'Slow Phone', deviceForm: 'phone', platform: 'android', version: 'test' }; });
+  await pctx.addInitScript(() => { (window as any).musilientShell = { deviceName: 'Slow Phone', deviceForm: 'phone', platform: 'android', version: 'test' }; });
   const phone = await pctx.newPage(); await login(phone); await waitForLibrary(phone);
   const desk = await (await browser.newContext({ viewport: { width: 1400, height: 900 } })).newPage();
   await login(desk); await waitForLibrary(desk);

@@ -5,7 +5,7 @@ import { scanLibrary } from './scanner.js';
 import { popularOrder } from './discover.js';
 
 const MUSIC = path.resolve(process.env.MUSIC_DIR || path.join(process.cwd(), '..', 'fixtures', 'music'));
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-popular-'));
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-popular-'));
 let app: Awaited<ReturnType<typeof buildServer>>; let db: any;
 
 beforeAll(async () => {

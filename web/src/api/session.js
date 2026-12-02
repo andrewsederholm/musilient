@@ -17,7 +17,7 @@ function defaultUrl(baseUrl) {
 }
 
 function clientId() {
-  const KEY = 'slopify.clientId';
+  const KEY = 'musilient.clientId';
   try {
     let id = localStorage.getItem(KEY);
     if (!id) { id = `c_${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`; localStorage.setItem(KEY, id); }
@@ -101,7 +101,7 @@ export class SessionLink {
         if (m.offsets) this.onOffsets(m.offsets);
         this.onSleep(m.sleep || null);
         // The web build the server hands out now (App.jsx reloads onto a newer one).
-        if (typeof m.web === 'string' && m.web) { try { window.dispatchEvent(new CustomEvent('slopify:webbuild', { detail: m.web })); } catch { /* none */ } }
+        if (typeof m.web === 'string' && m.web) { try { window.dispatchEvent(new CustomEvent('musilient:webbuild', { detail: m.web })); } catch { /* none */ } }
         // Only now is the server listening to us. Anything sent while it was
         // still verifying the token was dropped -- which is how the desktop's
         // speaker list went missing from the web player after a restart.
@@ -139,12 +139,12 @@ export class SessionLink {
     };
     ws.onclose = (ev) => {
       if (ws !== this.ws) return; // a socket this link has moved on from
-      if (typeof window !== 'undefined') (window.__slopifyMediaLog ||= []).push(`${new Date().toISOString().slice(11, 19)}${document.hidden ? ' bg' : ''} socket closed${ev && ev.code ? ` ${ev.code}` : ''}`);
+      if (typeof window !== 'undefined') (window.__musilientMediaLog ||= []).push(`${new Date().toISOString().slice(11, 19)}${document.hidden ? ' bg' : ''} socket closed${ev && ev.code ? ` ${ev.code}` : ''}`);
       clientLog(`socket closed${ev && ev.code ? ` ${ev.code}` : ''}`);
       this.connected = false; this.rosterSeen = false; clearInterval(this._ping);
       // 4003: the token is refused (signed out elsewhere, removed). Nothing to
       // reconnect with; the app goes back to the sign-in form.
-      if (ev && ev.code === 4003 && typeof window !== 'undefined') { this.closed = true; try { window.dispatchEvent(new CustomEvent('slopify:unauthorized')); } catch { /* none */ } return; }
+      if (ev && ev.code === 4003 && typeof window !== 'undefined') { this.closed = true; try { window.dispatchEvent(new CustomEvent('musilient:unauthorized')); } catch { /* none */ } return; }
       // A connection that lived starts the backoff over; one the server
       // closed right away (a frame it refused, a token it rejected) keeps
       // doubling, so a refused message is not a reconnect every second.

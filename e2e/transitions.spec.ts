@@ -32,7 +32,7 @@ async function open(page: Page) {
   await page.goto('/?debug=1'); await waitForLibrary(page);
   await expect.poll(() => page.evaluate(() => typeof (window as any).__updatePrefs), { timeout: 15000 }).toBe('function');
 }
-const token = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('slopify.session') || '{}').token || '');
+const token = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('musilient.session') || '{}').token || '');
 async function api(page: Page, path: string, method = 'GET', data?: unknown) {
   const r = await page.request.fetch(path, { method, data, headers: { Authorization: `Bearer ${await token(page)}` } });
   return r.json();
@@ -75,7 +75,7 @@ test('an album plays gapless: the next track starts as the last one ends', async
     expect(overlap).toBeLessThan(30);
     expect(gap).toBeLessThan(30);
   }
-  const log = await page.evaluate(() => ((window as any).__slopifyMediaLog || []).join('\n'));
+  const log = await page.evaluate(() => ((window as any).__musilientMediaLog || []).join('\n'));
   expect(log).toMatch(/gapless \(lead/);
   await page.evaluate(() => (window as any).__player.toggle());
 });
@@ -127,7 +127,7 @@ test('crossfade: songs from different albums overlap, one fading out as the next
   // After the fade only the new song is left playing.
   await page.waitForTimeout(2600);
   expect(await page.evaluate(() => (window as any).__els.filter((e: any) => !e.paused && e.getAttribute('src')).length)).toBe(1);
-  const log = await page.evaluate(() => ((window as any).__slopifyMediaLog || []).join('\n'));
+  const log = await page.evaluate(() => ((window as any).__musilientMediaLog || []).join('\n'));
   expect(log).toMatch(/crossfade \d\.\d s into/);
   await page.evaluate(() => (window as any).__player.toggle());
   await page.evaluate(() => (window as any).__updatePrefs({ crossfade: 0 }));
@@ -154,7 +154,7 @@ test('volume normalization: a measured song plays at its gain; turned off, at un
 });
 
 test('iPhone: no Web Audio there, so the server bakes the gain into the stream', async ({ browser }) => {
-  const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 SlopifyMobile/0.1' });
+  const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 MusilientMobile/0.1' });
   const page = await ctx.newPage();
   const urls: string[] = [];
   page.on('request', (r) => { if (r.url().includes('/api/stream/')) urls.push(r.url().replace(/^https?:\/\/[^/]+/, '')); });
@@ -263,7 +263,7 @@ test('iPhone home-screen app: paused, the stand-in keeps the app alive and a hea
   await expect.poll(async () => (await events(page)).slice(before).some((e) => e.t === 'playing' && e.track === ids[0])).toBe(true);
   expect(Date.now() - t0).toBeLessThan(900);
   await expect.poll(async () => (await ka())?.wanted, { timeout: 5000 }).toBe(false);
-  const log = await page.evaluate(() => ((window as any).__slopifyMediaLog || []).join('\n'));
+  const log = await page.evaluate(() => ((window as any).__musilientMediaLog || []).join('\n'));
   expect(log).toContain('lock screen play');
   await expect.poll(() => wav.some((r) => r.sw && r.status === 206), { timeout: 10000 }).toBe(true);
   await ctx.close();

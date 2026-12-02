@@ -6,7 +6,7 @@ import { login, waitForLibrary } from './helpers';
 test('Show all on top artists lists them by plays', async ({ page }) => {
   await login(page);
   await waitForLibrary(page);
-  const token = await page.evaluate(() => JSON.parse(localStorage.getItem('slopify.session') || '{}').token);
+  const token = await page.evaluate(() => JSON.parse(localStorage.getItem('musilient.session') || '{}').token);
   const headers = { authorization: `Bearer ${token}` };
   const { items: artists } = await (await page.request.get('/api/artists?limit=100', { headers })).json();
   expect(artists.length).toBeGreaterThan(1);

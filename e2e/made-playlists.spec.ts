@@ -6,7 +6,7 @@ import { login, waitForLibrary } from './helpers';
 // own copy at the top of the results, and the search page has a Made For You
 // row; each opens with songs. The fixture library is two genres half and half
 // with no brain, so This Is (their most played artist) is the one it makes.
-const auth = async (page: Page) => ({ Authorization: `Bearer ${await page.evaluate(() => JSON.parse(localStorage.getItem('slopify.session') || '{}').token || '')}` });
+const auth = async (page: Page) => ({ Authorization: `Bearer ${await page.evaluate(() => JSON.parse(localStorage.getItem('musilient.session') || '{}').token || '')}` });
 
 test('searching "this is" finds the listener\'s This Is playlist, which opens with songs; the search page lists it', async ({ page, isMobile }) => {
   await login(page); await waitForLibrary(page);

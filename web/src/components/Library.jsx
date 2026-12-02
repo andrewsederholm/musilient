@@ -23,7 +23,7 @@ import { ProgressiveImg } from './FullScreen.jsx';
 
 // The phone app (mobile/App.js) keeps the server address itself and opens
 // its own screen for it when asked.
-const SHELL_SERVERS = typeof window !== 'undefined' && !!window.slopifyShell?.servers && !!window.ReactNativeWebView;
+const SHELL_SERVERS = typeof window !== 'undefined' && !!window.musilientShell?.servers && !!window.ReactNativeWebView;
 const openServers = () => { try { window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'servers' })); } catch { /* shell gone */ } };
 
 export const LIKED_ID = '__liked__';
@@ -222,7 +222,7 @@ export default function Library({
   // string entries are ignored and drop out on the next write.
   const recents = (Array.isArray(prefs?.recentSearches) ? prefs.recentSearches : []).filter((x) => x && typeof x === 'object' && x.id);
   // Browse tiles (genre buckets) for the empty search page.
-  const [tiles, setTiles] = useState(() => { try { return JSON.parse(localStorage.getItem('slopify.browse') || 'null'); } catch { return null; } });
+  const [tiles, setTiles] = useState(() => { try { return JSON.parse(localStorage.getItem('musilient.browse') || 'null'); } catch { return null; } });
   // The listener's themed playlists, for the search page's Made For You row.
   const [made, setMade] = useState(() => jf?.persisted?.('search.made') || []);
   useEffect(() => {
@@ -235,7 +235,7 @@ export default function Library({
   ));
   useEffect(() => {
     if (!jf) return;
-    relayBrowse(jf).then((t) => { setTiles(t); try { localStorage.setItem('slopify.browse', JSON.stringify(t)); } catch {} }).catch(() => {});
+    relayBrowse(jf).then((t) => { setTiles(t); try { localStorage.setItem('musilient.browse', JSON.stringify(t)); } catch {} }).catch(() => {});
   }, [jf]);
   // A Daily Mix as a page: Jellyfin's instant mix seeded from the artist,
   // shown like a playlist (list, play, shuffle) rather than played blind.
@@ -356,8 +356,8 @@ export default function Library({
     }).catch(() => {});
     const on = (e) => { if (/^\/api\/home/.test(e.detail)) { jf._evict('home'); load(); } };
     load();
-    window.addEventListener('slopify:fresh', on);
-    return () => { alive = false; window.removeEventListener('slopify:fresh', on); };
+    window.addEventListener('musilient:fresh', on);
+    return () => { alive = false; window.removeEventListener('musilient:fresh', on); };
   }, [jf, seeAll]);
   useEffect(() => { setErr(null); }, [detail?.item?.Id, view, seeAll]);
   const [heroMenu, setHeroMenu] = useState(null);
@@ -515,7 +515,7 @@ export default function Library({
   const toggleFollow = async (artist) => {
     const cur = followed[artist.Id] ?? Boolean(artist.UserData?.IsFavorite);
     setFollowed((m) => ({ ...m, [artist.Id]: !cur }));
-    try { await jf.setFavorite(artist.Id, !cur); window.dispatchEvent(new CustomEvent('slopify:librarychanged')); } catch (e) { setFollowed((m) => ({ ...m, [artist.Id]: cur })); setErr(e.message); }
+    try { await jf.setFavorite(artist.Id, !cur); window.dispatchEvent(new CustomEvent('musilient:librarychanged')); } catch (e) { setFollowed((m) => ({ ...m, [artist.Id]: cur })); setErr(e.message); }
   };
   // Phone profile: top tracks capped at five behind "See all"; ⋯ sheet's "Change photo".
   const [profileAll, setProfileAll] = useState(false);
@@ -878,7 +878,7 @@ export default function Library({
             <button className="setrow" onClick={() => onUpdatePrefs({ theme: DEFAULT_THEME })} disabled={themeEquals(theme, DEFAULT_THEME)}>
               <span className="setrow-text"><b>{t('Reset to default')}</b></span>
             </button>
-            <p className="settings-caption">{t('Saved to your account and applied to every Slopify you have open.')}</p>
+            <p className="settings-caption">{t('Saved to your account and applied to every Musilient you have open.')}</p>
             {me?.Policy?.IsAdministrator && <AdminSettings jf={jf} me={me} notify={notify} phone />}
 
             {SHELL_SERVERS && (<>
@@ -899,7 +899,7 @@ export default function Library({
 
             {settingsMenu && (
               <ContextMenu x={settingsMenu.x} y={settingsMenu.y} onClose={() => setSettingsMenu(null)}
-                header={settingsMenu.kind === 'language' ? { icon: MI.gear, title: t('Language'), sub: t('Saved to your account. Automatic follows the server, then this device.') } : settingsMenu.kind === 'crossfade' ? { icon: MI.play, title: t('Crossfade'), sub: t('Songs that end by themselves fade into the next. Albums played in order stay gapless.') } : settingsMenu.kind === 'phoneQuality' ? { icon: MI.play, title: t('Streaming quality on phones'), sub: t('Applies from the next track on every phone signed in as you.') } : settingsMenu.kind === 'quality' ? { icon: MI.play, title: t('Streaming quality elsewhere'), sub: t('Desktop and tablet. Applies from the next track. Speakers always get the original file.') } : { icon: MI.photo, title: t('Theme'), sub: t('Applied to every Slopify you have open, instantly.') }}
+                header={settingsMenu.kind === 'language' ? { icon: MI.gear, title: t('Language'), sub: t('Saved to your account. Automatic follows the server, then this device.') } : settingsMenu.kind === 'crossfade' ? { icon: MI.play, title: t('Crossfade'), sub: t('Songs that end by themselves fade into the next. Albums played in order stay gapless.') } : settingsMenu.kind === 'phoneQuality' ? { icon: MI.play, title: t('Streaming quality on phones'), sub: t('Applies from the next track on every phone signed in as you.') } : settingsMenu.kind === 'quality' ? { icon: MI.play, title: t('Streaming quality elsewhere'), sub: t('Desktop and tablet. Applies from the next track. Speakers always get the original file.') } : { icon: MI.photo, title: t('Theme'), sub: t('Applied to every Musilient you have open, instantly.') }}
                 items={settingsMenu.kind === 'language'
                   ? [['', t('Automatic')], ...LANGUAGES].map(([k, label]) => ({ key: `l${k}`, label, icon: userLanguage() === k ? MI.check : null, onClick: () => onUpdatePrefs({ language: k }) }))
                   : settingsMenu.kind === 'crossfade'
@@ -1020,7 +1020,7 @@ export default function Library({
 
             <section className="settings-section">
               <h2>{t('Appearance')}</h2>
-              <div className="settings-hint" style={{ marginBottom: 12 }}>{t('Saved to your account and applied to every Slopify you have open, instantly.')}</div>
+              <div className="settings-hint" style={{ marginBottom: 12 }}>{t('Saved to your account and applied to every Musilient you have open, instantly.')}</div>
               <div className="theme-presets">
                 {THEME_PRESETS.map((p) => (
                   <button key={p.name} className={`theme-preset ${themeEquals(p.theme, theme) ? 'on' : ''}`} onClick={() => onUpdatePrefs({ theme: p.theme })} style={{ '--p-bg': p.theme.bg, '--p-surface': p.theme.surface, '--p-accent': p.theme.accent, '--p-fg': p.theme.fg }}>
@@ -1303,7 +1303,7 @@ export default function Library({
                 if (!held && gb > 1 && !window.confirm(t('{n} songs, about {gb} GB. Download for offline?', { n: tracks.length, gb: gb.toFixed(1) }))) return;
                 try {
                   const when = await saveOffline(jf, item, okind, tracks);
-                  notify?.(when === 'later' ? t('You’re offline. It downloads when you’re back online.') : held ? t('Downloading the rest') : t('Downloading {n} songs. Keep Slopify open until it finishes.', { n: tracks.length }), 4000);
+                  notify?.(when === 'later' ? t('You’re offline. It downloads when you’re back online.') : held ? t('Downloading the rest') : t('Downloading {n} songs. Keep Musilient open until it finishes.', { n: tracks.length }), 4000);
                 }
                 catch (e) { notify?.(e.message, 5000); }
               };

@@ -8,7 +8,7 @@ import { login, waitForLibrary } from './helpers';
 //  - a second drag moves the song on screen, not a stale index (rows kept
 //    the positions they were loaded with);
 //  - the queue playing that playlist follows the new order at once.
-const token = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('slopify.session') || '{}').token || '');
+const token = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('musilient.session') || '{}').token || '');
 // The playlists made here are deleted again: left behind, they took Home's
 // shortcut tiles from the albums the specs after this one open there (the
 // run stayed red from the day this spec was added).

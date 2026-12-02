@@ -672,7 +672,7 @@ export function registerLibrary(app: FastifyInstance, db: DB, dataDir: string) {
   // artist's portrait (or its banner); a playlist's is playlistCover's
   // (mosaic.ts). Served straight from the rendered files; webp when accepted.
   const coverOf = (id: string, kind: string): string | null => {
-    // A cover Slopify drew (Home's mixes and stations, homemixes.ts).
+    // A cover Musilient drew (Home's mixes and stations, homemixes.ts).
     if (/^art_[0-9a-f]{40}$/.test(id)) return kind === 'banner' ? null : id.slice(4);
     const al = db.prepare('SELECT cover_hash FROM albums WHERE id = ?').get(id) as any; if (al) return al.cover_hash ?? null;
     const tr = db.prepare('SELECT a.cover_hash FROM tracks t JOIN albums a ON a.id = t.album_id WHERE t.id = ?').get(id) as any; if (tr) return tr.cover_hash ?? null;

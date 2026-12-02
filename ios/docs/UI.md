@@ -1,13 +1,13 @@
-# Slopify iOS: UI spec (phone layout)
+# Musilient iOS: UI spec (phone layout)
 
-What this is: the phone layout of the Slopify web client (`web/src`), written down so the native SwiftUI app can rebuild it screen for screen without reading the JSX/CSS. The owner wants the native UI to look and behave the same as the web app, so treat every value here as a target, not a suggestion.
+What this is: the phone layout of the Musilient web client (`web/src`), written down so the native SwiftUI app can rebuild it screen for screen without reading the JSX/CSS. The owner wants the native UI to look and behave the same as the web app, so treat every value here as a target, not a suggestion.
 
 - Reference viewport: 393 x 852 pt (iPhone 15/16, `playwright.config.ts` project `phone`: `viewport {393, 852}, isMobile, hasTouch`).
 - The phone layout is CSS `@media (max-width: 760px)` and JS `isMobile` (`web/src/App.jsx:269`) / `usePhone()` (`web/src/components/TrackRow.jsx:27`). Everything wider is the desktop layout, which this document ignores.
 - CSS px = iOS pt (1:1). Durations are in seconds as in CSS (`.25s` = 250 ms).
 - Cascade order matters in the web build: `app.css` first, then `mobile-nowplaying.css`, `mobile-home-search.css`, `mobile-library.css` (`web/src/main.jsx:7-10`). When two values are listed for the same thing, the one from the later file wins. This document already picked the winner unless it says otherwise.
 - **UNSURE** marks anything inferred rather than read in the code.
-- Source references are `path:line`. Paths starting `web/`, `mobile/`, `server/`, `tools/` or `docs/` are relative to the repo root (`~/Projects/slopify`); shorter ones (`components/…`, `styles/…`, `api/…`, `player/…`, `offline/…`, `App.jsx`) are relative to `web/src`. Line numbers are from the 2026-11-10 tree.
+- Source references are `path:line`. Paths starting `web/`, `mobile/`, `server/`, `tools/` or `docs/` are relative to the repo root (`~/Projects/musilient`); shorter ones (`components/…`, `styles/…`, `api/…`, `player/…`, `offline/…`, `App.jsx`) are relative to `web/src`. Line numbers are from the 2026-11-10 tree.
 - The web app copies Spotify's iOS app on purpose (the code comments cite Spotify's Encore tokens). When in doubt, Spotify iOS is the visual reference the web app was chasing.
 
 ## Contents
@@ -256,7 +256,7 @@ Opened by tapping the avatar in the header (any root tab). It is Spotify's left 
   (Profile row and the server address line are desktop-only and hidden on the phone. Update rows only exist in the desktop app.)
 - Icon paths: `App.jsx:1619-1636` (`MenuIco` with a single path each).
 
-Log out ends the server session (best effort) and clears all account data held in memory and the saved session, then shows sign-in (`App.jsx:759-766`). Any 401 anywhere does the same (`slopify:unauthorized`, `App.jsx:768-772`).
+Log out ends the server session (best effort) and clears all account data held in memory and the saved session, then shows sign-in (`App.jsx:759-766`). Any 401 anywhere does the same (`musilient:unauthorized`, `App.jsx:768-772`).
 
 ### 2.8 Gestures (global)
 
@@ -284,8 +284,8 @@ Hardware volume buttons: when the music plays on another device (remote mode), t
 - Offline pill (`.offline-banner`, `app.css:1828`; `App.jsx:191-207`): shown whenever the app is offline. Text `Offline · downloaded music only`. Centred, 8 pt above the top of the mini player (or 16 from the bottom with no player), `#3a3a3a` background, white 12/600, padding 5/12, fully rounded, shadow `0 2 8 rgba(0,0,0,.4)`, ignores touches, z 60.
 - Lyrics-sync pill (`web/src/components/LyricSyncStatus.jsx`, `app.css:772-779`): while lyric sync jobs run. Fixed `bottom: 96`, centred, max width `min(560, screen - 32)`, padding 10/16, fully rounded, background `--bg-elevated-hi`, 13 pt; a 14x14 spinner ring (2 pt border white 20%, top segment `--accent`, 0.8 s linear rotation) then `**Syncing lyrics** · {title} — {stage}` plus ` · {n} more` when several. Details in section 3.
 - Error banner (`.banner.error`, `app.css:499-500`): padding 12/16, radius 8, background `--danger-bg` `#2a1618`, text `--danger` `#f3727f` 14 pt.
-- Boot screen (`.boot`): centred `Starting Slopify...` in `--fg-dim` on black (`App.jsx:1532`, `app.css:749`). Native: the launch screen, then this text only if session restore takes noticeable time.
-- Crash screen (`web/src/main.jsx:15-29`): black, padding 24, heading `Slopify stopped`, the error message at 80% opacity, a green pill `Reload` button (`#1db954`, black 700 text, padding 10/18). Native equivalent optional.
+- Boot screen (`.boot`): centred `Starting Musilient...` in `--fg-dim` on black (`App.jsx:1532`, `app.css:749`). Native: the launch screen, then this text only if session restore takes noticeable time.
+- Crash screen (`web/src/main.jsx:15-29`): black, padding 24, heading `Musilient stopped`, the error message at 80% opacity, a green pill `Reload` button (`#1db954`, black 700 text, padding 10/18). Native equivalent optional.
 - Skeleton rows while a track list loads (`app.css:501-510`): rows min-height 64, 48x48 `--chip` square radius 4, two bars (`--chip`, 12 tall at 55% width, 10 tall at 35%, radius 6), pulsing opacity 1 -> 0.45 -> 1 over 1.4 s ease-in-out on the phone (`mobile-home-search.css:49`). Title placeholder `.sk-title`: 60% wide, 22 tall, radius 6.
 
 ### 2.10 Dialogs
@@ -315,17 +315,17 @@ Today the phone app is a React Native shell (`mobile/App.js`) around the web pag
 
 - Shown on first launch, from Settings > `Server address` (section 7), and from the can't-reach screen.
 - Full screen black `#000`, keyboard-avoiding scroll view; content centred vertically, padding 24 horizontal / 64 vertical, max width 480.
-- Title `Your Slopify server` white 24/700, margin-bottom 24.
+- Title `Your Musilient server` white 24/700, margin-bottom 24.
 - Label `Server address` white 14/600, margin-bottom 8. Field: placeholder `music.example.com` (`#6a6a6a`), text white 16, background `#1f1f1f`, radius 6, border 1 `#3e3e3e`, padding 12, margin-bottom 20; no autocap/autocorrect, URL keyboard, return key Go submits; autofocus when empty.
-- Hint `With or without https:// in front. Slopify works it out.` `#b3b3b3` 13/18 line height, margin-bottom 20.
+- Hint `With or without https:// in front. Musilient works it out.` `#b3b3b3` 13/18 line height, margin-bottom 20.
 - Optional suggestion (when the server reported a public address different from the typed LAN one): `Away from home your server is at {host}. ` + green 700 `Use it` link (`#1ed760`); tapping moves the typed address into the home field and puts the public one in the main field.
-- Label `Home network address`, field with placeholder `Filled in for you after you sign in`. Hint: (`Found by the app. ` when auto-filled) + `At home, Slopify streams straight over your Wi-Fi from this address, and switches by itself when you leave. Leave it empty to always use the server address.`
-- Error text `#f3727f` 14, margin-bottom 16. Messages: `Enter the address of your Slopify server.`, `That server address doesn’t look right. Try something like music.example.com.`, `That home address doesn’t look right. Try something like 192.168.1.10:8080.`, `No Slopify server answered at {host}. Check the address, and that the phone can reach it.`
+- Label `Home network address`, field with placeholder `Filled in for you after you sign in`. Hint: (`Found by the app. ` when auto-filled) + `At home, Musilient streams straight over your Wi-Fi from this address, and switches by itself when you leave. Leave it empty to always use the server address.`
+- Error text `#f3727f` 14, margin-bottom 16. Messages: `Enter the address of your Musilient server.`, `That server address doesn’t look right. Try something like music.example.com.`, `That home address doesn’t look right. Try something like 192.168.1.10:8080.`, `No Musilient server answered at {host}. Check the address, and that the phone can reach it.`
 - Buttons row right-aligned, gap 8: `Cancel` (only when editing; text `#b3b3b3` 600, padding 10/16) and `Connect` (green `#1ed760` pill, black 700 text, padding 10/22; shows a black spinner while probing, 60% opacity).
 - Address rules (`mobile/address.js`): trim; if no scheme, a bare IPv4, a `.local` name or a one-word host gets `http://`, everything else `https://`; lower-case host; drop default ports and trailing slashes. Without a typed scheme both `https` and `http` are tried in parallel (`GET {addr}/api/healthz` must return `{ok: true}`, 6 s timeout for the main address, 3 s for home). Either address answering is enough to save.
 - Home/away switching: at home the app uses the home address, away the main one, switching without reloading or interrupting playback (`App.jsx:1269-1294`).
 
-Can't-reach screen (`mobile/App.js:515-526`): black, centred, gap 16. Title `You are offline` or `Can’t reach your server` (white 20/700); text `Slopify opens again by itself when you are back online.` or `{host} is not answering. Slopify keeps trying.` (`#b3b3b3` 15/21); green `Try again` pill (min width 140, spinner for up to 8 s); `Server address` text link (`#b3b3b3` 600). A plain `#b3b3b3` activity spinner on black while loading. Note: the web app with downloads also works offline (offline pill), so this screen should only appear when there is nothing usable offline. **UNSURE** how the native app should merge these two behaviours.
+Can't-reach screen (`mobile/App.js:515-526`): black, centred, gap 16. Title `You are offline` or `Can’t reach your server` (white 20/700); text `Musilient opens again by itself when you are back online.` or `{host} is not answering. Musilient keeps trying.` (`#b3b3b3` 15/21); green `Try again` pill (min width 140, spinner for up to 8 s); `Server address` text link (`#b3b3b3` 600). A plain `#b3b3b3` activity spinner on black while loading. Note: the web app with downloads also works offline (offline pill), so this screen should only appear when there is nothing usable offline. **UNSURE** how the native app should merge these two behaviours.
 
 #### Sign-in form
 
@@ -333,14 +333,14 @@ Source: `web/src/App.jsx:89-169`; CSS `app.css:749-762`, `1381-1396`.
 
 - Page: pure black, content aligned to the top, padding-top `80 + inset`. Form full width, padding 0/24, vertical gap 16.
 - Logo mark: 40x40 white circle-and-waves glyph (path in `App.jsx:137`), centred, margin-bottom 8.
-- `Slopify` heading, centred, 28/800, letter-spacing -0.5, white.
+- `Musilient` heading, centred, 28/800, letter-spacing -0.5, white.
 - Subtitle `Your library, on any speaker in the house.` centred 15 `--fg-sub`, margin-bottom 16.
 - Fields (label above, 14 white, gap 8): `Username` (autofocus, no autocap/autocorrect, username autofill) and `Password` (secure, current-password autofill; new-password for an invite). Input: background `--page` `#121212`, border 1 `#727272`, radius 4, padding 14, 16 pt white; focused border white, no outline.
 - (Desktop only: a `Server` field. On the native app the server comes from the server-address screen.)
 - Error: the error banner (2.9) with margin 0.
 - Button: green `--accent` pill, black 16/700, min height 48, margin-top 8. Text `Log in`, `Logging in…` while busy; disabled (30% opacity) until a username is typed.
 - Invite link (`/?invite=code`): the same form becomes sign-up. Hint `You have been invited. Pick a username and a password (8 characters or more).` (12 `--fg-dim`), button `Create account` / `Creating account…`. Registers (`POST /api/auth/register {invite, username, password}`) then signs in.
-- Demo server: before showing the form, the web app asks the server for a demo guest session; if one is granted it signs straight in and the form never shows (`Starting Slopify...` meanwhile) (`App.jsx:98-106`).
+- Demo server: before showing the form, the web app asks the server for a demo guest session; if one is granted it signs straight in and the form never shows (`Starting Musilient...` meanwhile) (`App.jsx:98-106`).
 - After sign-in, if the account must change its default password, the Choose-a-new-password screen shows; nothing else works until it is done.
 
 #### Choose a new password
@@ -526,7 +526,7 @@ Sources: `components/FullScreen.jsx:121-378`, `styles/mobile-nowplaying.css:5-11
 | none / unknown / lookup fails | 'PLAYING FROM' | 'Your Library' |
 | `liked` or `__liked__` | 'PLAYING FROM PLAYLIST' | 'Liked Songs' |
 | `radar` | 'PLAYING FROM PLAYLIST' | 'Release Radar' |
-| `browse:<id>` | 'PLAYING FROM GENRE' | the genre tile's name (cached list `slopify.browse`), else 'Genre' |
+| `browse:<id>` | 'PLAYING FROM GENRE' | the genre tile's name (cached list `musilient.browse`), else 'Genre' |
 | `mix:<artistId>` | 'PLAYING FROM PLAYLIST' | 'Daily Mix {n}', where n is the 1-based index of the seed in the persisted home top-artists list (first 16). Otherwise '{name} Mix' from the artist name, else 'Daily Mix'. |
 | a library item | `MusicArtist` gives 'PLAYING FROM ARTIST'; `MusicAlbum` gives 'PLAYING FROM ALBUM'; anything else 'PLAYING FROM PLAYLIST' | item name |
 
@@ -784,7 +784,7 @@ Sources: `components/RightPanel.jsx:10-18, 264-431`, `api/lyricsync.js`, `compon
 
 - Fetch `jf.lyrics(nowPlayingId)`, which returns `[{text, start?}]` with `start` in seconds.
 - A failed fetch is retried after 2 s, 4 s and 8 s, then the state becomes 'none'.
-- The lyrics reload when a sync job for this track finishes (window event `slopify:lyricschanged`).
+- The lyrics reload when a sync job for this track finishes (window event `musilient:lyricschanged`).
 
 Phone only (`phoneLines`, RightPanel.jsx:268-285):
 1. Drop empty or whitespace-only lines.
@@ -1117,16 +1117,16 @@ Light theme: the mini player row forces dark tokens (white text). A device sheet
 | `kind` | What it is | Where it comes from | Sheet subtitle (`model`) |
 |---|---|---|---|
 | `local` | This client's own output | `LOCAL_DEVICE` constant (`player/usePlayer.js:129-134`) | see 4.1.2 |
-| `relay` | Another signed-in Slopify client on the same account | `roster.players` filtered `canPlay`, mapped at `usePlayer.js:634-636`. `id = "relay:<clientId>"`, `relayClientId`, `form` | `FORM_MODEL[form]`: `tv` -> "Slopify TV", `tablet` -> "Tablet", `phone` -> "Phone", `laptop` -> "Laptop", `desktop` -> "Desktop". Fallback is "Desktop" for kind desktop, "Phone" for kind phone, else "Slopify" (`usePlayer.js:46-47`) |
+| `relay` | Another signed-in Musilient client on the same account | `roster.players` filtered `canPlay`, mapped at `usePlayer.js:634-636`. `id = "relay:<clientId>"`, `relayClientId`, `form` | `FORM_MODEL[form]`: `tv` -> "Musilient TV", `tablet` -> "Tablet", `phone` -> "Phone", `laptop` -> "Laptop", `desktop` -> "Desktop". Fallback is "Desktop" for kind desktop, "Phone" for kind phone, else "Musilient" (`usePlayer.js:46-47`) |
 | `cast` | Google Cast / Chromecast | `roster.lanDevices` (`usePlayer.js:626-632`) | "Chromecast" |
 | `bluos` | Bluesound | lanDevices | "Bluesound" |
-| `bridge` | Slopify's own speaker bridge (ESP etc.) | lanDevices | `d.model` or "Speaker" (translated) |
+| `bridge` | Musilient's own speaker bridge (ESP etc.) | lanDevices | `d.model` or "Speaker" (translated) |
 | `upnp` | DLNA / Sonos-as-UPnP | lanDevices | `d.model` or "DLNA" |
 | `airplay` | AirPlay | lanDevices | "AirPlay" |
 | `roku` | Roku | lanDevices | `d.model` or "Roku" |
-| `tv` | A TV the server can open the Slopify TV app on (no client yet) | lanDevices, `id = "tv:<host>"` (server `server/src/session.ts:208-212`) | "Slopify TV" |
+| `tv` | A TV the server can open the Musilient TV app on (no client yet) | lanDevices, `id = "tv:<host>"` (server `server/src/session.ts:208-212`) | "Musilient TV" |
 
-Extra fields on lanDevices: `viaClient` (which client or `server:<uid>` drives it), `group` (array of ids with the speaker itself first, only for server speakers in a Slopify speaker group, `session.ts:175-179`), and `form: 'tv'` when `"<kind> <model>"` matches `/^roku |appletv|apple tv|\btv\b|television|bravia|webos|tizen|viera/i` (`usePlayer.js:128,632`).
+Extra fields on lanDevices: `viaClient` (which client or `server:<uid>` drives it), `group` (array of ids with the speaker itself first, only for server speakers in a Musilient speaker group, `session.ts:175-179`), and `form: 'tv'` when `"<kind> <model>"` matches `/^roku |appletv|apple tv|\btv\b|television|bravia|webos|tizen|viera/i` (`usePlayer.js:128,632`).
 
 BluOS sync groups can also carry `slaves: [{host,name}]` / `isSlave` (desktop mDNS list only).
 
@@ -1136,14 +1136,14 @@ The roster comes over the session WebSocket (`api/session.js:123-131`): `{ playe
 
 | Runtime | `name` | `model` |
 |---|---|---|
-| Phone app shell (`window.slopifyShell`) | "This Phone" | "Phone playback" |
-| TV app shell (`slopifyShell.deviceForm === 'tv'`) | "This TV" | "TV playback" |
+| Phone app shell (`window.musilientShell`) | "This Phone" | "Phone playback" |
+| TV app shell (`musilientShell.deviceForm === 'tv'`) | "This TV" | "TV playback" |
 | Desktop app | "This Computer" | "Local playback" |
 | Plain browser | "This Web Player" | "Browser playback" |
 
 These strings are i18n keys marked with `N_()`. The sheet translates them only for `kind === 'local'` (`DevicePicker.jsx:164`). The Swift client is the phone app, so it uses "This Phone" / "Phone playback".
 
-This client's own identity, sent to the server and shown on OTHER clients, comes from `clientIdentity()` (`api/deviceName.js:31-38`). The phone app reports `{ name: slopifyShell.deviceName (e.g. "iPhone 16"), kind: 'phone', form: 'phone' | 'tablet' | 'tv' }`.
+This client's own identity, sent to the server and shown on OTHER clients, comes from `clientIdentity()` (`api/deviceName.js:31-38`). The phone app reports `{ name: musilientShell.deviceName (e.g. "iPhone 16"), kind: 'phone', form: 'phone' | 'tablet' | 'tv' }`.
 
 #### 4.1.3 The full list fed to the picker
 
@@ -1155,7 +1155,7 @@ The picker's "active" device is the device the SESSION is on. It is not necessar
 
 - Another client is the active player (`roster.activeClientId` set and not my id):
   - If that client's `nowPlaying.device` is a speaker (kind not `local`/`relay`), the session device is that speaker. It is looked up in the list, or built as `{...speaker, model: ''}`, and gets `playingOn = [speaker.id, ...speaker.members]`.
-  - Otherwise it is that client's relay row (`relayClientId === activeId`). If the row is missing, it is synthesised as `{ id: 'relay:<id>', kind: 'relay', name: <roster name or 'Slopify'>, form }`.
+  - Otherwise it is that client's relay row (`relayClientId === activeId`). If the row is missing, it is synthesised as `{ id: 'relay:<id>', kind: 'relay', name: <roster name or 'Musilient'>, form }`.
 - Otherwise it is `player.device`, this client's own pick: `LOCAL_DEVICE` or a speaker it drives.
 
 `casting` (green state) means `sessionDevice.kind !== 'local'` (`DevicePicker.jsx:196`). This includes "another phone/laptop is playing".
@@ -1228,7 +1228,7 @@ JSX `DevicePicker.jsx:205-239`; CSS `mobile-nowplaying.css:110-111,221-253`, `ap
 | Title | "Connect to a device" | 20pt / 700, letter-spacing -0.3px, `--fg` |
 | Subtitle | `remoteCount > 0`: "{n} on your network". `remoteCount === 0`: in the phone app and browser (no `window.conduit`), an empty string. Desktop only: "Searching your network..." | 13pt, `--fg-sub`, margin-top 2 |
 
-`remoteCount` is the number of listed non-local entries, after BluOS slaves are removed. It includes other Slopify clients (`:186`).
+`remoteCount` is the number of listed non-local entries, after BluOS slaves are removed. It includes other Musilient clients (`:186`).
 
 **B. Current device** `.dm-current`: flex row, `align-items:center`, gap 16, padding `12 0 16`, 1pt bottom border `rgba(255,255,255,.1)`, margin-bottom 8. The icon colour is `--accent-ink` (green).
 
@@ -1255,7 +1255,7 @@ The text column is a vertical stack with gap 2 and `min-width:0`.
 
 **E. Note** `.dm-note`: 13pt, `--fg-sub`, line-height 1.4, padding-top 12, margin 0.
 
-- When `window.conduit` is absent (the phone app shell AND browsers): "Speakers and TVs show up in the Slopify app. In the browser, playback stays on this device."
+- When `window.conduit` is absent (the phone app shell AND browsers): "Speakers and TVs show up in the Musilient app. In the browser, playback stays on this device."
 - Desktop only: "Chromecast and Bluesound players on this network appear here automatically once they are awake."
 - **UNSURE / likely unintended**: the phone *app* also shows the "In the browser…" sentence, because the shell does not define `window.conduit` (`:187`). Confirm with the product owner before copying it.
 
@@ -1264,7 +1264,7 @@ The text column is a vertical stack with gap 2 and `min-width:0`.
 #### 4.3.4 Row ordering and text rules (`DevicePicker.jsx:155-191`)
 
 1. Build `visible = devices` minus BluOS slaves: drop `kind==='bluos'` entries that have `isSlave`, or whose host appears in any device's `slaves`.
-2. `all = [LOCAL_DEVICE, ...visible]`. The order is: This Phone, then other Slopify clients (roster order), then speakers and TVs (server order). There is no sorting and no grouping on the phone.
+2. `all = [LOCAL_DEVICE, ...visible]`. The order is: This Phone, then other Musilient clients (roster order), then speakers and TVs (server order). There is no sorting and no grouping on the phone.
 3. `playing = Set(active.playingOn || [active.id])`. `others = all.filter(d => !playing.has(d.id))`. Every speaker in the playing group is removed from the list, not just the picked one.
 
 `labelFor(d)`:
@@ -1289,7 +1289,7 @@ The text column is a vertical stack with gap 2 and `min-width:0`.
 | bridge | `t(model)` or "Speaker" |
 | airplay | "AirPlay" |
 | upnp, roku | `model` |
-| anything else (relay, tv) | "Slopify" |
+| anything else (relay, tv) | "Musilient" |
 
 #### 4.3.5 Device icons (all 24x24 viewBox, filled `currentColor`, defined in `DevicePicker.jsx`)
 
@@ -1308,7 +1308,7 @@ path  = FORM_ICONS[shape] || PHONE_ICONS[kind] || (kind in {bridge,upnp,airplay}
 | Laptop (screen on a base line) | `PHONE_ICONS.relay` = `FORM_ICONS.laptop` (`:28,36`) | relay clients with form `laptop` or no form |
 | Monitor on a stand | `FORM_ICONS.desktop` (`:35`) | relay clients with form `desktop` |
 | Tablet with dot | `FORM_ICONS.tablet` (`:41`) | relay clients with form `tablet` |
-| TV: closed screen on a short stand | `FORM_ICONS.tv` (`:40`) | kind `tv`; any device with `form:'tv'` (Roku, Apple TV, DLNA TV, Slopify TV client) |
+| TV: closed screen on a short stand | `FORM_ICONS.tv` (`:40`) | kind `tv`; any device with `form:'tv'` (Roku, Apple TV, DLNA TV, Musilient TV client) |
 | Open-bottom screen with a stand bar (Cast TV) | `PHONE_ICONS.cast` (`:26`) | `cast` without `form:'tv'`; also `roku` if the TV regex fails (there is no `PHONE_ICONS.roku`) |
 | Speaker box (tweeter + woofer) | `PHONE_ICONS.bluos` (`:27`) | `bluos`, `bridge`, `upnp`, `airplay` |
 
@@ -1364,7 +1364,7 @@ Error strip (`Player.jsx:257-261`, `app.css:583`): `.player-error` above the min
 
 ### 4.4 Speaker volume slider in the sheet (`SheetVolume`, `DevicePicker.jsx:64-124`; CSS `mobile-nowplaying.css:242-253`)
 
-**Visibility:** only when the session device is not local (speaker OR another Slopify client), `onVolume` is set, and `volume` is a number (`:238`). This is the **only volume control on the phone**. The mini player volume and the Now Playing `.fs-volume` are hidden (`mobile-nowplaying.css:17,149`).
+**Visibility:** only when the session device is not local (speaker OR another Musilient client), `onVolume` is set, and `volume` is a number (`:238`). This is the **only volume control on the phone**. The mini player volume and the Now Playing `.fs-volume` are hidden (`mobile-nowplaying.css:17,149`).
 
 **Layout:**
 
@@ -1437,7 +1437,7 @@ The label is `null` (meaning the sound is here) unless one of these holds:
 
 As a result, every client shows the same "Playing on Kitchen". Rendered text: `t('Playing on {name}', { name: label })`.
 
-`elsewhereForm` (`:147-155`) returns the other client's `form` when the music is on a Slopify client (not a speaker), else null. Only `PlayingElsewhereBar` uses it.
+`elsewhereForm` (`:147-155`) returns the other client's `form` when the music is on a Musilient client (not a speaker), else null. Only `PlayingElsewhereBar` uses it.
 
 #### 4.5.2 `PlayingElsewhereBar` (`Player.jsx:157-167`; CSS `app.css:846-850,1271`)
 
@@ -1551,7 +1551,7 @@ The offset is stored on the server per speaker (`relay.sendOffset(id, seconds)`)
 
 | Phase | Content | Buttons |
 |---|---|---|
-| `intro` | Body: "Speakers play a little behind what they report, so the bars can run ahead of the sound. Two quick steps measure {name}'s delay so the visualizer lines up." <br> Steps: 1. "Slopify pauses and jumps ahead. <b>Tap the moment you hear the music.</b> (Twice.)" 2. "<b>Tap along to the beat</b> for {n} seconds." (n=12). The `<b>` parts are bold. <br> Muted: "Tap anywhere, or press Space. No microphone is used." <br> If not playing, warn: "Start playing on {name} first." | "Start" (disabled unless playing), "Cancel" (ghost) |
+| `intro` | Body: "Speakers play a little behind what they report, so the bars can run ahead of the sound. Two quick steps measure {name}'s delay so the visualizer lines up." <br> Steps: 1. "Musilient pauses and jumps ahead. <b>Tap the moment you hear the music.</b> (Twice.)" 2. "<b>Tap along to the beat</b> for {n} seconds." (n=12). The `<b>` parts are bold. <br> Muted: "Tap anywhere, or press Space. No microphone is used." <br> If not playing, warn: "Start playing on {name} first." | "Start" (disabled unless playing), "Cancel" (ghost) |
 | `jump` | Tag "Step 1 of 2 · {n}" (round number). Pad "Tap when you hear the music". Muted line shows the message, or "Listen…" | "Cancel" |
 | `ready` | Tag "Step 2 of 2". Dashed pad "Get ready…". Progress bar. Muted "Next: tap on every beat." | "Cancel" |
 | `beat` | Tag "Step 2 of 2". Pad "Tap along to the beat". Progress bar. Muted "1 tap" or "{n} taps" | "Cancel" |
@@ -1585,7 +1585,7 @@ The offset is stored on the server per speaker (`relay.sendOffset(id, seconds)`)
 |---|---|---|---|
 | Playing on this phone, nothing else online | Header subtitle empty. Current = This Phone / "Phone playback" + quality. No "Select another device", no rows. Note only. No volume | Artist line; white device icon | White icon, no name |
 | Playing on this phone, others online | Current = This Phone. Rows: other clients, then speakers | same | same |
-| Playing on another Slopify client | Current = that client (form icon, green name, model e.g. "Laptop"). Rows include "This Phone" first. Volume slider shown (controls that client) | Green "Playing on <client name>" with Cast glyph; green icon | Green icon + green name |
+| Playing on another Musilient client | Current = that client (form icon, green name, model e.g. "Laptop"). Rows include "This Phone" first. Volume slider shown (controls that client) | Green "Playing on <client name>" with Cast glyph; green icon | Green icon + green name |
 | Playing on a speaker (driven by the server or any client) | Current = speaker (or "A + B" for a group, sub "Grouped with B"). Every grouped speaker is removed from the rows. Volume slider shown | Green "Playing on <speaker>"; green icon | Green icon + "<speaker>" or "A + B" (marquee) |
 | Transfer fails | Sheet already closed | Red error strip above the card: "Could not move playback to {name}: {error}" or "Could not take over playback: {error}" | n/a |
 | Nothing playing | Sheet still works (Current = This Phone; quality hidden) | "Nothing playing" title | Shown only if a session device exists (always true in practice) |
@@ -1711,7 +1711,7 @@ Sidebar.jsx:239-242, 265-266, 372-378; mobile-library.css:32-37.
 
 Sidebar.jsx:100-127, 145-161, 267-274, 392-442.
 
-Entries come from: user playlists, saved albums (album favourites), followed artists (artist favourites), plus folders defined in the server layout (`GET /api/library/layout` → `{ order: [ids], folders: [{ id, name, cover?, items: [ids] }] }`, api/slopify.js:365-373).
+Entries come from: user playlists, saved albums (album favourites), followed artists (artist favourites), plus folders defined in the server layout (`GET /api/library/layout` → `{ order: [ids], folders: [{ id, name, cover?, items: [ids] }] }`, api/musilient.js:365-373).
 
 Order algorithm (Sidebar.jsx:103-125):
 1. Folders' children are taken out of the top level and shown under their folder.
@@ -1771,7 +1771,7 @@ Sidebar.jsx:225-230, 278-314, 387, 392-441; libraryDrag.js:1-230; App.jsx:1395-1
 Tap:
 - Liked Songs → open Liked Songs page.
 - Playlist → open playlist page. Album → album page. Artist → artist page.
-- Folder → toggle open/shut. Open folders are saved per device in local storage key `slopify.libOpenFolders` (JSON array of folder ids) (Sidebar.jsx:47-49, 91-96).
+- Folder → toggle open/shut. Open folders are saved per device in local storage key `musilient.libOpenFolders` (JSON array of folder ids) (Sidebar.jsx:47-49, 91-96).
 
 Long-press, tree mode (rows with drag; constants libraryDrag.js:22: `TOUCH_SLOP 8`, `LONG_MS 380`, `EDGE 56`, `MAX_SPEED 18`):
 1. Finger down on a row starts a 380 ms timer. Moving more than 8pt (euclidean) before it fires = a scroll; the press is dropped.
@@ -1831,7 +1831,7 @@ libraryDrag.js:22-229; Sidebar.jsx:278-314; app.css:961-967.
   - Right under an open EMPTY folder (and dragged item not a folder) → into that folder.
   - Otherwise → top level, right after the item above (or after the folder that holds the item above); slot 0 → very top.
 - After drop the dropped row animates from where it was released to its new place, `.2s cubic-bezier(.2,0,0,1)`.
-- Save: optimistic. `PUT /api/library/layout {order, folders: {folderId: [ids]}}` with header `X-Slopify-Rev: <random rev>`. On failure: restore the previous layout and toast `Could not save Your Library: {error}`. If the server answers with a layout, show it; else re-fetch (Sidebar.jsx:78-89, 143).
+- Save: optimistic. `PUT /api/library/layout {order, folders: {folderId: [ids]}}` with header `X-Musilient-Rev: <random rev>`. On failure: restore the previous layout and toast `Could not save Your Library: {error}`. If the server answers with a layout, show it; else re-fetch (Sidebar.jsx:78-89, 143).
 
 #### 5.2.12 Grid view
 
@@ -2086,7 +2086,7 @@ Shown on album, playlist (incl. AI playlists) and Liked Songs pages when the lis
 - Accessibility label: `Downloading {have} of {total}` / `Downloaded` / `Downloaded {have} of {total}` / `Download for offline`. Tooltip on done: `Remove download`.
 - Download tap:
   - If not held and estimate > 1 GB: system confirm `{n} songs, about {gb} GB. Download for offline?` (gb 1 decimal); Cancel aborts.
-  - Toasts (4 s): offline → `You’re offline. It downloads when you’re back online.` (queued, starts when online); held → `Downloading the rest`; else `Downloading {n} songs. Keep Slopify open until it finishes.`
+  - Toasts (4 s): offline → `You’re offline. It downloads when you’re back online.` (queued, starts when online); held → `Downloading the rest`; else `Downloading {n} songs. Keep Musilient open until it finishes.`
   - Errors → toast with the message (5 s).
 - Remove: system confirm `Remove the downloaded songs of "{name}" from this device?` → delete; toast `Download removed`.
 - Completion toast (5 s, App.jsx:1336-1338): `{name} is ready offline ({n} songs)` / `{name} is ready offline (1 song)`; with failures `{name}: {done} of {total} songs downloaded, {failed} failed (Update download to retry)`.
@@ -2173,7 +2173,7 @@ Track rows and menus: `More options`, `Downloaded`, `Now playing`, `Lyrics`, `Pl
 
 Toasts: `Added to {name}`, `Created {name}`, `Deleted {name}`, `Could not add: {error}`, `Could not create playlist: {error}`, `Could not delete: {error}`, `Added to Liked Songs`, `Removed from Liked Songs`, `Not saved: {error}`, `Added to Your Library`, `Removed from Your Library`, `Excluded from your taste profile`, `Included in your taste profile`, `Downloading...`, `Converting to WAV...`, `Download failed: {error}`.
 
-Offline: `Offline · downloaded music only`, `Offline: only downloaded songs play`, `Not available offline`, `Open this artist once with a connection, and they show up here offline too.`, `Not available offline. Open it once with a connection, or download it.`, `{n} songs, about {gb} GB. Download for offline?`, `You’re offline. It downloads when you’re back online.`, `Downloading the rest`, `Downloading {n} songs. Keep Slopify open until it finishes.`, `Remove the downloaded songs of "{name}" from this device?`, `Download removed`, `Downloading {have} of {total}`, `Downloaded {have} of {total}`, `{name} is ready offline ({n} songs)`, `{name} is ready offline (1 song)`, `{name}: {done} of {total} songs downloaded, {failed} failed (Update download to retry)`, `Not enough room: needs about {need} GB, {free} GB free`.
+Offline: `Offline · downloaded music only`, `Offline: only downloaded songs play`, `Not available offline`, `Open this artist once with a connection, and they show up here offline too.`, `Not available offline. Open it once with a connection, or download it.`, `{n} songs, about {gb} GB. Download for offline?`, `You’re offline. It downloads when you’re back online.`, `Downloading the rest`, `Downloading {n} songs. Keep Musilient open until it finishes.`, `Remove the downloaded songs of "{name}" from this device?`, `Download removed`, `Downloading {have} of {total}`, `Downloaded {have} of {total}`, `{name} is ready offline ({n} songs)`, `{name} is ready offline (1 song)`, `{name}: {done} of {total} songs downloaded, {failed} failed (Update download to retry)`, `Not enough room: needs about {need} GB, {free} GB free`.
 
 Downloads page: all strings quoted in 5.9 (sections `Downloading`, `Adding to library`, `Stuck`, `Waiting in line`, `Failed`, `Done`; chips `Yours`, `Everyone`; `Play`, `Retry`, `Retrying…`, `Loading…`, etc.).
 
@@ -2404,7 +2404,7 @@ Shown whenever a detail page or see-all page is open (`App.jsx:1540-1556`, `app.
 #### 6.0.15 Persisted / stale-while-revalidate data
 
 - Home lists, browse tiles and recently opened album/artist/playlist pages are painted from a local copy first (`jf.persisted(...)`, `localStorage`), then refreshed.
-- A `slopify:fresh` event (service worker got a newer `/api/home`, `/api/top-songs` or `/api/tracks/top`) triggers a reload of Home (`Home.jsx:152-157`).
+- A `musilient:fresh` event (service worker got a newer `/api/home`, `/api/top-songs` or `/api/tracks/top`) triggers a reload of Home (`Home.jsx:152-157`).
 - A native client should mirror this: show cached data instantly, refresh in the background, no spinner.
 
 ---
@@ -2421,7 +2421,7 @@ Sources: `components/Home.jsx` (whole file), `styles/mobile-home-search.css:58-1
   - excluding Various/Unknown Artists;
   - gathered from Lidarr discographies on the server, newest first (`server/src/discover.ts:162-177`, `285-347`).
   - Releases already in the library open and play. The rest link to the artist page, and on the Radar page they carry a Request pill.
-- **Daily Mixes exist** (up to 6). Each one is the server's `instantMix` seeded from one of the user's most played artists, kept for the user's local day (`Home.jsx:113-121`, `api/slopify.js:432-439`).
+- **Daily Mixes exist** (up to 6). Each one is the server's `instantMix` seeded from one of the user's most played artists, kept for the user's local day (`Home.jsx:113-121`, `api/musilient.js:432-439`).
 - **"Your Top Songs {year}"** exists: one tile per year that has plays.
 - **There is NO Weekly Jams, NO Daily Jams, NO Discover Weekly, NO "On Repeat", NO generated weekly/daily playlists.** The code comment says so explicitly: "Made For You is the Daily Mixes and nothing else: no weekly or daily playlists" (`Home.jsx:117-120`). A grep for `Weekly|Jams|Discover` in the client finds nothing relevant.
 - The time-of-day **greeting** (`t('Good morning')` before 12:00, `t('Good afternoon')` before 18:00, `t('Good evening')` otherwise, local time, `Home.jsx:34-39`) is rendered but **hidden on phone** (`.home .greeting {display:none}`, `mobile-home-search.css:79`). **Do not show it.**
@@ -2528,7 +2528,7 @@ Sources: `Home.jsx:41-64`, `237-253`; `app.css:816-824`; `mobile-home-search.css
 | Made For You (up to 6) | `t('Daily Mix {n}', {n: i+1})` | `t('{name} and more', {name: seedArtist})` | seed artist image, `maxHeight 320` | Daily Mix page (6.3.6) with colour `MIX_COLORS[i]` |
 | Your Top Songs (one per year, server order) | `t('Your Top Songs {year}', {year})` | current year: `t('Your most played songs of {year} so far', {year})`; past years: `t('The songs you played most in {year}', {year})` (`Home.jsx:45`) | album art of the year's top track (`y.top.AlbumId`), or no image | Top Songs page (6.3.6) with colour `MIX_COLORS[i]` |
 
-The year objects are `{year, songs, plays, top}` (`api/slopify.js:334-337`).
+The year objects are `{year, songs, plays, top}` (`api/musilient.js:334-337`).
 
 #### 6.1.7 Recently played
 
@@ -2635,7 +2635,7 @@ Sources: `Library.jsx:515-525`, `api/search.js:25-44`.
 
 `Browse all` section (`Library.jsx:1806-1814`, `1730-1734`):
 
-- One genre tile per tile from `GET /api/browse` (cached in `localStorage` key `slopify.browse`, then refreshed; timeout 8 s).
+- One genre tile per tile from `GET /api/browse` (cached in `localStorage` key `musilient.browse`, then refreshed; timeout 8 s).
 - The server returns at most 24 tiles: genres with at least 10 tracks, largest first, `Other` last. Each tile is `{id:'genre:<name>', name, count, coverId, cover, covers, kind:'genre'}`. The cover is the genre's most played album (`server/src/library.ts:355-372`).
 - **The server sends no colour.** The tile colour is `TILE_COLORS[i % 16]`: `['#e13300', '#1e3264', '#8d67ab', '#e8115b', '#148a08', '#0d73ec', '#7d4b32', '#ba5d07', '#477d95', '#503750', '#27856a', '#d84000', '#e1118c', '#a56752', '#4b7d9b', '#e61e32']` (`Library.jsx:270`).
 - Tap → genre page (6.3.8).
@@ -2890,7 +2890,7 @@ Sources: `Library.jsx:1249-1364`; `mobile-library.css:86-89`, `109-130`; `app.cs
   - Download asks for confirmation when the size estimate is over 1 GB: `t('{n} songs, about {gb} GB. Download for offline?')`. Then it shows one toast:
     - offline: `t('You’re offline. It downloads when you’re back online.')`;
     - topping up: `t('Downloading the rest')`;
-    - new: `t('Downloading {n} songs. Keep Slopify open until it finishes.')`.
+    - new: `t('Downloading {n} songs. Keep Musilient open until it finishes.')`.
   - Remove asks `t('Remove the downloaded songs of "{name}" from this device?')`, then shows the toast `t('Download removed')`.
   - Accessibility labels: `t('Downloading {have} of {total}')`, `t('Downloaded')`, `t('Downloaded {have} of {total}')`, `t('Download for offline')`.
 - **More (⋯)**: opens a bottom sheet (context menu; generic sheet style in `app.css:1443-1458`).
@@ -3329,7 +3329,7 @@ Rows that only toggle (Normalize, Gapless) have **no chevron and no switch contr
 | 9 | `'Appearance'` | `'Theme'` | matching preset name (translated), or `'Custom'` when the 4 colours match no preset | Open sheet `theme` | `:829-833` |
 | 10-13 | | Colour rows: `'Accent'`, `'Background'`, `'Surface'`, `'Text'` | hints: `'Play button, likes, the active track'`, `'The page behind everything'`, `'Cards, menus, the queue panel'`, `'Titles and icons'`. The tapped row shows its hex instead (see below). | Opens the system colour picker. Each change saves at once. | `:834-840` |
 | 14 | | `'Reset to default'` (no subtitle, no chevron) | | `onUpdatePrefs({ theme: DEFAULT_THEME })`. **Disabled (opacity .4) while the theme already equals the default.** | `:841-843` |
-| 15 | | caption `'Saved to your account and applied to every Slopify you have open.'` | | | `:844` |
+| 15 | | caption `'Saved to your account and applied to every Musilient you have open.'` | | | `:844` |
 | 16 | (admin only) | AdminSettings sections: `'Library'`, `'Tasks'`, `'Speakers'`, `'Accounts'` | | See 7.7. Shown only if `me.Policy.IsAdministrator` (server role `admin`). | `:845` |
 | 17 | `'Server'` (only inside the React-Native shell, `SHELL_SERVERS`) | `'Server address'` | `baseUrl` without `http(s)://` | Shell posts `{type:'servers'}` to open its server picker. **Native: open your own server/address screen.** | `:847-853`, `Library.jsx:26-27` |
 | 18 | `'Help'` | `'Logs'` | `'See what the app logged, report a problem'` | Opens the Logs dialog (7.6.2) | `:855-860` |
@@ -3384,7 +3384,7 @@ Form, top to bottom:
 
 Submit: `onUpdatePrefs({ listenbrainz: { user: user.trim(), token: token.trim() } })`, then clear the draft and flash `'Saved'`.
 
-The draft lives only in memory (`lbDraft`, `Library.jsx:462-465`). The token is **never written to device storage**: `_persist('prefs')` strips `listenbrainz.token` (`api/slopify.js:87-91`). Native: keep the token in memory or Keychain only. Read it from `GET /api/prefs`.
+The draft lives only in memory (`lbDraft`, `Library.jsx:462-465`). The token is **never written to device storage**: `_persist('prefs')` strips `listenbrainz.token` (`api/musilient.js:87-91`). Native: keep the token in memory or Keychain only. Read it from `GET /api/prefs`.
 
 #### 7.2.4 Option sheets (`settingsMenu`)
 
@@ -3416,8 +3416,8 @@ Source: `components/Library.jsx:863-875` (ContextMenu with a `header`). Sheet ch
 | `phoneQuality` | `MI.play` | `'Streaming quality on phones'` | `'Applies from the next track on every phone signed in as you.'` | 4 QUALITIES (table below) → `phoneQuality: id` | `prefs.phoneQuality \|\| 'high'` |
 | `quality` | `MI.play` | `'Streaming quality elsewhere'` | `'Desktop and tablet. Applies from the next track. Speakers always get the original file.'` | 4 QUALITIES → `quality: id` | `prefs.quality \|\| 'original'` |
 | `crossfade` | `MI.play` | `'Crossfade'` | `'Songs that end by themselves fade into the next. Albums played in order stay gapless.'` | `Off`, `1 second`, `2 seconds`, `3 seconds`, `5 seconds`, `8 seconds`, `12 seconds` → `crossfade: 0/1/2/3/5/8/12` (number) | `Number(prefs.crossfade) \|\| 0` |
-| `language` | `MI.gear` | `'Language'` | `'Saved to your account. Automatic follows the server, then this device.'` | `'Automatic'` (value `''`), then the 22 LANGUAGES (labels are native names, not translated) → `language: code` | localStorage `slopify.lang.user` (`''` = Automatic) |
-| `theme` | `MI.photo` | `'Theme'` | `'Applied to every Slopify you have open, instantly.'` | 6 presets (7.9), label translated. Icon: the check if this is the current preset, else a **16x16 dot filled with that preset's accent** (`.theme-dot`, `styles/mobile-library.css:246`) → `theme: {accent,bg,surface,fg}` | the preset that `themeEquals` the current theme; with a custom theme none is checked |
+| `language` | `MI.gear` | `'Language'` | `'Saved to your account. Automatic follows the server, then this device.'` | `'Automatic'` (value `''`), then the 22 LANGUAGES (labels are native names, not translated) → `language: code` | localStorage `musilient.lang.user` (`''` = Automatic) |
+| `theme` | `MI.photo` | `'Theme'` | `'Applied to every Musilient you have open, instantly.'` | 6 presets (7.9), label translated. Icon: the check if this is the current preset, else a **16x16 dot filled with that preset's accent** (`.theme-dot`, `styles/mobile-library.css:246`) → `theme: {accent,bg,surface,fg}` | the preset that `themeEquals` the current theme; with a custom theme none is checked |
 
 Header glyphs (`components/TrackRow.jsx:155-159`), all 16 viewBox, `fill=currentColor`:
 - `MI.play`: `M3 1.713a.7.7 0 0 1 1.05-.607l10.89 6.288a.7.7 0 0 1 0 1.212L4.05 14.894A.7.7 0 0 1 3 14.288V1.713z`
@@ -3441,7 +3441,7 @@ Header glyphs (`components/TrackRow.jsx:155-159`), all 16 viewBox, `fill=current
 
 Saving (`App.jsx:603-612`). `onUpdatePrefs(patch)`:
 1. If `patch.language` is a string, call `setUserLanguage` (7.2.6).
-2. Merge into in-memory prefs, run `applyTheme` and `applyPlayback`, and cache the prefs (minus the LB token) in localStorage `slopify.cache.<userId>.prefs`.
+2. Merge into in-memory prefs, run `applyTheme` and `applyPlayback`, and cache the prefs (minus the LB token) in localStorage `musilient.cache.<userId>.prefs`.
 3. Broadcast **only the patch** to the account's other live clients over the relay socket (`relay.sendPrefs(patch)`).
 4. `PATCH /api/prefs` with the patch (2 retries). The server shallow-merges it into a per-user JSON blob, max 64 KB (`server/src/social.ts:261-271`).
 5. On failure, show the toast `t('Could not save settings: {error}')`.
@@ -3459,7 +3459,7 @@ Incoming patches from other clients (`App.jsx:707-714`): merge, with `theme` re-
 | `'Crossfade'` | row → sheet | 0, 1, 2, 3, 5, 8, 12 s | 0 (Off) | account pref `crossfade` (number, clamped 0-12) | Songs that end on their own fade into the next. Albums played in order stay gapless. Web: "Not on iPhone yet" (computers and Android only). **Native may implement it; if so, drop the "Not on iPhone yet" suffix (UNSURE, product call).** |
 | `'Gapless playback'` | toggle row | on / off | on (`gapless !== false`) | account pref `gapless` (bool) | Next song starts the moment one ends. Same iPhone caveat. |
 | `'Scrobbling'` | row → sub-page form | user (text), token (secret) | `{user:'', token:''}` (off) | account pref `listenbrainz: {user, token}`. Token is never cached on the device. | Plays of at least half the length go to ListenBrainz (done server-side or relay-side, **UNSURE** where). History stats need it (7.5). |
-| `'Language'` | row → sheet | `''` (Automatic) + 22 codes | `''` | account pref `language` **and** device localStorage `slopify.lang.user` | UI language. See 7.2.6. |
+| `'Language'` | row → sheet | `''` (Automatic) + 22 codes | `''` | account pref `language` **and** device localStorage `musilient.lang.user` | UI language. See 7.2.6. |
 | `'Theme'` | row → sheet | 6 presets | Spotify | account pref `theme: {accent,bg,surface,fg}` | `applyTheme`, 7.9 |
 | `'Accent'` / `'Background'` / `'Surface'` / `'Text'` | colour rows | any `#rrggbb` | `#1ed760` / `#121212` / `#1f1f1f` / `#ffffff` | same `theme` object (whole object written each time) | 7.9 |
 | `'Reset to default'` | action row | | | writes `theme: DEFAULT_THEME` | |
@@ -3472,7 +3472,7 @@ Other account-pref keys exist (`likedAt`, `libraryPinned`, `libraryOrder`, `_lib
 
 Source: `i18n.js:36-118`, `App.jsx:303-312, 607-608, 1215-1228`.
 
-Resolution order: the person's pick (`slopify.lang.user`), then the server's `LANGUAGE` (from `GET /api/i18n` → `{language}`, cached in `slopify.lang.server`), then the device languages, then `'en'`. `match()` maps variants to the supported codes:
+Resolution order: the person's pick (`musilient.lang.user`), then the server's `LANGUAGE` (from `GET /api/i18n` → `{language}`, cached in `musilient.lang.server`), then the device languages, then `'en'`. `match()` maps variants to the supported codes:
 - `zh-Hant`/`TW`/`HK`/`MO` → `zh-TW`, other `zh*` → `zh-CN`
 - `no`/`nn`/`nb*` → `nb`
 - otherwise match on the base code, e.g. `pt-PT` → `pt-BR`
@@ -3524,11 +3524,11 @@ Source: `components/Library.jsx:1029-1109`. Data: `App.jsx:938-955`. CSS: `style
   - Header icon: `.sheet-initial`, a 56 circle `#535353` with the initial 22/700 `#fff`. Title: name. Subtitle: `'Profile'`.
   - Items: `'Change photo'` (icon `MI.photo`) triggers the hidden file input; `'Settings'` (icon `MI.gear`) pushes Settings.
 
-Avatar upload (`App.jsx:613-616`, `api/slopify.js:199-202`):
+Avatar upload (`App.jsx:613-616`, `api/musilient.js:199-202`):
 - `POST /api/users/me/avatar`, raw file body, `Content-Type` = the file's MIME type. There is no crop UI.
 - Success: bump the cache-bust `?v=<now>` on every avatar URL and toast `'Profile picture updated'`.
 - Failure: toast `t('Could not upload: {error}')`.
-- The server keeps one 512 px rendition (`api/slopify.js:192-198`).
+- The server keeps one 512 px rendition (`api/musilient.js:192-198`).
 
 #### 7.4.3 Body (`.pad`: padding 8 16 24)
 Sections appear in this order, and each one only if it has data:
@@ -3551,7 +3551,7 @@ Error: a red banner (`.banner.error`: bg `--danger-bg` #2a1618, text `--danger` 
 Empty: with no listening data only the hero, the actions and Public Playlists (if any) remain.
 
 #### 7.4.4 Data
-- `topTracks({limit:60})` takes `topTracks` from the home payload (`api/slopify.js:331`).
+- `topTracks({limit:60})` takes `topTracks` from the home payload (`api/musilient.js:331`).
 - Top artists = artists of those tracks, each scored `sum(1 + playCount)`, top 16.
 - Tracks shown = the first 10.
 - "This month" is the label only; the window is whatever the home payload computes (**UNSURE**, server-side).
@@ -3726,7 +3726,7 @@ Sits under the h2 `'Import from Spotify'`. Block padding-bottom 8.
   1. For each file, upload with progress (`jf.uploadSpotifyFile`). Status: `t('Uploading {name} ({i} of {n})')` or `t('Uploading {name}')`, then `": NN%"`.
   2. `POST /api/import/spotify {fileIds}` returns a job.
   3. Poll it with `waitJob`; the status shows `job.step` (server text).
-  4. When done, fire `slopify:librarychanged`.
+  4. When done, fire `musilient:librarychanged`.
 - Error: a red line (`#f3727f`, 14 pt, margin-top 12) with the message, leading `"NNN: "` stripped.
 - Result block (`.spimport-result`, 14 pt `--fg-sub`, margin-top 14; `<b>` in `--fg`). A bulleted list with 18 pt left indent and 4 gap:
   - `'<b>{added}</b> plays added ({matched} of {total} matched)'`
@@ -3753,7 +3753,7 @@ Contents, top to bottom:
    - Empty: `'Nothing logged on this device yet.'`
 3. h3 `'Report a problem'`.
 4. Text area: 4 rows, max 4000 characters, placeholder `'What happened, and what were you doing?'`. Padding 12/14, radius 4, 1 pt border `#555`, bg `--field`, 15 pt; focus border `--fg`.
-5. Hint: `"Sends what you write, the log above and this device's type to your Slopify server."`
+5. Hint: `"Sends what you write, the log above and this device's type to your Musilient server."`
 6. Status line: `'Sent. Thanks.'` in `--accent-ink`, or the error text in `#f15e6c`. Typing clears it.
 7. Actions (right-aligned, gap 8):
    - `'Close'` (`btn-secondary`)
@@ -3771,8 +3771,8 @@ On error the text is `err.message`, or `'Could not send'`.
 #### 7.6.3 About (`components/About.jsx`)
 Phone variant: no heading, sits directly after the Logs row.
 - Paragraph 1, hint style (14 pt `--fg-dim`, margin-top 6), built from:
-  - `t('{app} is free software under the <a>GNU AGPL v3</a>.', { app: "Slopify" + (version ? " " + version : "") })`. The `<a>` part links to `https://www.gnu.org/licenses/agpl-3.0.html`.
-  - a space, then link `'Source code'` → `info.source`, or `https://github.com/lukasbaxter/slopify` by default
+  - `t('{app} is free software under the <a>GNU AGPL v3</a>.', { app: "Musilient" + (version ? " " + version : "") })`. The `<a>` part links to `https://www.gnu.org/licenses/agpl-3.0.html`.
+  - a space, then link `'Source code'` → `info.source`, or `https://github.com/andrewsederholm/musilient` by default
   - `" · "`, then link `'What leaves your server'` → `<source>/blob/main/docs/PRIVACY.md`
 - Paragraph 2: `'Not affiliated with Spotify.'`
 - Links: `--fg`, underlined, open externally.
@@ -3890,11 +3890,11 @@ Below the list:
 ### 7.8 Sign out
 `App.jsx:756-772`. Drawer row `'Log out'`:
 1. Fire-and-forget `POST /api/auth/logout`.
-2. Clear the stored session (`clearSession`, `api/slopify.js:616`).
+2. Clear the stored session (`clearSession`, `api/musilient.js:616`).
 3. Wipe the in-memory library, detail, likes and other account state.
 4. Show the Login screen.
 
-There is no confirmation. Any 401, or the socket rejecting the token, triggers the same sign-out (`slopify:unauthorized`). The per-user cache in localStorage (`slopify.cache.<userId>.*`) is **not** deleted, but it is keyed by user (**UNSURE** whether native should purge it; recommended).
+There is no confirmation. Any 401, or the socket rejecting the token, triggers the same sign-out (`musilient:unauthorized`). The per-user cache in localStorage (`musilient.cache.<userId>.*`) is **not** deleted, but it is keyed by user (**UNSURE** whether native should purge it; recommended).
 
 ---
 
@@ -4037,7 +4037,7 @@ Storage: account pref `viz: {style, gradient, smoothing}` (the whole object is w
 
 ### 7.11 i18n keys used by these screens (index)
 
-Settings: `Settings`, `Back`, `View profile`, `Playback`, `Streaming quality on phones`, `Streaming quality elsewhere`, `Normalize volume`, `Off`, `On: every song at the same loudness`, `Crossfade`, `{value}. Not on iPhone yet`, `Gapless playback`, `Off. Not on iPhone yet`, `On. Not on iPhone yet`, `Scrobbling`, `On, as {user}`, `On, as your account`, `Import from Spotify`, `Language`, `Automatic`, `Appearance`, `Theme`, `Custom`, `Accent`, `Background`, `Surface`, `Text`, `Play button, likes, the active track`, `The page behind everything`, `Cards, menus, the queue panel`, `Titles and icons`, `Reset to default`, `Saved to your account and applied to every Slopify you have open.`, `Server`, `Server address`, `Help`, `Logs`, `See what the app logged, report a problem`, `1 second`, `{n} seconds`, the 4 quality labels, the 5 sheet subtitles (7.2.4), and the preset names `Midnight`, `Ember`, `Orchid`, `Mono`, `Paper`.
+Settings: `Settings`, `Back`, `View profile`, `Playback`, `Streaming quality on phones`, `Streaming quality elsewhere`, `Normalize volume`, `Off`, `On: every song at the same loudness`, `Crossfade`, `{value}. Not on iPhone yet`, `Gapless playback`, `Off. Not on iPhone yet`, `On. Not on iPhone yet`, `Scrobbling`, `On, as {user}`, `On, as your account`, `Import from Spotify`, `Language`, `Automatic`, `Appearance`, `Theme`, `Custom`, `Accent`, `Background`, `Surface`, `Text`, `Play button, likes, the active track`, `The page behind everything`, `Cards, menus, the queue panel`, `Titles and icons`, `Reset to default`, `Saved to your account and applied to every Musilient you have open.`, `Server`, `Server address`, `Help`, `Logs`, `See what the app logged, report a problem`, `1 second`, `{n} seconds`, the 4 quality labels, the 5 sheet subtitles (7.2.4), and the preset names `Midnight`, `Ember`, `Orchid`, `Mono`, `Paper`.
 
 Scrobbling sub-page: `Every song you play for at least half its length is sent to ListenBrainz as a listen. Get the token from listenbrainz.org, under Settings.`, `ListenBrainz username`, `username`, `ListenBrainz user token`, `Save`, `Saved`, `Scrobbling as {user}.`, `Scrobbling as your account.`, `Scrobbling is off until a token is saved.`, `Disconnect`.
 
@@ -4061,7 +4061,7 @@ Source: `web/src/i18n.js`, `web/src/locales/*.json`, `tools/i18n.mjs`, `server/s
 - No plural engine. Plurals are separate keys chosen in code, for example `1 track` vs `{n} tracks`, `1 song added` vs `{n} songs added`, `{name} is ready offline (1 song)` vs `({n} songs)`. Port the same `n === 1 ? ... : ...` choices; do not switch to `.stringsdict` keys, or the shared JSON stops matching.
 - A few strings carry inline bold markup `<b>…</b>` (for example `<b>Tap along to the beat</b> for {n} seconds.`, Spotify-import results). They are rendered by splitting on `<b>(.*?)</b>` and bolding the odd parts (`web/src/components/Calibrate.jsx:6`). Native: parse the same way into an `AttributedString`.
 - Strings in module-level constants are marked with `N_('...')` (identity) and translated at render time with `t(value)` (example: tab labels, `App.jsx:1783`).
-- Typographic punctuation is part of the key: `…` vs `...`, `’` vs `'`, `·`, `—`, `•`. Copy keys byte-exact (for example `Logging in…` uses U+2026, `Starting Slopify...` uses three dots).
+- Typographic punctuation is part of the key: `…` vs `...`, `’` vs `'`, `·`, `—`, `•`. Copy keys byte-exact (for example `Logging in…` uses U+2026, `Starting Musilient...` uses three dots).
 - Count: 849 strings; all 21 locales are complete today (`node tools/i18n.mjs` prints per-locale counts; `--keys` dumps every key as JSON, `--missing <code>` lists gaps).
 - Numbers and dates use the platform locale with the app's language code: `toLocaleString(language())` for counts and `toLocaleDateString(language(), …)` in History/Admin (`web/src/components/History.jsx:23-40, 185, 418`). Native: `Locale(identifier: code)` formatters.
 
@@ -4088,8 +4088,8 @@ Language names are shown in their own language and are not translated.
 ### 8.3 Which language is used
 
 `resolve()` (`i18n.js:57-59`): the person's pick, else the server's default, else the device's preferred languages, else `en`.
-- Person's pick: Settings > Language (section 7), saved to the account prefs as `language` (`''` = Automatic) and cached on the device (`localStorage slopify.lang.user`). It follows the account to every device.
-- Server default: `GET /api/i18n` returns `{ language: 'auto' | code }` (readable before sign-in), cached as `slopify.lang.server`. Checked after start; if it changes what is shown and the person has no pick, the app reloads into it.
+- Person's pick: Settings > Language (section 7), saved to the account prefs as `language` (`''` = Automatic) and cached on the device (`localStorage musilient.lang.user`). It follows the account to every device.
+- Server default: `GET /api/i18n` returns `{ language: 'auto' | code }` (readable before sign-in), cached as `musilient.lang.server`. Checked after start; if it changes what is shown and the person has no pick, the app reloads into it.
 - Matching (`match()`, `i18n.js:47-55`): case-insensitive, `_` = `-`; any `zh` with `tw|hk|mo|hant` -> `zh-TW`, other `zh` -> `zh-CN`; `no`, `nn*`, `nb*` -> `nb`; otherwise by base language (`pt`, `pt-PT` -> `pt-BR`; `de-AT` -> `de`); unknown -> none.
 - Changing the language: the web app reloads the page 800 ms after the pick (so the pick is saved first). A pick arriving from another device applies right away if nothing is playing here and the app is in front, else at the next quiet moment (`App.jsx:300-312`, `1215-1227`). Native: swap the string table live and re-render; no restart needed. **UNSURE** whether the owner wants the "wait until quiet" rule kept for remote picks; a live swap interrupts nothing natively, so probably not needed.
 
@@ -4145,7 +4145,7 @@ Sizes on the phone are set per use in CSS (24 for tab bar, now-playing row and d
 
 ### 9.3 App icon, launch screens, logos
 
-- App icon and favicon artwork: `web/public/favicon.svg` (green `#1ED760` padlock-shaped body with three dark `#121212` sound-wave arcs), `web/public/icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`. Generated by `tools/logo-export.py` (also produces the launch images in `web/public/splash/<w>x<h>.png`). `ios/Slopify/Resources/Assets.xcassets` already exists in the iOS project.
+- App icon and favicon artwork: `web/public/favicon.svg` (green `#1ED760` padlock-shaped body with three dark `#121212` sound-wave arcs), `web/public/icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`. Generated by `tools/logo-export.py` (also produces the launch images in `web/public/splash/<w>x<h>.png`). `ios/Musilient/Resources/Assets.xcassets` already exists in the iOS project.
 - Launch screen: the splash PNGs are per device size; natively, use a black launch screen with the centred logo (**UNSURE** of the splash layout: open `web/public/splash/1179x2556.png` to match it).
 
 ### 9.4 Reference screenshots

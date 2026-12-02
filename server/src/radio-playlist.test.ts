@@ -7,7 +7,7 @@ import { radioFor, radioSeed, RADIO_FRESH_MS } from './radio.js';
 import { lbSimilarInLibrary, relatedInLibrary } from './discover.js';
 
 const MUSIC = path.resolve(process.env.MUSIC_DIR || path.join(process.cwd(), '..', 'fixtures', 'music'));
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-radiopl-'));
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-radiopl-'));
 let app: Awaited<ReturnType<typeof buildServer>>; let db: any; let tok = ''; let me = '';
 let band: { id: string; name: string }; let ada: { id: string; name: string };
 

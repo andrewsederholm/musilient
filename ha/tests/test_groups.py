@@ -1,4 +1,4 @@
-"""Speaker groups: made in Home Assistant, kept by Slopify."""
+"""Speaker groups: made in Home Assistant, kept by Musilient."""
 
 from __future__ import annotations
 
@@ -11,14 +11,14 @@ from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from .fake_slopify import BOB_ID, SPEAKER_DEN, SPEAKER_KITCHEN, SPEAKER_LOFT, T4, FakeSlopify, now_playing
+from .fake_musilient import BOB_ID, SPEAKER_DEN, SPEAKER_KITCHEN, SPEAKER_LOFT, T4, FakeMusilient, now_playing
 from .test_household import settle
 
-DEN, LOFT, KITCHEN = "media_player.den_slopify", "media_player.loft_slopify", "media_player.kitchen_slopify"
+DEN, LOFT, KITCHEN = "media_player.den_musilient", "media_player.loft_musilient", "media_player.kitchen_musilient"
 
 
 @pytest.fixture
-async def speakers(hass: HomeAssistant, entry: MockConfigEntry, fake: FakeSlopify) -> MockConfigEntry:
+async def speakers(hass: HomeAssistant, entry: MockConfigEntry, fake: FakeMusilient) -> MockConfigEntry:
     fake.admin = True
     fake.lan = [SPEAKER_KITCHEN, SPEAKER_DEN, SPEAKER_LOFT]
     entry.add_to_hass(hass)
@@ -38,7 +38,7 @@ async def test_bluos_speakers_can_be_grouped_chromecasts_cannot(hass: HomeAssist
     assert not hass.states.get(KITCHEN).attributes[ATTR_SUPPORTED_FEATURES] & MediaPlayerEntityFeature.GROUPING
 
 
-async def test_join_and_unjoin(hass: HomeAssistant, speakers: MockConfigEntry, fake: FakeSlopify) -> None:
+async def test_join_and_unjoin(hass: HomeAssistant, speakers: MockConfigEntry, fake: FakeMusilient) -> None:
     await call(hass, DEN, "join", group_members=[LOFT])
     assert fake.group_calls[-1] == ("join", {"leader": "bluos:10.0.0.6", "members": ["bluos:10.0.0.7"]})
     await settle(hass, fake)
@@ -50,13 +50,13 @@ async def test_join_and_unjoin(hass: HomeAssistant, speakers: MockConfigEntry, f
     assert hass.states.get(DEN).attributes[ATTR_GROUP_MEMBERS] == []
 
 
-async def test_only_slopify_speakers_join(hass: HomeAssistant, speakers: MockConfigEntry) -> None:
-    with pytest.raises(ServiceValidationError, match="not a Slopify speaker"):
-        await call(hass, DEN, "join", group_members=["media_player.slopify_alice"])
+async def test_only_musilient_speakers_join(hass: HomeAssistant, speakers: MockConfigEntry) -> None:
+    with pytest.raises(ServiceValidationError, match="not a Musilient speaker"):
+        await call(hass, DEN, "join", group_members=["media_player.musilient_alice"])
 
 
 async def test_the_server_refusing_a_group_is_explained(
-    hass: HomeAssistant, speakers: MockConfigEntry, fake: FakeSlopify
+    hass: HomeAssistant, speakers: MockConfigEntry, fake: FakeMusilient
 ) -> None:
     # Home Assistant itself refuses a member that cannot group (the Chromecast
     # lacks the feature); the server's own refusal is shown when it gets there.
@@ -65,7 +65,7 @@ async def test_the_server_refusing_a_group_is_explained(
 
 
 async def test_a_grouped_speaker_shows_the_music_its_group_plays(
-    hass: HomeAssistant, speakers: MockConfigEntry, fake: FakeSlopify
+    hass: HomeAssistant, speakers: MockConfigEntry, fake: FakeMusilient
 ) -> None:
     np = now_playing(
         T4, device={"id": "bluos:10.0.0.6", "kind": "bluos", "name": "Den + Loft", "members": ["bluos:10.0.0.7"]}
@@ -75,25 +75,25 @@ async def test_a_grouped_speaker_shows_the_music_its_group_plays(
     for entity in (DEN, LOFT):
         state = hass.states.get(entity)
         assert state.state == "playing"
-        assert state.attributes[ATTR_INPUT_SOURCE] == "Slopify - bob"
+        assert state.attributes[ATTR_INPUT_SOURCE] == "Musilient - bob"
     assert hass.states.get(KITCHEN).state == "idle"
 
 
 async def test_picking_an_account_already_on_the_group_does_not_restart_it(
-    hass: HomeAssistant, speakers: MockConfigEntry, fake: FakeSlopify
+    hass: HomeAssistant, speakers: MockConfigEntry, fake: FakeMusilient
 ) -> None:
     np = now_playing(
         T4, device={"id": "bluos:10.0.0.6", "kind": "bluos", "name": "Den + Loft", "members": ["bluos:10.0.0.7"]}
     )
     await fake.set_roster(players=[{"id": f"server:{BOB_ID}", "nowPlaying": np}], active=f"server:{BOB_ID}", uid=BOB_ID)
     await settle(hass, fake)
-    await call(hass, LOFT, "select_source", source="Slopify - bob")
+    await call(hass, LOFT, "select_source", source="Musilient - bob")
     await settle(hass, fake)
     assert fake.commands_of(BOB_ID) == []
 
 
 async def test_a_server_without_groups_says_to_update(
-    hass: HomeAssistant, speakers: MockConfigEntry, fake: FakeSlopify
+    hass: HomeAssistant, speakers: MockConfigEntry, fake: FakeMusilient
 ) -> None:
     fake.groups_supported = False
     fake.group_calls.clear()
@@ -101,12 +101,12 @@ async def test_a_server_without_groups_says_to_update(
         await call(hass, DEN, "join", group_members=[LOFT])
 
 
-async def test_ungroup_all_button(hass: HomeAssistant, speakers: MockConfigEntry, fake: FakeSlopify) -> None:
+async def test_ungroup_all_button(hass: HomeAssistant, speakers: MockConfigEntry, fake: FakeMusilient) -> None:
     await call(hass, DEN, "join", group_members=[LOFT])
     await settle(hass, fake)
     assert hass.states.get(DEN).attributes[ATTR_GROUP_MEMBERS] == [DEN, LOFT]
     buttons = hass.states.async_entity_ids("button")
-    assert buttons == ["button.slopify_speakers_ungroup_all_speakers"], buttons
+    assert buttons == ["button.musilient_speakers_ungroup_all_speakers"], buttons
     await hass.services.async_call("button", "press", {ATTR_ENTITY_ID: buttons[0]}, blocking=True)
     assert fake.group_calls[-1] == ("clear", {})
     await settle(hass, fake)
@@ -114,18 +114,18 @@ async def test_ungroup_all_button(hass: HomeAssistant, speakers: MockConfigEntry
 
 
 async def test_picking_the_same_name_on_another_speaker_groups_them(
-    hass: HomeAssistant, speakers: MockConfigEntry, fake: FakeSlopify
+    hass: HomeAssistant, speakers: MockConfigEntry, fake: FakeMusilient
 ) -> None:
     np = now_playing(T4, device={"id": "bluos:10.0.0.6", "kind": "bluos", "name": "Den"})
     await fake.set_roster(players=[{"id": f"server:{BOB_ID}", "nowPlaying": np}], active=f"server:{BOB_ID}", uid=BOB_ID)
     await settle(hass, fake)
-    await call(hass, LOFT, "select_source", source="Slopify - bob")
+    await call(hass, LOFT, "select_source", source="Musilient - bob")
     assert fake.group_calls[-1] == ("join", {"leader": "bluos:10.0.0.6", "members": ["bluos:10.0.0.7"]})
     assert fake.commands_of(BOB_ID) == [], "the music is not moved, the speaker joins it"
 
 
 async def test_picking_a_name_whose_music_is_in_an_app_moves_it(
-    hass: HomeAssistant, speakers: MockConfigEntry, fake: FakeSlopify
+    hass: HomeAssistant, speakers: MockConfigEntry, fake: FakeMusilient
 ) -> None:
     web = {
         "id": "web-h",
@@ -138,7 +138,7 @@ async def test_picking_a_name_whose_music_is_in_an_app_moves_it(
     await fake.send_queue("web-h", [], uid=BOB_ID)
     await fake.set_roster(players=[web], active="web-h", uid=BOB_ID)
     await settle(hass, fake)
-    await call(hass, LOFT, "select_source", source="Slopify - bob")
+    await call(hass, LOFT, "select_source", source="Musilient - bob")
     await fake.wait_for(lambda: fake.commands_of(BOB_ID))
     assert fake.commands_of(BOB_ID)[-1]["command"]["action"] == "transfer"
     assert not [c for c in fake.group_calls if c[0] == "join"]

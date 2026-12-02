@@ -33,8 +33,8 @@ export const LANGUAGES = [
   ['vi', 'Tiếng Việt'],
 ];
 
-const USER_KEY = 'slopify.lang.user';     // the person's pick, '' = automatic
-const SERVER_KEY = 'slopify.lang.server'; // the server's LANGUAGE, last seen
+const USER_KEY = 'musilient.lang.user';     // the person's pick, '' = automatic
+const SERVER_KEY = 'musilient.lang.server'; // the server's LANGUAGE, last seen
 const files = import.meta.glob('./locales/*.json');
 
 let dict = null;

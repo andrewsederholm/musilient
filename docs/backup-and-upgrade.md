@@ -15,7 +15,7 @@ Everything else can be rebuilt:
   own. Its `art` folder also holds artwork found online, so keep that one.
   If you left `CACHE_DIR` at the default it lives inside `/data` and the
   command below skips the rebuildable parts.
-- Your music is your own and Slopify never needs it backed up for its sake.
+- Your music is your own and Musilient never needs it backed up for its sake.
   With `SAVE_TO_LIBRARY=1` it also holds found lyrics and artwork, which are
   in the database too.
 
@@ -23,10 +23,10 @@ The database is SQLite in WAL mode, so copy it while the server is stopped
 (a copy taken mid-write can miss the last changes):
 
 ```
-docker compose stop slopify
-tar czf slopify-$(date +%F).tar.gz --exclude=data/heads --exclude=data/transcodes \
+docker compose stop musilient
+tar czf musilient-$(date +%F).tar.gz --exclude=data/heads --exclude=data/transcodes \
     --exclude=data/songs --exclude=data/models data
-docker compose start slopify
+docker compose start musilient
 ```
 
 It takes a second or two; a nightly cron job is enough. To restore, stop the
@@ -40,10 +40,10 @@ docker compose up -d
 ```
 
 The database updates itself on start. Release notes are on the
-[releases page](https://github.com/lukasbaxter/slopify/releases), along with
+[releases page](https://github.com/andrewsederholm/musilient/releases), along with
 the desktop and Android apps for the same version.
 
-The database only moves forward: once a newer Slopify has updated it, an
+The database only moves forward: once a newer Musilient has updated it, an
 older one is not guaranteed to work with it. To be able to go back, take a
 backup before upgrading.
 
@@ -53,7 +53,7 @@ backup before upgrading.
 release and change the tag when you want to move:
 
 ```yaml
-    image: ghcr.io/lukasbaxter/slopify:v0.1.28
+    image: ghcr.io/andrewsederholm/musilient:v0.1.28
 ```
 
 The GPU image has the same tags with `-gpu` (`:gpu`, `:v0.1.28-gpu`).
@@ -61,8 +61,8 @@ The GPU image has the same tags with `-gpu` (`:gpu`, `:v0.1.28-gpu`).
 ## Moving to another machine
 
 Copy the state folder (and `CACHE_DIR`'s `art` if it is separate) across and
-start Slopify there with your music mounted at `/music`. Songs are known by
+start Musilient there with your music mounted at `/music`. Songs are known by
 their audio, not their path, so likes, playlists and history carry over even
 if the files moved or were retagged. Then update `PUBLIC_URL` if you set it,
-and in Home Assistant use **Reconfigure** on the Slopify entry to give it the
+and in Home Assistant use **Reconfigure** on the Musilient entry to give it the
 new address.

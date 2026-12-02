@@ -1,7 +1,7 @@
 // ListenBrainz scrobbling, plus the shared helpers other features use:
 // matching a title + artist to a library track (AI playlists, Spotify
 // import) and fetching one track from Soulseek through slskd (Upgrade to
-// FLAC). Slopify makes no weekly or daily playlists of its own here: Home's
+// FLAC). Musilient makes no weekly or daily playlists of its own here: Home's
 // Made For You is the Daily Mixes (dailymix.ts) and nothing else.
 import type { FastifyInstance } from 'fastify';
 import type { DB } from './db.js';
@@ -9,7 +9,7 @@ import { ftsQuery, tracksByIds } from './library.js';
 import { matchClassical } from './classical.js';
 
 const LB = 'https://api.listenbrainz.org/1';
-const UA = 'slopify/0.1 (https://github.com/lukasbaxter/slopify)';
+const UA = 'musilient/0.1 (https://github.com/andrewsederholm/musilient)';
 
 export type ExploreOptions = {
   slskdUrl?: string; slskdKey?: string;
@@ -157,7 +157,7 @@ export function submitListen(db: DB, opts: ExploreOptions, uid: string, trackId:
   const creds = lbCreds(db, uid); if (!creds) return;
   const t = tracksByIds(db, [trackId])[0]; if (!t) return;
   const f = opts.fetcher ?? fetch;
-  const body = { listen_type: 'single', payload: [{ listened_at: Math.floor(startedAt / 1000), track_metadata: { artist_name: t.artist, track_name: t.title, release_name: t.album || undefined, additional_info: { duration_ms: t.durationMs, media_player: 'Slopify', submission_client: 'Slopify' } } }] };
+  const body = { listen_type: 'single', payload: [{ listened_at: Math.floor(startedAt / 1000), track_metadata: { artist_name: t.artist, track_name: t.title, release_name: t.album || undefined, additional_info: { duration_ms: t.durationMs, media_player: 'Musilient', submission_client: 'Musilient' } } }] };
   f(`${LB}/submit-listens`, { method: 'POST', headers: { Authorization: `Token ${creds.token}`, 'Content-Type': 'application/json', 'User-Agent': UA }, body: JSON.stringify(body) })
     .then(async (r) => { if (!r.ok) (opts.log ?? (() => {}))(`listenbrainz submit ${r.status}: ${(await r.text()).slice(0, 120)}`); })
     .catch((e) => (opts.log ?? (() => {}))(`listenbrainz submit: ${e.message}`));

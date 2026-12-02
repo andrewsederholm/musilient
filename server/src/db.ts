@@ -353,15 +353,15 @@ export type DB = Database.Database;
 
 export function openDb(dataDir: string): DB {
   fs.mkdirSync(dataDir, { recursive: true });
-  const db = new Database(path.join(dataDir, 'slopify.db'));
+  const db = new Database(path.join(dataDir, 'musilient.db'));
   db.pragma('journal_mode = WAL');
   db.pragma('synchronous = NORMAL');
   db.pragma('foreign_keys = ON');
   db.pragma('busy_timeout = 5000');
   const v = db.pragma('user_version', { simple: true }) as number;
-  // A database from a newer Slopify: this build does not know its shape and
+  // A database from a newer Musilient: this build does not know its shape and
   // would fail on odd requests, or write rows the newer one does not expect.
-  if (v > MIGRATIONS.length) throw new Error(`this database is from a newer Slopify (schema ${v}; this build knows ${MIGRATIONS.length}). Upgrade the image, or restore the backup taken before the upgrade.`);
+  if (v > MIGRATIONS.length) throw new Error(`this database is from a newer Musilient (schema ${v}; this build knows ${MIGRATIONS.length}). Upgrade the image, or restore the backup taken before the upgrade.`);
   for (let i = v; i < MIGRATIONS.length; i++) {
     // Each step lands with its version bump or not at all: a crash between
     // exec and the bump used to re-run the half-applied step on the next

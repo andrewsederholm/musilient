@@ -17,7 +17,7 @@ const adminApp = () => {
   app.decorate('requireAdmin', async () => {});
   return app;
 };
-const tmpdb = (tag: string) => openDb(fs.mkdtempSync(path.join(os.tmpdir(), `slopify-${tag}-`)));
+const tmpdb = (tag: string) => openDb(fs.mkdtempSync(path.join(os.tmpdir(), `musilient-${tag}-`)));
 
 describe('tasks framework', () => {
   it('lists tasks, runs one by hand, remembers the run across the API, and refuses a double start', async () => {
@@ -391,13 +391,13 @@ describe('built-in chores', () => {
   // slskd configured but every call mocked dead: these runs must never reach it.
   const slskdOpts = (db: any, musicDir: string) => ({
     ...opts(db, { enabled: false }), musicDir,
-    slskdUrl: 'http://slskd', slskdKey: 'k', slskdDownloadsDir: fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-dl-')),
+    slskdUrl: 'http://slskd', slskdKey: 'k', slskdDownloadsDir: fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-dl-')),
   });
 
   it('flac never overwrites an existing library file: dest present means skip, no search spent, and the skip key carries the duration', async () => {
     const db = tmpdb('flacdest');
     seed(db);
-    const musicDir = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-music-'));
+    const musicDir = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-music-'));
     fs.mkdirSync(path.join(musicDir, 'al'));
     fs.writeFileSync(path.join(musicDir, 'al', '01.flac'), 'already here');
     db.prepare("UPDATE tracks SET codec = 'MPEG 1 Layer 3', duration_ms = 123456, path = ? WHERE id = 't1'").run(path.join(musicDir, 'al', '01.mp3'));

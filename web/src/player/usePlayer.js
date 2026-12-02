@@ -38,13 +38,13 @@ import { isOffline } from '../offline/net.js';
 // sound is not out yet, see anchorAt) or paused.
 const ranFor = (a, now = Date.now()) => (a.playing && !a.held ? Math.max(0, now - a.at) / 1000 : 0);
 const IS_DESKTOP = typeof window !== 'undefined' && !!window.conduit;
-const IN_PHONE_APP = typeof window !== 'undefined' && !!window.slopifyShell;
-const IN_TV_APP = IN_PHONE_APP && window.slopifyShell.deviceForm === 'tv';
+const IN_PHONE_APP = typeof window !== 'undefined' && !!window.musilientShell;
+const IN_TV_APP = IN_PHONE_APP && window.musilientShell.deviceForm === 'tv';
 // The line under another client's name in the speaker list. The form (what
 // the device is) says more than the kind (which app it runs): the TV and
 // tablet apps are the phone app's shell, kind 'phone'.
-const FORM_MODEL = { tv: 'Slopify TV', tablet: N_('Tablet'), phone: N_('Phone'), laptop: N_('Laptop'), desktop: N_('Desktop') };
-const modelOfClient = (p) => FORM_MODEL[p.form] || (p.kind === 'desktop' ? N_('Desktop') : p.kind === 'phone' ? N_('Phone') : 'Slopify');
+const FORM_MODEL = { tv: 'Musilient TV', tablet: N_('Tablet'), phone: N_('Phone'), laptop: N_('Laptop'), desktop: N_('Desktop') };
+const modelOfClient = (p) => FORM_MODEL[p.form] || (p.kind === 'desktop' ? N_('Desktop') : p.kind === 'phone' ? N_('Phone') : 'Musilient');
 // The web app opened from the home screen (iOS: navigator.standalone): its own
 // process like the phone app, suspended the same way once nothing plays.
 const IN_STANDALONE = typeof window !== 'undefined' && (window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches));
@@ -64,7 +64,7 @@ const remotePauseHold = (() => {
   if (typeof window !== 'undefined') {
     window.addEventListener('pagehide', cancel);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') cancel(); });
-    window.addEventListener('slopify:appstate', (e) => { if (e.detail?.state !== 'active') cancel(); });
+    window.addEventListener('musilient:appstate', (e) => { if (e.detail?.state !== 'active') cancel(); });
   }
   return { start(fn) { cancel(); timer = setTimeout(() => { timer = null; fn(); }, 1000); }, cancel };
 })();
@@ -88,11 +88,11 @@ export function makeVolumeStepper() {
 
 // Breadcrumbs for what happened while nobody could look (the phone locked):
 // the element's own events, lock-screen actions, recoveries. Read by a
-// debugger as window.__slopifyMediaLog and sent with the phone's diag report
+// debugger as window.__musilientMediaLog and sent with the phone's diag report
 // when the app comes back to the screen.
 export function mediaLog(m) {
   if (typeof window === 'undefined') return;
-  const log = (window.__slopifyMediaLog ||= []);
+  const log = (window.__musilientMediaLog ||= []);
   log.push(`${new Date().toISOString().slice(11, 19)}${typeof document !== 'undefined' && document.hidden ? ' bg' : ''} ${m}`);
   if (log.length > 60) log.shift();
   clientLog(m);
@@ -106,7 +106,7 @@ let comingBackUntil = 0;
 let ownPauseAt = 0;
 if (typeof document !== 'undefined') {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') comingBackUntil = Date.now() + 3000; });
-  window.addEventListener('slopify:appstate', (e) => { if (e.detail?.state === 'active') comingBackUntil = Math.max(comingBackUntil, Date.now() + 2000); });
+  window.addEventListener('musilient:appstate', (e) => { if (e.detail?.state === 'active') comingBackUntil = Math.max(comingBackUntil, Date.now() + 2000); });
 }
 const ownPause = (el) => { ownPauseAt = Date.now(); el.pause(); };
 
@@ -336,7 +336,7 @@ export function usePlayer(jf) {
   useEffect(() => { setActiveEl(audioRef.current); }, []);
   // Diagnostics (tools/ios-sim, a debugger on the phone): which element is
   // which, to match WebKit's per-element log lines to the player's roles.
-  if (typeof window !== 'undefined') window.__slopifyAudio = () => ({ active: audioRef.current, spare: spareRef.current, standIn: window.__conduitKeepAlive || null });
+  if (typeof window !== 'undefined') window.__musilientAudio = () => ({ active: audioRef.current, spare: spareRef.current, standIn: window.__conduitKeepAlive || null });
   // Whole songs in memory (HLS mode, i.e. phones and Safari): the playing
   // track and the next, so a dead zone on the road does not stop the music.
   // A track that starts, or restarts after a stall, plays from here when it
@@ -642,7 +642,7 @@ export function usePlayer(jf) {
     // A speaker this desktop can see itself is driven from here, not listed twice.
     .filter((d) => !remote || !localDevicesRef.current.some((x) => x.id === d.id))
     .filter((d, i, arr) => arr.findIndex((x) => x.id === d.id) === i)
-    .map((d) => ({ id: d.id, kind: d.kind, name: d.name, model: d.kind === 'bluos' ? 'Bluesound' : d.kind === 'bridge' ? d.model || N_('Speaker') : d.kind === 'tv' ? 'Slopify TV' : d.kind === 'upnp' ? d.model || 'DLNA' : d.kind === 'airplay' ? 'AirPlay' : d.kind === 'roku' ? d.model || 'Roku' : 'Chromecast', form: SPEAKER_TV.test(`${d.kind} ${d.model || ''}`) ? 'tv' : undefined, viaClient: d.viaClient, group: d.group }));
+    .map((d) => ({ id: d.id, kind: d.kind, name: d.name, model: d.kind === 'bluos' ? 'Bluesound' : d.kind === 'bridge' ? d.model || N_('Speaker') : d.kind === 'tv' ? 'Musilient TV' : d.kind === 'upnp' ? d.model || 'DLNA' : d.kind === 'airplay' ? 'AirPlay' : d.kind === 'roku' ? d.model || 'Roku' : 'Chromecast', form: SPEAKER_TV.test(`${d.kind} ${d.model || ''}`) ? 'tv' : undefined, viaClient: d.viaClient, group: d.group }));
 
   // Remote players from the relay, presented as selectable devices.
   const relayDevices = roster.players
@@ -1808,7 +1808,7 @@ export function usePlayer(jf) {
     el.addEventListener('playing', onPlaying);
     el.addEventListener('playing', onTime);
     // Breadcrumb for a debugger on the phone: every seek the element sees,
-    // ours or the system's (window.__slopifyMediaLog).
+    // ours or the system's (window.__musilientMediaLog).
     const onSeeked = () => mediaLog(`element seeked to ${el.currentTime.toFixed(1)} base=${localBaseRef.current}`);
     el.addEventListener('seeked', onSeeked);
     // The rest of the element's life, for the same log: which of these came
@@ -3003,7 +3003,7 @@ export function usePlayer(jf) {
   }, [shownPlaying]);
   msRefs.current = { toggle, setPlaying: setPlayingTo, next, previous, seek, playing: shownPlaying, resync: msResync, remote: msRemote, holding, holdBridge, pausedAt: pausedAtRef.current };
   // The last lock-screen actions and where they went, for a debugger attached
-  // to the phone (window.__slopifyMediaLog).
+  // to the phone (window.__musilientMediaLog).
   const msNote = (m) => mediaLog(`${m} | local=${msLocal} remote=${msRemote} active=${activePlayerRef.current || '-'} device=${deviceRef.current?.kind} pos=${Math.round(shownPosition || 0)} transcoded=${!!jf?.transcoded?.()}`);
   // Lock screen / headset buttons: previous and next TRACK, never 10-second
   // skips (with seekbackward/seekforward set, iOS replaces the track buttons
@@ -3088,7 +3088,7 @@ export function usePlayer(jf) {
   useEffect(() => {
     const ms = typeof navigator !== 'undefined' && navigator.mediaSession;
     if (!ms || !downloadHold || msLocal || msRemote) return;
-    try { ms.metadata = new MediaMetadata({ title: t('Downloading {name}', { name: downloading.name }), artist: t('{done} of {total} songs', { done: downloading.done, total: downloading.total }), album: 'Slopify' }); } catch { /* unsupported */ }
+    try { ms.metadata = new MediaMetadata({ title: t('Downloading {name}', { name: downloading.name }), artist: t('{done} of {total} songs', { done: downloading.done, total: downloading.total }), album: 'Musilient' }); } catch { /* unsupported */ }
   }, [downloadHold, downloading?.name, downloading?.done, downloading?.total, msLocal, msRemote]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const ms = typeof navigator !== 'undefined' && navigator.mediaSession;

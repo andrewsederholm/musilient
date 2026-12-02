@@ -1,4 +1,4 @@
-// The server tells its network it is here (mDNS, _slopify._tcp), so Home
+// The server tells its network it is here (mDNS, _musilient._tcp), so Home
 // Assistant and other apps on the LAN can offer to set it up without anyone
 // typing an address. The TXT record carries a display name and the server's
 // random id, which lets an app recognise a server it already knows under
@@ -17,7 +17,7 @@ import type { DB } from './db.js';
 import { userId as randomId } from './ids.js';
 import { lanAddress } from './speakers/discovery.js';
 
-const TYPE = '_slopify._tcp.local';
+const TYPE = '_musilient._tcp.local';
 const SERVICES = '_services._dns-sd._udp.local';
 
 export function serverId(db: DB): string {
@@ -37,7 +37,7 @@ export function registerServerInfo(app: FastifyInstance, db: DB, opts: { name: s
 // The records for one server; ttl 0 says goodbye.
 export function records(o: { name: string; id: string; port: number; address: string }, ttl = 120) {
   const instance = `${o.name.replace(/\./g, ' ').slice(0, 63)}.${TYPE}`;
-  const host = `slopify-${o.id.slice(0, 8)}.local`;
+  const host = `musilient-${o.id.slice(0, 8)}.local`;
   return {
     instance, host,
     answers: [{ name: TYPE, type: 'PTR' as const, ttl: ttl && 4500, data: instance }],

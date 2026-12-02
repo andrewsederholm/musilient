@@ -1,8 +1,8 @@
-# Slopify brain
+# Musilient brain
 
 A recommender that learns how your household listens and picks what plays
 next: smart shuffle, autoplay when the queue runs out, song radio, the
-speakers. Optional. Slopify works fine without it and falls back to its own
+speakers. Optional. Musilient works fine without it and falls back to its own
 mixes whenever the brain is off, slow or busy.
 
 | It learns from | |
@@ -17,17 +17,17 @@ every night. It also:
 - **makes generated playlists**: type a vibe and it finds the songs that
   *sound* like it (CLAP understands words and audio in one space).
 - **makes Daily Mixes by sound** (opt-in): set `BRAIN_DAILY_MIXES=1` on
-  Slopify and each Daily Mix on Home is the artist plus the songs that sound
+  Musilient and each Daily Mix on Home is the artist plus the songs that sound
   most like the artist's songs you play most. Off: similar artists and
   genres, as before. Either way a Daily Mix stays the same all day and
   changes at your midnight.
 - **finds damaged songs**: anything it can't hear gets decoded end to end by
-  Slopify. A wrong length on record is fixed, a cut-off file or a saved
+  Musilient. A wrong length on record is fixed, a cut-off file or a saved
   preview gets replaced by Upgrade to FLAC, a stub is dropped.
 
 ## Add it
 
-Put it next to Slopify in the same `compose.yml` and give both the same key:
+Put it next to Musilient in the same `compose.yml` and give both the same key:
 
 ```
 echo "BRAIN_KEY=$(openssl rand -hex 32)" >> .env
@@ -35,19 +35,19 @@ echo "BRAIN_KEY=$(openssl rand -hex 32)" >> .env
 
 ```yaml
 services:
-  slopify:
+  musilient:
     # ...as in the main README, plus:
     environment:
       BRAIN_KEY: ${BRAIN_KEY}
 
   brain:
-    image: ghcr.io/lukasbaxter/slopify-brain:nvidia   # or :intel, :cpu
-    container_name: slopify-brain
+    image: ghcr.io/andrewsederholm/musilient-brain:nvidia   # or :intel, :cpu
+    container_name: musilient-brain
     restart: unless-stopped
     network_mode: host
     environment:
       BRAIN_KEY: ${BRAIN_KEY}
-      SLOPIFY_URL: http://127.0.0.1:8080   # Slopify's PORT
+      MUSILIENT_URL: http://127.0.0.1:8080   # Musilient's PORT
     volumes:
       - ./brain:/data
     # NVIDIA (needs the NVIDIA Container Toolkit):
@@ -59,11 +59,11 @@ services:
     # CPU: nothing
 ```
 
-`docker compose up -d`. That's it. It shows up in Slopify under **Settings ›
+`docker compose up -d`. That's it. It shows up in Musilient under **Settings ›
 Admin › Tasks › Brain** with what it's doing.
 
-On another machine: set `BRAIN_URL: http://<brain box>:8097` on Slopify and
-`SLOPIFY_URL: http://<slopify box>:<port>` on the brain. Use the LAN address,
+On another machine: set `BRAIN_URL: http://<brain box>:8097` on Musilient and
+`MUSILIENT_URL: http://<musilient box>:<port>` on the brain. Use the LAN address,
 not a public hostname behind a proxy.
 
 ## Images
@@ -85,7 +85,7 @@ In the Brain task's ⋯ menu:
 
 | Setting | |
 |---|---|
-| Use it for what plays next | off = Slopify's own mixes; it keeps learning |
+| Use it for what plays next | off = Musilient's own mixes; it keeps learning |
 | GPU power | Full, Normal (10 min on, 10 off), Light (5 on, 15 off), or don't use the GPU |
 | Heavy work from / until | e.g. 1 and 7 = only overnight |
 | Pause while anyone is listening | it reads each song once; turn on if your disks are slow |
@@ -102,15 +102,15 @@ Picking the next song takes milliseconds and is never held.
 | Variable | Default | |
 |---|---|---|
 | `BRAIN_KEY` | | the same on both, required |
-| `SLOPIFY_URL` | `http://127.0.0.1:8080` | Slopify as this box reaches it |
+| `MUSILIENT_URL` | `http://127.0.0.1:8080` | Musilient as this box reaches it |
 | `DEVICE` | `auto` | `auto` (Intel, then NVIDIA/AMD, then CPU), `xpu`, `cuda`, `cpu` |
 | `EMBED_WORKERS` | `3` | songs read at once |
-| `HOST` / `PORT` | `0.0.0.0` / `8097` | `HOST: 127.0.0.1` when Slopify is on the same machine |
+| `HOST` / `PORT` | `0.0.0.0` / `8097` | `HOST: 127.0.0.1` when Musilient is on the same machine |
 | `LAT` / `LON` | | instead of the Location setting |
-| `TZ` | Slopify's | local time, if the Location doesn't say |
+| `TZ` | Musilient's | local time, if the Location doesn't say |
 
 `GET /status` (with `X-Brain-Key`) has the details, including how well the
-last training did against Slopify's old mix. Songs that won't decode are in
+last training did against Musilient's old mix. Songs that won't decode are in
 `GET /undecodable`: usually a damaged file.
 
 ## Develop

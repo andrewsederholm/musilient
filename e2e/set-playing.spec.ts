@@ -18,14 +18,14 @@ test('a play asked for right after a system pause plays, it does not pause', asy
     await page.waitForTimeout(3200);
     await page.evaluate(() => {
       const w = window as any;
-      const el = w.__slopifyAudio().active as HTMLAudioElement;
+      const el = w.__musilientAudio().active as HTMLAudioElement;
       // The system's pause reaches the player, and in the same moment (no
       // render in between) a play is asked for.
       el.dispatchEvent(new Event('pause'));
       w.__player.executeCommand({ action: 'setPlaying', playing: true }, 'test');
     });
     await page.waitForTimeout(1200);
-    const st = await page.evaluate(() => { const w = window as any; return { paused: w.__slopifyAudio().active.paused, playing: w.__player.playing }; });
+    const st = await page.evaluate(() => { const w = window as any; return { paused: w.__musilientAudio().active.paused, playing: w.__player.playing }; });
     expect(st.paused).toBe(false);
     expect(st.playing).toBe(true);
   } finally {

@@ -24,16 +24,16 @@ test('a language picked on one device does not reload another one mid-song', asy
   try {
     await play(player, [await longest(player, 'First Light')], null);
     await expect.poll(() => player.evaluate(() => (window as any).__player.playing), { timeout: 10000 }).toBe(true);
-    await player.evaluate(() => { (window as any).__slopifyAudio().active.playbackRate = 0.5; (window as any).__marker = 1; });
+    await player.evaluate(() => { (window as any).__musilientAudio().active.playbackRate = 0.5; (window as any).__marker = 1; });
     await picker.evaluate(() => { (window as any).__marker = 1; });
     // Picked on the other device: that one reloads into it.
     await Promise.all([picker.waitForEvent('load', { timeout: 10000 }), picker.evaluate(() => (window as any).__updatePrefs({ language: 'de' }))]);
     expect(await picker.evaluate(() => (window as any).__marker)).toBeUndefined();
     // The playing device took the pick (for its next launch) and played on.
-    await expect.poll(() => player.evaluate(() => localStorage.getItem('slopify.lang.user')), { timeout: 10000 }).toBe('de');
+    await expect.poll(() => player.evaluate(() => localStorage.getItem('musilient.lang.user')), { timeout: 10000 }).toBe('de');
     await player.waitForTimeout(2500);
     expect(await player.evaluate(() => (window as any).__marker)).toBe(1);
-    expect(await player.evaluate(() => !(window as any).__slopifyAudio().active.paused)).toBe(true);
+    expect(await player.evaluate(() => !(window as any).__musilientAudio().active.paused)).toBe(true);
     // Paused and out of sight, it interrupts nobody: now it shows the pick.
     await player.evaluate(() => (window as any).__player.toggle());
     await expect.poll(() => player.evaluate(() => (window as any).__player.playing), { timeout: 5000 }).toBe(false);

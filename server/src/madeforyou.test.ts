@@ -7,7 +7,7 @@ import { openDb } from './db.js';
 import { dropGenreCache } from './genres.js';
 import { THEMES, inSeason, loadLib, listenerOf, pickThemeTracks, pickThisIs, buildForListener, listMade, searchMade, type Theme } from './madeforyou.js';
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-made-'));
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-made-'));
 const db = openDb(dir);
 const theme = (id: string) => THEMES.find((t) => t.id === id)!;
 

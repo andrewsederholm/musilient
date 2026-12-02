@@ -36,7 +36,7 @@ describe('canonical genres', () => {
 });
 
 describe('settling album genres', () => {
-  const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-genres-')));
+  const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-genres-')));
   const album = db.prepare('INSERT INTO albums (id, name, artist_id, artist, dir, track_count, added_at, sort_name) VALUES (?, ?, ?, ?, ?, 1, 0, ?)');
   const artist = db.prepare('INSERT INTO artists (id, name, sort_name) VALUES (?, ?, ?)');
   const track = db.prepare(`INSERT INTO tracks (id, path, mtime, size, title, artist, artists, artist_ids, album_id, album, album_artist, genres, added_at)
@@ -64,7 +64,7 @@ describe('settling album genres', () => {
   });
 
   it('a Deezer failure leaves the album unsettled; a real empty answer settles it', async () => {
-    const db2 = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-genres-f-')));
+    const db2 = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-genres-f-')));
     db2.prepare('INSERT INTO artists (id, name, sort_name) VALUES (?, ?, ?)').run('ar1', 'MF DOOM', 'mf doom');
     db2.prepare('INSERT INTO albums (id, name, artist_id, artist, dir, track_count, added_at, sort_name) VALUES (?, ?, ?, ?, ?, 1, 0, ?)')
       .run('b1', 'Special Herbs', 'ar1', 'MF DOOM', '/m/1', 'special herbs');
@@ -81,7 +81,7 @@ describe('settling album genres', () => {
   });
 
   it('three Deezer failures in a row stop the pass early', async () => {
-    const db3 = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-genres-s-')));
+    const db3 = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-genres-s-')));
     const album3 = db3.prepare('INSERT INTO albums (id, name, artist_id, artist, dir, track_count, added_at, sort_name) VALUES (?, ?, ?, ?, ?, 1, 0, ?)');
     for (let i = 0; i < 5; i++) album3.run(`c${i}`, `Album ${i}`, 'ar1', 'MF DOOM', `/m/${i}`, `album ${i}`);
     let calls = 0;

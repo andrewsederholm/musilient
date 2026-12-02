@@ -307,8 +307,8 @@ export function Lyrics({ player, jf }) {
   const [rev, setRev] = useState(0);
   useEffect(() => {
     const on = (e) => { if (e.detail === trackId) setRev((v) => v + 1); };
-    window.addEventListener('slopify:lyricschanged', on);
-    return () => window.removeEventListener('slopify:lyricschanged', on);
+    window.addEventListener('musilient:lyricschanged', on);
+    return () => window.removeEventListener('musilient:lyricschanged', on);
   }, [trackId]);
   useEffect(() => {
     if (!trackId) { setLines(null); setState('idle'); return; }

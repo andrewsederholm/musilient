@@ -1,4 +1,4 @@
-# Slopify brain. One file, one build arg for the card:
+# Musilient brain. One file, one build arg for the card:
 #   GPU=intel   Intel Arc / Battlemage (Level Zero)        -> :intel
 #   GPU=nvidia  NVIDIA, driver 570+ (the CUDA libs come with torch) -> :nvidia
 #   GPU=amd     AMD through ROCm (not tested on a real card yet)
@@ -26,9 +26,9 @@ COPY requirements.txt /app/
 RUN pip install -r /app/requirements.txt
 COPY brain /app/brain
 WORKDIR /app
-ENV SLOPIFY_BRAIN_GPU=$GPU
+ENV MUSILIENT_BRAIN_GPU=$GPU
 EXPOSE 8097
 HEALTHCHECK --interval=60s --timeout=5s --start-period=120s CMD curl -fs "http://127.0.0.1:$PORT/healthz" || exit 1
-# HOST=127.0.0.1 when Slopify runs on the same machine: nothing else needs it.
+# HOST=127.0.0.1 when Musilient runs on the same machine: nothing else needs it.
 ENV HOST=0.0.0.0 PORT=8097
 CMD ["sh", "-c", "exec uvicorn brain.serve:app --host \"$HOST\" --port \"$PORT\""]

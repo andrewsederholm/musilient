@@ -1,5 +1,5 @@
 {
-  "name": "slopify-mobile",
+  "name": "musilient-mobile",
   "version": "0.1.218",
   "main": "index.js",
   "dependencies": {
@@ -25,7 +25,7 @@
   "license": "AGPL-3.0-or-later",
   "repository": {
     "type": "git",
-    "url": "https://github.com/lukasbaxter/slopify.git"
+    "url": "https://github.com/andrewsederholm/musilient.git"
   },
   "devDependencies": {
     "patch-package": "^8.0.1"

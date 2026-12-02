@@ -1,6 +1,6 @@
 # Casting checks
 
-Plays through a real Slopify server on speakers, real or virtual, and checks
+Plays through a real Musilient server on speakers, real or virtual, and checks
 start, clock, pause, resume, seek, volume, next, track end and stop.
 
 Run the server on a Linux box on the speakers' LAN (Node's mDNS on macOS
@@ -8,9 +8,9 @@ can't see other devices):
 
 ```
 CLIAIRPLAY=/path/to/cliairplay tools/device-lab/cast-server.sh start <music dir>
-SLOPIFY_URL=http://<that box>:8095 SLOPIFY_USER=admin SLOPIFY_PASSWORD='lab password 123' \
+MUSILIENT_URL=http://<that box>:8095 MUSILIENT_USER=admin MUSILIENT_PASSWORD='lab password 123' \
   node tools/device-lab/cast-check.mjs --list
-SLOPIFY_URL=... node tools/device-lab/cast-check.mjs "Lab DLNA" "Lab AirPlay" "Lab Sonos" "Lab Roku"
+MUSILIENT_URL=... node tools/device-lab/cast-check.mjs "Lab DLNA" "Lab AirPlay" "Lab Sonos" "Lab Roku"
 ```
 
 Use tracks of 30 s or more (the end-of-track check seeks to 6 s before the end).
@@ -37,5 +37,5 @@ or format fails here the way it would on the device. They are not the
 vendors' firmware: AirPlay 2 over PTP, Apple TV pairing and Sonos S2 quirks
 still need a real device.
 
-Fire TV runs Android: test the Slopify TV app on an Android TV emulator
+Fire TV runs Android: test the Musilient TV app on an Android TV emulator
 without Google services (see the main README in this folder).

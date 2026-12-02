@@ -11,8 +11,8 @@ const copyTree = (from: string, to: string) => fs.cpSync(from, to, { recursive: 
 
 describe('heads', () => {
   it('head + rest reads back exactly the original bytes, for any range', async () => {
-    const db = openDb(tmp('slopify-heads-'));
-    const cache = tmp('slopify-cache-');
+    const db = openDb(tmp('musilient-heads-'));
+    const cache = tmp('musilient-cache-');
     const file = fs.readdirSync(path.join(MUSIC, 'The Fixture Band', 'Second Wind')).filter((f) => f.endsWith('.mp3')).map((f) => path.join(MUSIC, 'The Fixture Band', 'Second Wind', f))[0];
     const size = fs.statSync(file).size;
     const len = await headLength(file, size, 6000, 1);
@@ -29,7 +29,7 @@ describe('heads', () => {
   });
 
   it('destroying the joined stream destroys both inner file streams (a client abort must close fds)', async () => {
-    const dir = tmp('slopify-tear-');
+    const dir = tmp('musilient-tear-');
     const data = Buffer.alloc(400000, 7);
     const full = path.join(dir, 'full'); fs.writeFileSync(full, data);
     const headFile = path.join(dir, 'head'); fs.writeFileSync(headFile, data.subarray(0, 100000));
@@ -45,7 +45,7 @@ describe('heads', () => {
   });
 
   it('destroying the alt-fallback wrapper destroys the inner stream', async () => {
-    const dir = tmp('slopify-tear2-');
+    const dir = tmp('musilient-tear2-');
     const alt = path.join(dir, 'alt'); fs.writeFileSync(alt, Buffer.alloc(300000, 3));
     const spy = vi.spyOn(fs, 'createReadStream');
     const out = openBytes(path.join(dir, 'missing'), null, 0, 299999, alt);
@@ -60,9 +60,9 @@ describe('heads', () => {
 
 describe('ingest', () => {
   const setup = () => {
-    const incoming = tmp('slopify-in-'), nas = tmp('slopify-nas-'), cache = tmp('slopify-c-');
+    const incoming = tmp('musilient-in-'), nas = tmp('musilient-nas-'), cache = tmp('musilient-c-');
     copyTree(path.join(MUSIC, 'The Fixture Band'), path.join(incoming, 'The Fixture Band'));
-    const db = openDb(tmp('slopify-idb-'));
+    const db = openDb(tmp('musilient-idb-'));
     return { incoming, nas, cache, db };
   };
 
@@ -132,9 +132,9 @@ describe('ingest', () => {
 
 describe('ingest while a sweep runs', () => {
   it('a request for particular folders waits for the running sweep, then runs itself', async () => {
-    const incoming = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-in2-')), nas = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-nas2-')), cache = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-c2-'));
+    const incoming = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-in2-')), nas = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-nas2-')), cache = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-c2-'));
     fs.cpSync(path.join(MUSIC, 'The Fixture Band'), path.join(incoming, 'The Fixture Band'), { recursive: true, preserveTimestamps: true });
-    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-idb2-')));
+    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-idb2-')));
     // settleMs huge: the background sweep takes nothing; the folder request ignores settling
     const ing = new Ingest(db, { incomingDir: incoming, nasDir: nas, musicDir: nas, cacheDir: cache, headSeconds: 1, settleMs: 1e12, deleteAfter: false });
     const bg = ing.sweep();
@@ -146,7 +146,7 @@ describe('ingest while a sweep runs', () => {
 
 describe('ingest and Synology leftovers', () => {
   it('never copies @eaDir or SYNO index folders, and clears one that blocks a real file on the NAS', async () => {
-    const incoming = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-in3-')), nas = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-nas3-')), cache = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-c3-'));
+    const incoming = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-in3-')), nas = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-nas3-')), cache = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-c3-'));
     const album = path.join(incoming, 'The Fixture Band');
     fs.cpSync(path.join(MUSIC, 'The Fixture Band'), album, { recursive: true, preserveTimestamps: true });
     const sub = path.join(album, 'Second Wind');
@@ -155,7 +155,7 @@ describe('ingest and Synology leftovers', () => {
     const song = fs.readdirSync(sub).find((f) => f.endsWith('.mp3'))!;
     const blocker = path.join(nas, 'The Fixture Band', 'Second Wind', song);
     fs.mkdirSync(blocker, { recursive: true }); fs.writeFileSync(path.join(blocker, 'SYNOAUDIO_01APIC_03.jpg'), 'i');
-    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-idb3-')));
+    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-idb3-')));
     const st = await new Ingest(db, { incomingDir: incoming, nasDir: nas, musicDir: nas, cacheDir: cache, headSeconds: 1, settleMs: 0, deleteAfter: false }).sweep();
     expect(st.errors).toEqual([]);
     expect(fs.statSync(blocker).isFile()).toBe(true);
@@ -166,9 +166,9 @@ describe('ingest and Synology leftovers', () => {
 
 describe('ingest deletion waits', () => {
   it('copies a folder written a minute ago but does not delete it yet', async () => {
-    const incoming = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-in4-')), nas = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-nas4-')), cache = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-c4-'));
+    const incoming = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-in4-')), nas = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-nas4-')), cache = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-c4-'));
     fs.cpSync(path.join(MUSIC, 'The Fixture Band'), path.join(incoming, 'The Fixture Band'), { recursive: true }); // fresh mtimes
-    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-idb4-')));
+    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-idb4-')));
     const st = await new Ingest(db, { incomingDir: incoming, nasDir: nas, musicDir: nas, cacheDir: cache, headSeconds: 1, settleMs: 0, deleteAfter: true }).sweep();
     expect(st.copied).toBeGreaterThan(0);
     expect(st.deletedDirs).toBe(0);
@@ -178,9 +178,9 @@ describe('ingest deletion waits', () => {
 
 describe('ingest remembers', () => {
   it('a second sweep does not touch the NAS for files it verified; deletion still re-checks the NAS', async () => {
-    const incoming = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-in5-')), nas = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-nas5-')), cache = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-c5-'));
+    const incoming = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-in5-')), nas = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-nas5-')), cache = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-c5-'));
     fs.cpSync(path.join(MUSIC, 'The Fixture Band'), path.join(incoming, 'The Fixture Band'), { recursive: true, preserveTimestamps: true });
-    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-idb5-')));
+    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-idb5-')));
     const o = { incomingDir: incoming, nasDir: nas, musicDir: nas, cacheDir: cache, headSeconds: 1, settleMs: 0, deleteAfter: false };
     await new Ingest(db, o).sweep();
     // the NAS copy of one album disappears: the next sweep trusts its record (no NAS access)...
@@ -197,7 +197,7 @@ describe('ingest remembers', () => {
 
 describe('reading a song not on the NAS yet', () => {
   it('falls back to the same path in the drop folder, head or not', async () => {
-    const nas = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-nas6-')), drop = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-drop6-'));
+    const nas = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-nas6-')), drop = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-drop6-'));
     const data = Buffer.from('0123456789abcdefghij'); fs.writeFileSync(path.join(drop, 'a.flac'), data);
     const readAll2 = async (s: NodeJS.ReadableStream) => { const parts: Buffer[] = []; for await (const c of s) parts.push(c as Buffer); return Buffer.concat(parts); };
     expect((await readAll2(openBytes(path.join(nas, 'a.flac'), null, 2, 9, path.join(drop, 'a.flac')))).toString()).toBe('23456789');

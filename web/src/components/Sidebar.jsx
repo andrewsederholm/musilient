@@ -42,10 +42,10 @@ const Pin = () => (
     <path d="M8.822.797a2.72 2.72 0 0 1 3.847 0l2.534 2.533a2.72 2.72 0 0 1 0 3.848l-3.678 3.678-1.337 4.988-4.486-4.486L1.28 15.78a.75.75 0 0 1-1.06-1.06l4.422-4.422L.156 5.812l4.987-1.337L8.822.797z" />
   </svg>
 );
-const toast = (m) => window.dispatchEvent(new CustomEvent('slopify:toast', { detail: m }));
+const toast = (m) => window.dispatchEvent(new CustomEvent('musilient:toast', { detail: m }));
 const newRev = () => `r${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 // Which folders are open is this device's own (like the grid / list view).
-const OPEN_KEY = 'slopify.libOpenFolders';
+const OPEN_KEY = 'musilient.libOpenFolders';
 const readOpen = () => { try { return new Set(JSON.parse(localStorage.getItem(OPEN_KEY) || '[]')); } catch { return new Set(); } };
 
 export default function Sidebar({ view, onView, playlists, likedCount, onOpen, onOpenLiked, onCreate, jf, loading,
@@ -72,8 +72,8 @@ export default function Sidebar({ view, onView, playlists, likedCount, onOpen, o
   }, [prefs?._libraryLayout, load]);
   useEffect(() => {
     const on = (e) => { if (e.detail === '/api/library/layout') load(); };
-    window.addEventListener('slopify:fresh', on);
-    return () => window.removeEventListener('slopify:fresh', on);
+    window.addEventListener('musilient:fresh', on);
+    return () => window.removeEventListener('musilient:fresh', on);
   }, [load]);
   // next: the layout to show now; call(rev): the server change, answering
   // with the layout as the server has it (or nothing, then it is read again).
@@ -212,7 +212,7 @@ export default function Sidebar({ view, onView, playlists, likedCount, onOpen, o
     { sep: true },
     { label: pinned.has(e.id) ? t('Unpin artist') : t('Pin artist'), onClick: () => togglePin(e.id) },
     { label: t('Share'), onClick: () => shareItem({ kind: 'artist', id: e.id, title: e.item.Name }) },
-    { label: t('Unfollow'), onClick: async () => { await jf.setFavorite(e.id, false).catch(() => {}); window.dispatchEvent(new CustomEvent('slopify:librarychanged')); } },
+    { label: t('Unfollow'), onClick: async () => { await jf.setFavorite(e.id, false).catch(() => {}); window.dispatchEvent(new CustomEvent('musilient:librarychanged')); } },
   ] : [
     { label: t('Add to queue'), onClick: () => playEntry(e, true) },
     { label: t('Play'), onClick: () => playEntry(e) },

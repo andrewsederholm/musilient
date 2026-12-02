@@ -17,7 +17,7 @@ export function bridgedContainer(hostname = os.hostname(), dockerenv = fs.exists
 }
 
 export const defaultServerName = (hostname = os.hostname(), bridged = bridgedContainer(hostname)) =>
-  bridged ? 'Slopify' : `Slopify on ${hostname.split('.')[0] || 'this server'}`;
+  bridged ? 'Musilient' : `Musilient on ${hostname.split('.')[0] || 'this server'}`;
 
 // The address speakers fetch audio from: PUBLIC_URL, or this machine's LAN
 // address. Inside a bridged container there is no address worth guessing.

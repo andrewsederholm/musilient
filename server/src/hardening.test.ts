@@ -5,7 +5,7 @@ import { scanLibrary } from './scanner.js';
 import { token as newToken } from './ids.js';
 
 // Audit 2026-10-21: tokens that leave the server, and ids a client may write.
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-hard-'));
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-hard-'));
 const MUSIC = path.resolve(process.env.MUSIC_DIR || path.join(process.cwd(), '..', 'fixtures', 'music'));
 let app: Awaited<ReturnType<typeof buildServer>>;
 let admin = '';

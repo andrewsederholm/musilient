@@ -1,4 +1,4 @@
-// A second Slopify client for the harness: a headless Chromium page logged
+// A second Musilient client for the harness: a headless Chromium page logged
 // in as the same account (no window), driven through a command file, so the
 // simulator's phone can show and control a session playing elsewhere.
 //

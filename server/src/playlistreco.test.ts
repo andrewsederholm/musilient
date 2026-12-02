@@ -6,7 +6,7 @@ import { playlistRecommendations, warmPlaylistReco } from './playlistreco.js';
 import { bumpLibraryVersion } from './db.js';
 
 const MUSIC = path.resolve(process.env.MUSIC_DIR || path.join(process.cwd(), '..', 'fixtures', 'music'));
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-reco-'));
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-reco-'));
 let app: Awaited<ReturnType<typeof buildServer>>; let db: any;
 
 beforeAll(async () => {

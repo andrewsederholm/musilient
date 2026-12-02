@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 
 const MUSIC = path.resolve(process.env.MUSIC_DIR || path.join(process.cwd(), '..', 'fixtures', 'music'));
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-api-'));
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-api-'));
 let app: Awaited<ReturnType<typeof buildServer>>; let tok = '';
 const get = (url: string) => app.inject({ method: 'GET', url, headers: { authorization: `Bearer ${tok}` } });
 const send = (method: any, url: string, payload?: any) => app.inject({ method, url, payload, headers: { authorization: `Bearer ${tok}` } });

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# A throwaway Slopify server with speakers on, for cast-check.mjs: runs on a
+# A throwaway Musilient server with speakers on, for cast-check.mjs: runs on a
 # Linux box on the same LAN as the speakers (mDNS from macOS does not reach
 # Node), on a test library, with its own data dir. Its address is the box's
 # own LAN address, found at start.
@@ -7,13 +7,13 @@
 #   tools/device-lab/cast-server.sh start [music dir]   build, then run on :${CAST_PORT:-8095}
 #   tools/device-lab/cast-server.sh stop | status | log
 #
-# Env: CAST_PORT (8095), CAST_DIR (state, default ~/.cache/slopify-cast),
+# Env: CAST_PORT (8095), CAST_DIR (state, default ~/.cache/musilient-cast),
 # CLIAIRPLAY (path to the cliairplay binary, for AirPlay), CAST_PASSWORD
 # (admin password set on first start, default "lab password 123").
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 PORT="${CAST_PORT:-8095}"
-DIR="${CAST_DIR:-$HOME/.cache/slopify-cast}"
+DIR="${CAST_DIR:-$HOME/.cache/musilient-cast}"
 PW="${CAST_PASSWORD:-lab password 123}"
 mkdir -p "$DIR"
 pidf="$DIR/server.pid"
@@ -34,7 +34,7 @@ case "${1:-}" in
     # First start: the admin's password (admin/admin until changed).
     tok="$(curl -fs -XPOST "http://127.0.0.1:$PORT/api/auth/login" -H 'content-type: application/json' -d '{"username":"admin","password":"admin"}' 2>/dev/null | sed -n 's/.*"token":"\([^"]*\)".*/\1/p' || true)"
     [[ -n "$tok" ]] && curl -fs -XPOST "http://127.0.0.1:$PORT/api/auth/password" -H "authorization: Bearer $tok" -H 'content-type: application/json' -d "{\"password\":\"$PW\"}" >/dev/null
-    echo "running at http://$ip:$PORT (pid $(cat "$pidf")); SLOPIFY_USER=admin SLOPIFY_PASSWORD='$PW'"
+    echo "running at http://$ip:$PORT (pid $(cat "$pidf")); MUSILIENT_USER=admin MUSILIENT_PASSWORD='$PW'"
     ;;
   stop) running && kill "$(cat "$pidf")" && echo stopped || echo "not running"; rm -f "$pidf" ;;
   status) running && echo "running (pid $(cat "$pidf")) at http://$(lan_ip):$PORT" || echo "not running" ;;

@@ -1,4 +1,4 @@
-# Python here is the Home Assistant integration (custom_components/slopify)
+# Python here is the Home Assistant integration (custom_components/musilient)
 # and its tests (ha/); the aligner keeps its own style.
 target-version = "py313"
 line-length = 120

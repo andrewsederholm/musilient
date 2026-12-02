@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import { buildServer } from './app.js';
 
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-reports-'));
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-reports-'));
 let app: Awaited<ReturnType<typeof buildServer>>;
 let token = '';
 

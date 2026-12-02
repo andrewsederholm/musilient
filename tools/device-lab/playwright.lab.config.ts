@@ -5,7 +5,7 @@ import path from 'node:path';
 // side. lab.sh starts one `playwright test -c` per lane with:
 //   LAB_LANE  chromium | firefox | webkit | phone
 //   LAB_PORT  the lane's server port (default 8180)
-//   LAB_DATA  the lane's data dir (default /tmp/slopify-lab-<lane>)
+//   LAB_DATA  the lane's data dir (default /tmp/musilient-lab-<lane>)
 //   LAB_OPEN_GATES=1  name a desktop lane's project 'chromium', so the specs
 //             gated on `project.name === 'chromium'` (two-device and
 //             one-run-is-enough tests) run in that engine too
@@ -14,7 +14,7 @@ import path from 'node:path';
 const root = path.resolve(__dirname, '../..');
 const lane = process.env.LAB_LANE || 'chromium';
 const port = Number(process.env.LAB_PORT || 8180);
-const data = process.env.LAB_DATA || `/tmp/slopify-lab-${lane}`;
+const data = process.env.LAB_DATA || `/tmp/musilient-lab-${lane}`;
 const chromeArgs = ['--autoplay-policy=no-user-gesture-required'];
 
 const use: Record<string, unknown> = {

@@ -7,7 +7,7 @@ import { buildPool, finalize, Progress } from './ai.js';
 import { parseExport, importSpotify, requestPending, fillPending, type Parsed } from './spotifyImport.js';
 
 const MUSIC = path.resolve(process.env.MUSIC_DIR || path.join(process.cwd(), '..', 'fixtures', 'music'));
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-ai-'));
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-ai-'));
 const db = openDb(DATA);
 let tracks: any[] = [];
 
@@ -62,7 +62,7 @@ describe('progress', () => {
 describe('requested songs', () => {
   it('a requested song that arrives is appended to its playlist once', async () => {
     const { buildServer } = await import('./app.js');
-    const D2 = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-ai2-'));
+    const D2 = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-ai2-'));
     const app = await buildServer({ dataDir: D2, musicDir: MUSIC });
     const d2 = (app as any).db;
     await scanLibrary(d2, { musicDir: MUSIC, dataDir: D2 });

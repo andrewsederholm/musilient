@@ -169,7 +169,7 @@ spare does depends on where the sound goes.
   proxy and the HLS routes opt out of the limiter entirely.
 - **Token touch.** `UPDATE tokens SET last_seen` ran on every request; now
   once a minute per token.
-- **nginx.** `upstream slopify { keepalive 32 }` plus `proxy_set_header
+- **nginx.** `upstream musilient { keepalive 32 }` plus `proxy_set_header
   Connection ""` (every segment was opening a new connection to node), and a
   TLS session cache. Behind Cloudflare, make the record DNS-only: its proxy
   throttles the audio streams.

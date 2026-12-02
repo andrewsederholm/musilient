@@ -1,10 +1,10 @@
 # iPhone
 
-Until Slopify is in the App Store, there are two ways onto an iPhone.
+Until Musilient is in the App Store, there are two ways onto an iPhone.
 
 ## Home Screen web app (nothing to install)
 
-In Safari open your Slopify address, tap Share, then **Add to Home Screen**.
+In Safari open your Musilient address, tap Share, then **Add to Home Screen**.
 It opens full screen with its own icon and never expires. The one thing it
 cannot do is use the volume buttons for a speaker the music is playing on.
 
@@ -13,14 +13,14 @@ cannot do is use the volume buttons for a speaker the music is playing on.
 [SideStore](https://sidestore.io) installs apps signed with your own free
 Apple ID and renews them on the phone over Wi-Fi, so they keep working past
 Apple's 7 days without a computer. Each release has an unsigned
-`Slopify-<version>.ipa` and a SideStore source that offers updates.
+`Musilient-<version>.ipa` and a SideStore source that offers updates.
 
 1. Set up SideStore with [iloader](https://github.com/nab138/iloader) and
    LocalDevVPN, following the
    [SideStore guide](https://docs.sidestore.io/docs/installation/prerequisites).
 2. In SideStore, open **Sources**, tap **+**, and add:
-   `https://github.com/lukasbaxter/slopify/releases/latest/download/sidestore-source.json`
-3. Install Slopify from that source. New releases show up under Updates.
+   `https://github.com/andrewsederholm/musilient/releases/latest/download/sidestore-source.json`
+3. Install Musilient from that source. New releases show up under Updates.
 
 Keep LocalDevVPN connected when SideStore installs or refreshes, and open
 SideStore every few days (or add its refresh to a Shortcuts automation) so

@@ -8,8 +8,8 @@ import { scanLibrary } from './scanner.js';
 // (640 at most): the server makes the big copy from the original, never
 // larger than it, and falls back to 640 when the original is gone.
 const FIX = path.resolve(process.env.MUSIC_DIR || path.join(process.cwd(), '..', 'fixtures', 'music'));
-const MUSIC = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-artbig-music-'));
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-artbig-'));
+const MUSIC = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-artbig-music-'));
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-artbig-'));
 let app: Awaited<ReturnType<typeof buildServer>>; let db: any;
 const square = (n: number, r: number) => sharp({ create: { width: n, height: n, channels: 3, background: { r, g: 90, b: 140 } } }).jpeg().toBuffer();
 const album = (name: string) => db.prepare('SELECT id FROM albums WHERE name = ?').get(name).id as string;

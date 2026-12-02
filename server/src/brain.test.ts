@@ -51,7 +51,7 @@ describe('play tracker', () => {
 });
 
 const MUSIC = path.resolve(process.env.MUSIC_DIR || path.join(process.cwd(), '..', 'fixtures', 'music'));
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-brain-'));
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-brain-'));
 let app: Awaited<ReturnType<typeof buildServer>>; let tok = '';
 let fake: http.Server; let answer: (body: any) => any = () => ({ items: [] }); let asked: any = null;
 let trainedAt = 1000; let trainAsked = 0; let searched: any = null; let retried: string[] = []; let undecodable: string[] = [];
@@ -101,7 +101,7 @@ describe('brain', () => {
   });
   it('the brain is not rate limited, a visitor is', async () => {
     const saved = config.rateMax; config.rateMax = 5;
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-brain-rl-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-brain-rl-'));
     const small = await buildServer({ dataDir: dir, musicDir: MUSIC });
     try {
       const codes = async (headers: any) => { const out: number[] = []; for (let i = 0; i < 12; i++) out.push((await small.inject({ method: 'GET', url: '/api/brain/catalog?limit=1', headers })).statusCode); return out; };

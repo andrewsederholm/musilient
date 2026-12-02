@@ -16,10 +16,10 @@ from homeassistant.core import HomeAssistant
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from .fake_slopify import BOB_ID, SPEAKER_DEN, SPEAKER_KITCHEN, T4, FakeSlopify, now_playing
+from .fake_musilient import BOB_ID, SPEAKER_DEN, SPEAKER_KITCHEN, T4, FakeMusilient, now_playing
 from .test_household import settle
 
-DEN = "media_player.den_slopify"
+DEN = "media_player.den_musilient"
 OWN = {
     "volume": 40,
     "muted": False,
@@ -33,7 +33,7 @@ OWN = {
 
 
 @pytest.fixture
-async def speakers(hass: HomeAssistant, entry: MockConfigEntry, fake: FakeSlopify) -> MockConfigEntry:
+async def speakers(hass: HomeAssistant, entry: MockConfigEntry, fake: FakeMusilient) -> MockConfigEntry:
     fake.admin = True
     fake.lan = [SPEAKER_KITCHEN, SPEAKER_DEN]
     fake.speaker_states[SPEAKER_DEN["id"]] = dict(OWN)
@@ -56,16 +56,16 @@ async def test_a_speaker_shows_what_it_plays_on_its_own(hass: HomeAssistant, spe
     assert state.attributes[ATTR_INPUT_SOURCE] == "HDMI ARC"
     assert state.attributes[ATTR_MEDIA_VOLUME_LEVEL] == 0.4
     assert state.attributes[ATTR_INPUT_SOURCE_LIST] == [
-        "Slopify - alice",
-        "Slopify - bob",
-        "Slopify - carol",
+        "Musilient - alice",
+        "Musilient - bob",
+        "Musilient - carol",
         "HDMI ARC",
         "Spotify",
     ]
     assert state.attributes[ATTR_SUPPORTED_FEATURES] & MediaPlayerEntityFeature.VOLUME_SET
 
 
-async def test_its_own_controls(hass: HomeAssistant, speakers: MockConfigEntry, fake: FakeSlopify) -> None:
+async def test_its_own_controls(hass: HomeAssistant, speakers: MockConfigEntry, fake: FakeMusilient) -> None:
     await call(hass, "volume_set", volume_level=0.25)
     await call(hass, "media_pause")
     await call(hass, "select_source", source="Spotify")
@@ -76,14 +76,14 @@ async def test_its_own_controls(hass: HomeAssistant, speakers: MockConfigEntry, 
     ]
 
 
-async def test_slopify_music_on_it_still_uses_its_own_volume(
-    hass: HomeAssistant, speakers: MockConfigEntry, fake: FakeSlopify
+async def test_musilient_music_on_it_still_uses_its_own_volume(
+    hass: HomeAssistant, speakers: MockConfigEntry, fake: FakeMusilient
 ) -> None:
     np = now_playing(T4, volume=90, device={"id": "bluos:10.0.0.6", "kind": "bluos", "name": "Den"})
     await fake.set_roster(players=[{"id": f"server:{BOB_ID}", "nowPlaying": np}], active=f"server:{BOB_ID}", uid=BOB_ID)
     await settle(hass, fake)
     state = hass.states.get(DEN)
-    assert state.attributes[ATTR_INPUT_SOURCE] == "Slopify - bob"
+    assert state.attributes[ATTR_INPUT_SOURCE] == "Musilient - bob"
     assert state.attributes[ATTR_MEDIA_VOLUME_LEVEL] == 0.4
     await call(hass, "media_pause")
     await fake.wait_for(lambda: fake.commands_of(BOB_ID))
@@ -92,7 +92,7 @@ async def test_slopify_music_on_it_still_uses_its_own_volume(
 
 
 async def test_spotify_on_a_speaker_shows_as_spotify_with_its_artwork(
-    hass: HomeAssistant, speakers: MockConfigEntry, fake: FakeSlopify, hass_client: Any
+    hass: HomeAssistant, speakers: MockConfigEntry, fake: FakeMusilient, hass_client: Any
 ) -> None:
     art = f"{fake.url}/api/healthz"  # any public URL stands in for the Spotify CDN
     fake.speaker_states[SPEAKER_DEN["id"]] = {

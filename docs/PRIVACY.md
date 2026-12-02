@@ -1,7 +1,7 @@
 # What leaves your server
 
-Slopify is built to run in your home and keep your music, your listening and
-your accounts there. Nothing is sent to the Slopify project: there is no
+Musilient is built to run in your home and keep your music, your listening and
+your accounts there. Nothing is sent to the Musilient project: there is no
 telemetry, no analytics, no crash reporting and no account with anyone.
 
 Some features look things up on public services. What they send is the names of
@@ -24,19 +24,19 @@ Every lookup can be turned off.
 
 On your local network only, never beyond it:
 
-- The server announces itself over mDNS (`_slopify._tcp`) so Home Assistant can
+- The server announces itself over mDNS (`_musilient._tcp`) so Home Assistant can
   find it (`MDNS=0` to stop).
 - It finds speakers (`SPEAKERS=0` to stop):
 
   | How | Finds |
   | --- | --- |
-  | mDNS | Chromecast and Google TV, BluOS, AirPlay (Apple TV, HomePod), DIY `slopify-speaker/1` bridges |
+  | mDNS | Chromecast and Google TV, BluOS, AirPlay (Apple TV, HomePod), DIY `musilient-speaker/1` bridges |
   | SSDP (UPnP) | DLNA renderers (Sonos, HEOS, smart TVs, Kodi), Roku |
-  | A sweep of its own /24 every minute, ports 8009, 11000, 7780 and 7781 | Cast devices mDNS missed, BluOS, bridges, TVs running the Slopify TV agent |
+  | A sweep of its own /24 every minute, ports 8009, 11000, 7780 and 7781 | Cast devices mDNS missed, BluOS, bridges, TVs running the Musilient TV agent |
 
 - Speakers fetch the audio they play from the server (`PUBLIC_URL`).
 
-The Home Assistant integration talks only to your Slopify server.
+The Home Assistant integration talks only to your Musilient server.
 
 If you find a request that is not listed here, please open an issue: this page
 is meant to be complete.

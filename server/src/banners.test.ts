@@ -6,7 +6,7 @@ import { scanLibrary } from './scanner.js';
 import { artistBannersPass } from './enrich.js';
 
 const MUSIC = path.resolve(process.env.MUSIC_DIR || path.join(process.cwd(), '..', 'fixtures', 'music'));
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-banner-'));
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-banner-'));
 let app: Awaited<ReturnType<typeof buildServer>>; let db: any; let tok = '';
 
 beforeAll(async () => {

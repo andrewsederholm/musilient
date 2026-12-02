@@ -34,7 +34,7 @@ export function usePlayingFrom(player, jf) {
     if (ctx === 'radar') { set({ kind: t('PLAYING FROM PLAYLIST'), name: t('Release Radar') }); return undefined; }
     if (id.startsWith('browse:')) {
       // Genre tiles are cached by the search page; the id is the tile's.
-      let tiles = null; try { tiles = JSON.parse(localStorage.getItem('slopify.browse') || 'null'); } catch {}
+      let tiles = null; try { tiles = JSON.parse(localStorage.getItem('musilient.browse') || 'null'); } catch {}
       const tile = Array.isArray(tiles) ? tiles.find((x) => x.id === id.slice(7)) : null;
       set({ kind: t('PLAYING FROM GENRE'), name: tile?.name || t('Genre') });
       return undefined;
@@ -150,7 +150,7 @@ const CastGlyph = () => (
   </svg>
 );
 
-// The shape of the other Slopify device the music is on (laptop, phone...),
+// The shape of the other Musilient device the music is on (laptop, phone...),
 // or null when it is on a speaker.
 function elsewhereForm(player) {
   const { roster, relay } = player;
@@ -189,7 +189,7 @@ export function sessionDeviceOf(player, devices) {
         // The other client is driving a speaker: the session is ON the speaker.
         ? { ...(devices.find((d) => d.id === activeSpeaker.id) || { ...activeSpeaker, model: '' }), playingOn }
         : devices.find((d) => d.kind === 'relay' && d.relayClientId === activeId)
-          || { id: `relay:${activeId}`, kind: 'relay', name: (roster.players || []).find((p) => p.id === activeId)?.name || 'Slopify', form: (roster.players || []).find((p) => p.id === activeId)?.form || null })
+          || { id: `relay:${activeId}`, kind: 'relay', name: (roster.players || []).find((p) => p.id === activeId)?.name || 'Musilient', form: (roster.players || []).find((p) => p.id === activeId)?.form || null })
     : device;
 }
 

@@ -3,7 +3,7 @@ import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'
 import { buildServer } from './app.js';
 import { records } from './advertise.js';
 
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-adv-'));
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-adv-'));
 let app: Awaited<ReturnType<typeof buildServer>>;
 
 beforeAll(async () => { app = await buildServer({ dataDir: DATA, musicDir: DATA }); }, 60000);
@@ -19,17 +19,17 @@ describe('finding the server on the network', () => {
     expect(a.id).toMatch(/^[0-9a-f]{32}$/);
     expect(b.id).toBe(a.id);
     // Every app links to the source (the AGPL asks it of a network service).
-    expect(a).toMatchObject({ license: 'AGPL-3.0-or-later', source: 'https://github.com/lukasbaxter/slopify' });
+    expect(a).toMatchObject({ license: 'AGPL-3.0-or-later', source: 'https://github.com/andrewsederholm/musilient' });
     expect(a.version).toMatch(/^\d+\.\d+\.\d+/);
   });
   it('the announcement points at the LAN address only, under a name of its own', () => {
-    const r = records({ name: 'Slopify on box.lan', id: 'abcdef0123456789abcdef0123456789', port: 8090, address: '192.168.1.20' });
-    expect(r.answers[0]).toMatchObject({ name: '_slopify._tcp.local', type: 'PTR', data: 'Slopify on box lan._slopify._tcp.local' });
+    const r = records({ name: 'Musilient on box.lan', id: 'abcdef0123456789abcdef0123456789', port: 8090, address: '192.168.1.20' });
+    expect(r.answers[0]).toMatchObject({ name: '_musilient._tcp.local', type: 'PTR', data: 'Musilient on box lan._musilient._tcp.local' });
     const a = r.additionals.filter((x) => x.type === 'A');
     expect(a).toHaveLength(1);
-    expect(a[0]).toMatchObject({ name: 'slopify-abcdef01.local', data: '192.168.1.20' });
-    expect(r.additionals.find((x) => x.type === 'SRV')!.data).toMatchObject({ port: 8090, target: 'slopify-abcdef01.local' });
-    expect(r.additionals.find((x) => x.type === 'TXT')!.data).toEqual(['id=abcdef0123456789abcdef0123456789', 'name=Slopify on box.lan']);
+    expect(a[0]).toMatchObject({ name: 'musilient-abcdef01.local', data: '192.168.1.20' });
+    expect(r.additionals.find((x) => x.type === 'SRV')!.data).toMatchObject({ port: 8090, target: 'musilient-abcdef01.local' });
+    expect(r.additionals.find((x) => x.type === 'TXT')!.data).toEqual(['id=abcdef0123456789abcdef0123456789', 'name=Musilient on box.lan']);
     expect(records({ name: 'x', id: 'abcdef0123456789abcdef0123456789', port: 1, address: '10.0.0.1' }, 0).additionals.every((x) => x.ttl === 0)).toBe(true);
   });
 });

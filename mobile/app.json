@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Slopify",
-    "slug": "slopify",
+    "name": "Musilient",
+    "slug": "musilient",
     "version": "0.1.218",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -14,7 +14,7 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.lukasbaxter.slopify",
+      "bundleIdentifier": "com.musilient",
       "infoPlist": {
         "UIBackgroundModes": [
           "audio"
@@ -23,11 +23,11 @@
           "NSAllowsArbitraryLoads": true,
           "NSAllowsLocalNetworking": true
         },
-        "NSLocalNetworkUsageDescription": "Slopify connects to your music server on your home network."
+        "NSLocalNetworkUsageDescription": "Musilient connects to your music server on your home network."
       }
     },
     "android": {
-      "package": "com.lukasbaxter.slopify",
+      "package": "com.musilient",
       "adaptiveIcon": {
         "backgroundColor": "#000000",
         "foregroundImage": "./assets/android-icon-foreground.png",

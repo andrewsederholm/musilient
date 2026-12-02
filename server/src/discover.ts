@@ -157,7 +157,7 @@ export async function relatedInLibrary(db: DB, a: { id: string; name: string }, 
 // title (a remix or live take is its own title), then everything else of
 // theirs by plays on this server, then by title. Without an answer (offline,
 // an artist they do not know) it is this server's plays alone. No keys needed.
-const MB_UA = 'Slopify/0.1 (self-hosted music server; https://github.com/lukasbaxter/slopify)';
+const MB_UA = 'Musilient/0.1 (self-hosted music server; https://github.com/andrewsederholm/musilient)';
 export async function popularOrder(db: DB, a: { id: string; name: string }, o: { fetcher?: typeof fetch; log?: (m: string) => void } = {}): Promise<string[]> {
   const rows = db.prepare('SELECT t.id, t.title, t.album_id, al.artist_id FROM tracks t JOIN albums al ON al.id = t.album_id WHERE t.artist_ids LIKE ?').all(`%"${a.id}"%`) as { id: string; title: string; album_id: string; artist_id: string }[];
   if (!rows.length) return [];

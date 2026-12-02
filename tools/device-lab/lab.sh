@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Slopify device lab: browsers, Android phone, Android TV, all headless on a
+# Musilient device lab: browsers, Android phone, Android TV, all headless on a
 # Linux box. Run from the Mac (it syncs this working tree to the lab host and
 # runs itself there over ssh) or on the lab host itself (LAB_LOCAL=1).
 # See README.md in this folder.
@@ -11,8 +11,8 @@ LAB_HOST="${LAB_HOST:-}"
 LAB_PASSWORD="${LAB_PASSWORD:-lab password 123}"   # the fixture server's admin; set by `serve`
 DEV_PORT="${DEV_PORT:-8190}"                       # the server the emulators use
 LANE_PORT="${LANE_PORT:-8180}"                     # browser lanes: 8180..8183
-REPO_URL="${REPO_URL:-https://github.com/lukasbaxter/slopify.git}"
-GH_REPO="${GH_REPO:-lukasbaxter/slopify}"
+REPO_URL="${REPO_URL:-https://github.com/andrewsederholm/musilient.git}"
+GH_REPO="${GH_REPO:-andrewsederholm/musilient}"
 
 usage() {
   echo "lab.sh <command> [args]          (from the Mac: syncs the tree first, then runs on LAB_HOST)"
@@ -24,7 +24,7 @@ usage() {
   echo "  serve | serve-stop             fixture server for the emulators on 127.0.0.1:DEV_PORT (8190)"
   echo "  android-up <phone|tv30|gtv>... boot emulators headless;  android-down [names|all]"
   echo "  status                         emulators, servers, load"
-  echo "  apk-app | apk-tv               build the lab copies of the phone app (from this tree) / tv/slopify-tv.apk"
+  echo "  apk-app | apk-tv               build the lab copies of the phone app (from this tree) / tv/musilient-tv.apk"
   echo "  phone-test                     Chrome on the phone: play, media session, screen off, PWA"
   echo "  app-test                       the Android app (latest release; APP_APK=<file> for another) on the phone"
   echo "  apk-src                        build the Android app from this tree, pointed at the lab server"
@@ -39,19 +39,19 @@ usage() {
 remote() {
   [ -n "$LAB_HOST" ] || { echo "LAB_HOST is not set: copy lab.env.example to lab.env (or run on the lab host with LAB_LOCAL=1)" >&2; exit 2; }
   local q=""; for a in "$@"; do q+=" $(printf %q "$a")"; done
-  ssh -o BatchMode=yes "$LAB_HOST" "LAB_LOCAL=1 APP_APK=$(printf %q "${APP_APK:-}") LAB_MUSIC=$(printf %q "${LAB_MUSIC:-}") KBPS=$(printf %q "${KBPS:-}") bash \"\${LAB_DIR:-\$HOME/apps/slopify-lab}/slopify/tools/device-lab/lab.sh\"$q"
+  ssh -o BatchMode=yes "$LAB_HOST" "LAB_LOCAL=1 APP_APK=$(printf %q "${APP_APK:-}") LAB_MUSIC=$(printf %q "${LAB_MUSIC:-}") KBPS=$(printf %q "${KBPS:-}") bash \"\${LAB_DIR:-\$HOME/apps/musilient-lab}/musilient/tools/device-lab/lab.sh\"$q"
 }
 sync_tree() {
   [ -n "$LAB_HOST" ] || { echo "LAB_HOST is not set (lab.env)" >&2; exit 2; }
   local root; root="$(cd "$HERE/../.." && pwd)"
-  local dir; dir="$(ssh -o BatchMode=yes "$LAB_HOST" 'echo "${LAB_DIR:-$HOME/apps/slopify-lab}"')"
-  ssh -o BatchMode=yes "$LAB_HOST" "mkdir -p '$dir/slopify'"
+  local dir; dir="$(ssh -o BatchMode=yes "$LAB_HOST" 'echo "${LAB_DIR:-$HOME/apps/musilient-lab}"')"
+  ssh -o BatchMode=yes "$LAB_HOST" "mkdir -p '$dir/musilient'"
   rsync -a --delete \
     --exclude node_modules --exclude .git --exclude test-results --exclude playwright-report \
     --exclude /data --exclude 'tools/device-lab/results' --exclude 'tools/device-lab/lab.env' \
     --exclude dist --exclude 'mobile/ios' --exclude 'desktop/release' \
-    "$root/" "$LAB_HOST:$dir/slopify/"
-  echo "synced $root -> $LAB_HOST:$dir/slopify"
+    "$root/" "$LAB_HOST:$dir/musilient/"
+  echo "synced $root -> $LAB_HOST:$dir/musilient"
 }
 
 if [ "${LAB_LOCAL:-}" != 1 ]; then
@@ -66,8 +66,8 @@ if [ "${LAB_LOCAL:-}" != 1 ]; then
 fi
 
 # ----------------------------------------------------------- the lab host side
-LAB="${LAB_DIR:-$HOME/apps/slopify-lab}"
-REPO="$LAB/slopify"
+LAB="${LAB_DIR:-$HOME/apps/musilient-lab}"
+REPO="$LAB/musilient"
 SDK="$LAB/android-sdk"
 BT="$SDK/build-tools/36.1.0"
 ADB="$SDK/platform-tools/adb"
@@ -144,7 +144,7 @@ setup() {
     echo "== apktool"
     curl -sSfL -o "$LAB/tools/apktool.jar" "$(curl -sSfL https://api.github.com/repos/iBotPeaches/Apktool/releases/latest | python3 -c 'import sys,json;print([a["browser_download_url"] for a in json.load(sys.stdin)["assets"] if a["name"].endswith(".jar")][0])')"
   fi
-  [ -f "$LAB/lab-debug.keystore" ] || keytool -genkeypair -keystore "$LAB/lab-debug.keystore" -storepass android -keypass android -alias lab -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Slopify device lab" >/dev/null 2>&1
+  [ -f "$LAB/lab-debug.keystore" ] || keytool -genkeypair -keystore "$LAB/lab-debug.keystore" -storepass android -keypass android -alias lab -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Musilient device lab" >/dev/null 2>&1
   echo "setup done: $LAB"
 }
 
@@ -168,7 +168,7 @@ browsers() {
   for lane in "${lanes[@]}"; do
     tag=$lane; [ $gates = 1 ] && [ "$lane" != phone ] && tag="$lane-gates"
     echo "== lane $tag on port $p"
-    LAB_LANE=$lane LAB_PORT=$p LAB_DATA="/tmp/slopify-lab-$tag" LAB_OPEN_GATES=$gates "${NICE[@]}" \
+    LAB_LANE=$lane LAB_PORT=$p LAB_DATA="/tmp/musilient-lab-$tag" LAB_OPEN_GATES=$gates "${NICE[@]}" \
       npx playwright test -c tools/device-lab/playwright.lab.config.ts >"tools/device-lab/results/$tag.log" 2>&1 &
     pids+=($!); p=$((p + 1))
   done
@@ -189,10 +189,10 @@ browsers() {
 serve() {
   serve_stop >/dev/null 2>&1 || true
   build
-  cd "$REPO"; rm -rf /tmp/slopify-lab-dev
+  cd "$REPO"; rm -rf /tmp/musilient-lab-dev
   # 127.0.0.1 only: the emulators reach it through `adb reverse` (localhost on
   # the device), so nothing on the LAN sees the lab server.
-  NODE_ENV=test SAVE_TO_LIBRARY=0 SPEAKERS=0 MUSIC_DIR="${LAB_MUSIC:-fixtures/music}" DATA_DIR=/tmp/slopify-lab-dev HOST=127.0.0.1 PORT=$DEV_PORT \
+  NODE_ENV=test SAVE_TO_LIBRARY=0 SPEAKERS=0 MUSIC_DIR="${LAB_MUSIC:-fixtures/music}" DATA_DIR=/tmp/musilient-lab-dev HOST=127.0.0.1 PORT=$DEV_PORT \
     LOG_LEVEL=info LOGIN_RATE_MAX=1000 RATE_MAX=100000 setsid nohup "${NICE[@]}" node server/dist/index.js >"$LOGS/devserver.log" 2>&1 </dev/null &
   echo $! >"$LAB/devserver.pid"
   for _ in $(seq 1 60); do curl -sf "127.0.0.1:$DEV_PORT/healthz" >/dev/null && break; sleep 0.5; done
@@ -270,10 +270,10 @@ sign() { # in out
 apk_app() { apk_src; }
 apk_tv() {
   cd "$LAB/apks"
-  local out="slopify-tv-lab-$DEV_PORT.apk"
-  rm -rf tvdec && java -jar "$LAB/tools/apktool.jar" d -f -o tvdec "$REPO/tv/slopify-tv.apk" >/dev/null 2>&1
+  local out="musilient-tv-lab-$DEV_PORT.apk"
+  rm -rf tvdec && java -jar "$LAB/tools/apktool.jar" d -f -o tvdec "$REPO/tv/musilient-tv.apk" >/dev/null 2>&1
   # BuildConfig.SERVER_URL (and its inlined copies): whatever the build baked in.
-  local baked; baked="$(sed -n 's/.*SERVER_URL:Ljava\/lang\/String; = "\(.*\)"/\1/p' tvdec/smali/com/lukasbaxter/slopify/tv/BuildConfig.smali)"
+  local baked; baked="$(sed -n 's/.*SERVER_URL:Ljava\/lang\/String; = "\(.*\)"/\1/p' tvdec/smali/com/musilient/tv/BuildConfig.smali)"
   if [ -n "$baked" ]; then grep -rl --fixed-strings "\"$baked\"" tvdec/smali | xargs sed -i "s#\"$baked\"#\"http://localhost:$DEV_PORT\"#g"; fi
   # WebView DevTools for the harness (the release does not enable them).
   sed -i '/^\.method protected onCreate(Landroid\/os\/Bundle;)V/,/^    \.locals/{/^    \.locals/a\
@@ -281,7 +281,7 @@ apk_tv() {
     const/4 v0, 0x1\
 \
     invoke-static {v0}, Landroid/webkit/WebView;->setWebContentsDebuggingEnabled(Z)V
-}' tvdec/smali/com/lukasbaxter/slopify/tv/MainActivity.smali
+}' tvdec/smali/com/musilient/tv/MainActivity.smali
   grep -q 'usesCleartextTraffic' tvdec/AndroidManifest.xml || sed -i 's/<application /<application android:usesCleartextTraffic="true" /' tvdec/AndroidManifest.xml
   # A failed rebuild must not leave the last run's APK to be installed as if it were this one.
   rm -f "$out"
@@ -305,9 +305,9 @@ apk_src() {
   [ -x "$jdk/bin/java" ] && export JAVA_HOME="$jdk" PATH="$jdk/bin:$PATH"
   cd "$REPO/mobile"
   nice -n 10 npm ci --no-audit --no-fund >"$LOGS/apk-src-npm.log" 2>&1
-  CI=1 EXPO_PUBLIC_SLOPIFY_URL="http://localhost:$DEV_PORT" nice -n 10 npx expo prebuild --platform android --no-install --clean >"$LOGS/apk-src-prebuild.log" 2>&1
-  (cd android && EXPO_PUBLIC_SLOPIFY_URL="http://localhost:$DEV_PORT" nice -n 10 ./gradlew assembleRelease --no-daemon >"$LOGS/apk-src-gradle.log" 2>&1) || { tail -30 "$LOGS/apk-src-gradle.log" >&2; return 1; }
-  local out="$LAB/apks/slopify-src-lab-$DEV_PORT.apk"
+  CI=1 EXPO_PUBLIC_MUSILIENT_URL="http://localhost:$DEV_PORT" nice -n 10 npx expo prebuild --platform android --no-install --clean >"$LOGS/apk-src-prebuild.log" 2>&1
+  (cd android && EXPO_PUBLIC_MUSILIENT_URL="http://localhost:$DEV_PORT" nice -n 10 ./gradlew assembleRelease --no-daemon >"$LOGS/apk-src-gradle.log" 2>&1) || { tail -30 "$LOGS/apk-src-gradle.log" >&2; return 1; }
+  local out="$LAB/apks/musilient-src-lab-$DEV_PORT.apk"
   cp android/app/build/outputs/apk/release/app-release.apk "$out"
   echo "$out"
 }

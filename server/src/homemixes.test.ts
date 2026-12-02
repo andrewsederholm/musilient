@@ -9,7 +9,7 @@ import { storeArtwork } from './artwork.js';
 import { tileColor, stations, topMixes, topMixTracks, dailyMixArt, coverArt } from './homemixes.js';
 import { STATION_COLORS, MIXBAR_COLORS, DAILY_COLORS } from './typecover.js';
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-homemixes-'));
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-homemixes-'));
 const db = openDb(dir);
 const photo = (c: string) => sharp({ create: { width: 300, height: 300, channels: 3, background: c } }).jpeg().toBuffer();
 

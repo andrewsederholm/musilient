@@ -9,7 +9,7 @@ import { parseLrc } from './lyrics.js';
 
 // vitest runs with cwd = server/; the fixture library lives at the repo root
 const MUSIC = path.resolve(process.env.MUSIC_DIR || path.join(process.cwd(), '..', 'fixtures', 'music'));
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-test-'));
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-test-'));
 
 describe('scanner on the fixture library', () => {
   const db = openDb(DATA);
@@ -52,9 +52,9 @@ describe('scanner on the fixture library', () => {
 
 describe('folder scan (a download landing)', () => {
   it('reads only the given folders and removes nothing outside them', async () => {
-    const lib = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-lib-'));
+    const lib = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-lib-'));
     fs.cpSync(MUSIC, lib, { recursive: true });
-    const data = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-only-'));
+    const data = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-only-'));
     const db = openDb(data);
     await scanLibrary(db, { musicDir: lib, dataDir: data });
     const count = () => (db.prepare('SELECT COUNT(*) n FROM tracks').get() as any).n;
@@ -78,9 +78,9 @@ describe('folder scan (a download landing)', () => {
 
 describe('removal guard', () => {
   it('a walk that cannot read the share deletes nothing and records the skip', async () => {
-    const lib = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-gone-'));
+    const lib = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-gone-'));
     fs.cpSync(MUSIC, lib, { recursive: true });
-    const data = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-guard-'));
+    const data = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-guard-'));
     const db = openDb(data);
     await scanLibrary(db, { musicDir: lib, dataDir: data });
     const count = () => (db.prepare('SELECT COUNT(*) n FROM tracks').get() as any).n;
@@ -96,7 +96,7 @@ describe('removal guard', () => {
 
 describe('artist spelling', () => {
   it('keeps the artist\'s own spelling ("INZO") over the most common one, and never renames to another artist', () => {
-    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-names-')));
+    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-names-')));
     db.prepare("INSERT INTO albums (id, name, artist_id, artist, dir, added_at, sort_name) VALUES ('al', 'A', 'x', 'x', '/m', 0, 'a')").run();
     const t = db.prepare(`INSERT INTO tracks (id, path, mtime, size, title, artist, artists, artist_ids, album_id, album, album_artist, added_at) VALUES (?, ?, 0, 0, 't', ?, ?, ?, 'al', 'A', ?, 0)`);
     const add = (id: string, name: string) => { t.run(id, `/m/${id}`, name, JSON.stringify([name]), JSON.stringify([artistId(name)]), name); db.prepare('INSERT OR IGNORE INTO artists (id, name, sort_name) VALUES (?, ?, ?)').run(artistId(name), name, name.toLowerCase()); };
@@ -133,7 +133,7 @@ describe('helpers', () => {
 
 describe('artist spelling', () => {
   it('writes the majority spelling to the artist, its albums and every credit', () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-canon-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-canon-'));
     const db = openDb(dir);
     const id = artistId('Tory Lanez');
     db.prepare('INSERT INTO artists (id, name, sort_name) VALUES (?, ?, ?)').run(id, 'TORY LANEZ', 'tory lanez');

@@ -17,7 +17,7 @@ import { fromNetease, fromGenius, titleVariants, type Candidate, type Fetch } fr
 import { storeArtwork, storeBanner } from './artwork.js';
 
 const run = promisify(execFile);
-const UA = 'slopify/0.1 (https://github.com/lukasbaxter/slopify)';
+const UA = 'musilient/0.1 (https://github.com/andrewsederholm/musilient)';
 const BROWSER_UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36';
 const DAY = 86400000;
 const HOUR = 3600000;

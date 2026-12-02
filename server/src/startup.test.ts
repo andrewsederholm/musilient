@@ -2,16 +2,16 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import { bridgedContainer, checkStateDirs, checkSurroundings, defaultServerName, speakerUrl } from './startup.js';
 
-const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-start-'));
+const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-start-'));
 const logger = () => { const out: string[] = []; return { out, log: { info: (m: string) => out.push(`info ${m}`), warn: (m: string) => out.push(`warn ${m}`) } }; };
 
 describe('first start on someone else\'s machine', () => {
-  it('names itself after the host, or plainly "Slopify" inside a container with a made-up hostname', () => {
+  it('names itself after the host, or plainly "Musilient" inside a container with a made-up hostname', () => {
     expect(bridgedContainer('d373ffe5e4ba', true)).toBe(true);
     expect(bridgedContainer('d373ffe5e4ba', false)).toBe(false);
     expect(bridgedContainer('nas', true)).toBe(false);
-    expect(defaultServerName('d373ffe5e4ba', true)).toBe('Slopify');
-    expect(defaultServerName('nas.lan', false)).toBe('Slopify on nas');
+    expect(defaultServerName('d373ffe5e4ba', true)).toBe('Musilient');
+    expect(defaultServerName('nas.lan', false)).toBe('Musilient on nas');
   });
 
   it('speakers fetch from PUBLIC_URL, else the LAN address, never a container-only address', () => {

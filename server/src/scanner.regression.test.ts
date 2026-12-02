@@ -10,8 +10,8 @@ const someMp3 = () => { const walk = (d: string): string[] => fs.readdirSync(d, 
 
 describe('two files with the same audio (one id)', () => {
   it('the row never flips between them: it stays on the file it has while that file is there', async () => {
-    const lib = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-dupes-'));
-    const data = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-dupes-data-'));
+    const lib = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-dupes-'));
+    const data = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-dupes-data-'));
     const a = path.join(lib, 'A Album', 'song.mp3'), b = path.join(lib, 'B Album', 'song.mp3');
     for (const f of [a, b]) { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.copyFileSync(someMp3(), f); }
     const db = openDb(data);
@@ -39,9 +39,9 @@ describe('two files with the same audio (one id)', () => {
 
 describe('a database error on one file', () => {
   it('never aborts the scan: the other files are indexed, removals run and the scan is finished', async () => {
-    const lib = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-dberr-'));
+    const lib = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-dberr-'));
     fs.cpSync(MUSIC, lib, { recursive: true });
-    const data = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-dberr-data-'));
+    const data = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-dberr-data-'));
     const db = openDb(data);
     await scanLibrary(db, { musicDir: lib, dataDir: data });
     const n = () => (db.prepare('SELECT COUNT(*) n FROM tracks').get() as any).n;
@@ -61,10 +61,10 @@ describe('a database error on one file', () => {
     expect(scan.finished).toBeTruthy();
   }, 120000);
   it('a scan that fails outright still finishes its scans row, with the error', async () => {
-    const data = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-dberr2-'));
+    const data = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-dberr2-'));
     const db = openDb(data);
     db.exec("CREATE TRIGGER boom2 BEFORE UPDATE OF track_count ON albums BEGIN SELECT RAISE(ABORT, 'recount broke'); END");
-    const lib = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-dberr2-lib-'));
+    const lib = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-dberr2-lib-'));
     fs.mkdirSync(path.join(lib, 'X')); fs.copyFileSync(someMp3(), path.join(lib, 'X', 'a.mp3'));
     await expect(scanLibrary(db, { musicDir: lib, dataDir: data })).rejects.toThrow(/recount broke/);
     const scan = db.prepare('SELECT finished, error FROM scans ORDER BY id DESC LIMIT 1').get() as any;

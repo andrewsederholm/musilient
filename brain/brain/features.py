@@ -7,7 +7,7 @@ _tz = {"name": None, "zone": dt.timezone.utc}
 
 def tz():
     """Local time where the listening happens: the Location's time zone,
-    else TZ from the environment, else Slopify's, else UTC. Read on every
+    else TZ from the environment, else Musilient's, else UTC. Read on every
     context, so it is cached; the maintainer refreshes it (refresh_tz)."""
     return _tz["zone"]
 

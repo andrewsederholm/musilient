@@ -121,7 +121,7 @@ describe('playing on speaker groups', () => {
     const alice = player('alice-shutdown');
     try {
       await alice.execute({ action: 'transfer', deviceId: sp(study).id, trackIds: ['t1'], index: 0, position: 0, playing: true });
-      study.foreign = true; study.state = 'stream'; // Spotify, before Slopify noticed
+      study.foreign = true; study.state = 'stream'; // Spotify, before Musilient noticed
       study.calls.length = 0; hall.calls.length = 0;
       await alice.shutdown();
       expect(study.calls.filter((c) => /^\/(Play|Stop|Pause|RemoveSlave)/.test(c))).toEqual([]);

@@ -41,7 +41,7 @@ async function connect(port: number, token: string, clientId: string) {
 }
 
 describe('plays and play events of a song played again', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-sessreg-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-sessreg-'));
   const db = openDb(dir);
   let app: App; let port = 0; let user: { token: string; uid: string };
   let clock = 2e12;
@@ -125,7 +125,7 @@ async function bareSession(db: DB, writes?: string[]) {
   return { app, port: (app.server.address() as any).port as number };
 }
 function bareDb() {
-  const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-sessbare-')));
+  const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-sessbare-')));
   db.prepare("INSERT INTO users (id, name, pass_hash, role, must_change_pw, created) VALUES ('u_q', 'q', 'x', 'user', 0, 0)").run();
   db.prepare("INSERT INTO tokens (token, user_id, device, kind, created, last_seen) VALUES ('tok_q', 'u_q', 'web', 'web', 0, 0)").run();
   return db;
@@ -171,7 +171,7 @@ describe('saving the remembered session', () => {
   }, 60000);
 
   it('a shutdown never drops the last save: where it was playing is on disk when the server is gone', async () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-sessclose-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-sessclose-'));
     const db0 = openDb(dir);
     await scanLibrary(db0, { musicDir: MUSIC, dataDir: dir });
     const track = (db0.prepare('SELECT id FROM tracks ORDER BY path LIMIT 1').get() as any).id;

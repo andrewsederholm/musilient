@@ -81,7 +81,7 @@ describe('Sync Lyrics on a song', () => {
     return ok('<div data-lyrics-container="true">[Verse 1]<br/>first sung line<br/>second sung line<br/>third sung line<br/>fourth sung line</div>');
   };
   const setup = (opts: { env?: Record<string, string>; settings?: Record<string, any>; gpu?: () => Promise<any>; python?: string; gpuWaitMs?: number } = {}) => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-lyricsync-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-lyricsync-'));
     const db = openDb(dir);
     db.prepare("INSERT INTO artists (id, name, sort_name) VALUES ('ar', 'A', 'a')").run();
     db.prepare("INSERT INTO albums (id, name, artist_id, artist, dir, track_count, added_at, sort_name) VALUES ('al', 'B', 'ar', 'A', ?, 9, 0, 'b')").run(dir);

@@ -44,7 +44,7 @@ test('playlists, saved albums and the session socket', async ({ page, isMobile }
   test.skip(isMobile, 'desktop walk');
   const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message));
   await login(page); await waitForLibrary(page);
-  const token = await page.evaluate(() => JSON.parse(localStorage.getItem('slopify.session') || '{}').token);
+  const token = await page.evaluate(() => JSON.parse(localStorage.getItem('musilient.session') || '{}').token);
   const H = { Authorization: `Bearer ${token}` };
   // a playlist made through the API shows up in the sidebar with its rows
   const tracks = (await (await page.request.get('/api/albums?limit=1', { headers: H })).json()).items;

@@ -22,7 +22,7 @@ export const tempPassword = () => Array.from({ length: 3 }, () => Array.from({ l
 
 // Verified against when the username does not exist, so a login attempt costs
 // one argon2 either way and response time does not reveal which names exist.
-const DUMMY_HASH = argon2.hash('slopify-timing-dummy', { type: argon2.argon2id });
+const DUMMY_HASH = argon2.hash('musilient-timing-dummy', { type: argon2.argon2id });
 
 export async function ensureAdmin(db: DB, name: string, pass: string) {
   const n = (db.prepare('SELECT COUNT(*) n FROM users').get() as any).n;

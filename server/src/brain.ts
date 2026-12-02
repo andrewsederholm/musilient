@@ -4,7 +4,7 @@
 //  - the brain reads from here: the catalog, plays, how each play went
 //    (play_events), likes and dislikes, and each song's audio (stream.ts),
 //    all under /api/brain/* with the key in X-Brain-Key;
-//  - Slopify asks it what to play next (brainNext). An unset, slow or down
+//  - Musilient asks it what to play next (brainNext). An unset, slow or down
 //    brain is never an error: every caller has its own mix to fall back to.
 import crypto from 'node:crypto';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
@@ -36,7 +36,7 @@ const page = (q: any, max: number) => ({ after: Math.max(0, Number(q.after) || 0
 // what plays next is never held.
 export const BRAIN_SETTINGS: TaskSetting[] = [
   { key: 'enabled', label: 'Use it for what plays next', type: 'toggle', default: true,
-    help: "Smart shuffle, autoplay when the queue ends, song radio and the speakers. Off: Slopify's own mixes; the brain keeps learning." },
+    help: "Smart shuffle, autoplay when the queue ends, song radio and the speakers. Off: Musilient's own mixes; the brain keeps learning." },
   { key: 'power', label: 'GPU power', type: 'select', default: 'normal',
     help: 'For listening to new songs and retraining.',
     options: [
@@ -66,7 +66,7 @@ const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
 export function brainLine(st: any, err: string | null): string {
   if (err) return `Can't reach it: ${err}`;
   if (!st) return 'Connecting…';
-  if (st.slopify_error) return `It can't reach this server: set SLOPIFY_URL on the brain (${st.slopify_error})`;
+  if (st.musilient_error) return `It can't reach this server: set MUSILIENT_URL on the brain (${st.musilient_error})`;
   const parts: string[] = [];
   const n = (x: number) => x.toLocaleString('en-US');
   if (st.left > 0) parts.push(`Heard ${n(st.heard)} of ${n(st.songs)} songs${st.eta_s && !st.paused ? `, ${hrs(st.eta_s)} to go` : ''}`);

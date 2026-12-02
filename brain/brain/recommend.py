@@ -61,7 +61,7 @@ def similar(audio, ids, index, info, seeds, n, skip=(), per_artist=3, seed=None,
     whole sound is (artist_sound, see artist_sounds) so one song that
     happens to sound alike does not bring a far-off artist in; taste (the
     trained model's closeness to the seeds, from this house's listening)
-    counts too, and so do the artists Slopify says are near the seeds' artist
+    counts too, and so do the artists Musilient says are near the seeds' artist
     (near: lead artist id -> 0..1, its related artists; lead: song i's lead
     artist id), the way a Daily Mix stays in one scene. Sampled from the best (seed: the same draw for the same
     seed), then closest first; no seed, nothing in skip, no odd versions
@@ -169,7 +169,7 @@ class Engine:
         now = int(ask.get("now") or time.time() * 1000); client = ask.get("client") or ""
         recent = [r for r in (ask.get("recent") or []) if r.get("id") in idx][-MAX_LEN:]
         seeds = [s for s in (ask.get("seeds") or []) if s in idx]
-        # History: what they just did (from Slopify, newest last), the seed last if it is not already.
+        # History: what they just did (from Musilient, newest last), the seed last if it is not already.
         if seeds and (not recent or recent[-1]["id"] != seeds[0]):
             recent = (recent + [{"id": seeds[0], "at": now}])[-MAX_LEN:]
         hi = torch.zeros((1, MAX_LEN), dtype=torch.long); hf = torch.zeros((1, MAX_LEN, features.N_STEP + features.N_CTX)); mask = torch.ones((1, MAX_LEN), dtype=torch.bool)
@@ -259,7 +259,7 @@ class Engine:
         return {"items": [t for t, _, _ in out], "model": self.meta.get("trained_at")}
 
     def similar(self, ask):
-        """Home's Daily Mixes, when Slopify opts in: songs that sound like the
+        """Home's Daily Mixes, when Musilient opts in: songs that sound like the
         artist's songs the listener plays most (see similar())."""
         if not self.ready:
             return None

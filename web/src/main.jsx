@@ -4,7 +4,7 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
 import { clientLog } from './api/clientLog.js';
-import { loadSession } from './api/slopify.js';
+import { loadSession } from './api/musilient.js';
 import { loadLanguage, checkServerLanguage, t } from './i18n.js';
 import './styles/app.css';
 import './styles/mobile-nowplaying.css';
@@ -22,14 +22,14 @@ class Boundary extends React.Component {
     if (!this.state.error) return this.props.children;
     return (
       <div style={{ padding: '24px', color: '#fff', background: '#000', minHeight: '100vh', fontFamily: 'system-ui, sans-serif' }}>
-        <h2 style={{ margin: '0 0 8px' }}>{t('Slopify stopped')}</h2>
+        <h2 style={{ margin: '0 0 8px' }}>{t('Musilient stopped')}</h2>
         <p style={{ opacity: .8, margin: '0 0 16px' }}>{String(this.state.error?.message || this.state.error)}</p>
         <button type="button" onClick={() => window.location.reload()} style={{ padding: '10px 18px', borderRadius: 999, border: 0, background: '#1db954', color: '#000', fontWeight: 700 }}>{t('Reload')}</button>
       </div>
     );
   }
 }
-const crumb = (m) => { try { (window.__slopifyMediaLog ||= []).push(`${new Date().toISOString().slice(11, 19)} ${m}`); } catch { /* ignore */ } clientLog(m); };
+const crumb = (m) => { try { (window.__musilientMediaLog ||= []).push(`${new Date().toISOString().slice(11, 19)} ${m}`); } catch { /* ignore */ } clientLog(m); };
 window.addEventListener('error', (e) => crumb(`error: ${e.message || e.error?.message || 'script'} ${e.filename ? `@${e.filename.split('/').pop()}:${e.lineno}` : ''}`));
 window.addEventListener('unhandledrejection', (e) => crumb(`unhandled: ${e.reason?.message || e.reason}`));
 {

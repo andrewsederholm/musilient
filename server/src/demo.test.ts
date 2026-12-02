@@ -3,7 +3,7 @@ import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'
 import { buildServer } from './app.js';
 import { removeStaleGuests } from './demo.js';
 
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-demo-'));
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-demo-'));
 let app: Awaited<ReturnType<typeof buildServer>>;
 let admin = '';
 const as = (tok: string) => ({ authorization: `Bearer ${tok}` });
@@ -78,7 +78,7 @@ describe('demo mode', () => {
 
 describe('without demo mode', () => {
   it('there is no guest sign-in, and asking is not an error', async () => {
-    const plain = await buildServer({ dataDir: fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-nodemo-')), musicDir: DATA });
+    const plain = await buildServer({ dataDir: fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-nodemo-')), musicDir: DATA });
     expect((await plain.inject({ method: 'POST', url: '/api/auth/demo' })).statusCode).toBe(204);
     expect((plain as any).db.prepare('SELECT COUNT(*) n FROM users').get().n).toBe(1);
     await plain.close();

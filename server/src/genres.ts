@@ -93,7 +93,7 @@ export const dropGenreCache = () => { mapCache = null; };
 // Paced like the other enrich passes; results are permanent (a re-run never
 // second-guesses a settled album).
 export async function albumGenresPass(db: DB, opts: { fetcher?: (url: string) => Promise<{ status: number; json: () => Promise<any> }>; log?: (m: string) => void; max?: number; pauseMs?: number } = {}): Promise<{ settled: number; deezer: number }> {
-  const f = opts.fetcher ?? ((url: string) => fetch(url, { headers: { 'User-Agent': 'slopify/0.1 (https://github.com/lukasbaxter/slopify)' } }));
+  const f = opts.fetcher ?? ((url: string) => fetch(url, { headers: { 'User-Agent': 'musilient/0.1 (https://github.com/andrewsederholm/musilient)' } }));
   const log = opts.log ?? (() => {});
   const pauseMs = opts.pauseMs ?? 500; // ~2 req/s: Deezer rate-limits by IP, and this pass shares it with enrich
   const normName = (s: string) => s.normalize('NFKC').replace(/\s+/g, ' ').trim().toLowerCase();

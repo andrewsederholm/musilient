@@ -1,5 +1,5 @@
 #!/bin/bash
-# Headless iOS Simulator harness for checking Slopify's iOS behaviour (Mobile
+# Headless iOS Simulator harness for checking Musilient's iOS behaviour (Mobile
 # Safari / home-screen web app, <audio>, MediaSession, lock-screen Now
 # Playing) with real iOS WebKit. Nothing is shown on the Mac: Simulator.app is
 # never started. See README.md in this folder.
@@ -12,7 +12,7 @@ STATE="$HERE/.state"; mkdir -p "$STATE"
 BUILD="$HERE/.build"; mkdir -p "$BUILD"
 DEVICE_TYPE="${IOS_SIM_DEVICE_TYPE:-iPhone 17}"
 RUNTIME="${IOS_SIM_RUNTIME:-}"
-NAME="slopify-ios-harness"
+NAME="musilient-ios-harness"
 
 udid() { [ -s "$STATE/udid" ] || { echo "no harness simulator: run '$0 up' first" >&2; exit 1; }; cat "$STATE/udid"; }
 simctl() { xcrun simctl "$@"; }
@@ -92,7 +92,7 @@ case "$cmd" in
     echo $! > "$STATE/testpage.pid"; sleep 0.5; echo "test page: http://127.0.0.1:$port/"
     ;;
   serve)
-    # Build Slopify and run it on the e2e fixture library, bound to 127.0.0.1
+    # Build Musilient and run it on the e2e fixture library, bound to 127.0.0.1
     # (reachable from the simulator). Foreground; Ctrl-C to stop.
     port="${1:-8090}"
     cd "$REPO"
@@ -116,7 +116,7 @@ case "$cmd" in
     [ "${SKIP_BUILD:-0}" = 1 ] || npm run build
     # The server lists web/dist once at start: restart it after a web build
     # (KEEP_DATA=1 keeps the accounts and logins of the last run).
-    data="${DATA_DIR:-$STATE/slopify-data}"; [ "${KEEP_DATA:-0}" = 1 ] || rm -rf "$data"
+    data="${DATA_DIR:-$STATE/musilient-data}"; [ "${KEEP_DATA:-0}" = 1 ] || rm -rf "$data"
     exec env NODE_ENV=test SAVE_TO_LIBRARY=0 SPEAKERS=0 MUSIC_DIR="${MUSIC_DIR:-fixtures/music}" DATA_DIR="$data" HOST=127.0.0.1 PORT="$port" \
       LOG_LEVEL=warn LOGIN_RATE_MAX=1000 RATE_MAX=100000 node server/dist/index.js
     ;;
@@ -190,13 +190,13 @@ for l in sys.stdin:
     echo "screenshot: $STATE/webapp-install.png (the new icon should be on it)"
     ;;
   ids)
-    # WebKit's log id of Slopify's elements (active, spare, stand-in:
-    # window.__slopifyAudio; the stand-in's face: window.__conduitFace), for np-audit.py: each element's volume is set to
+    # WebKit's log id of Musilient's elements (active, spare, stand-in:
+    # window.__musilientAudio; the stand-in's face: window.__conduitFace), for np-audit.py: each element's volume is set to
     # (nearly) its own value and the setVolume line it logs is read back.
     # Ids last for the page's lifetime. Pass --app-substr ... to pick the page.
     for role in active spare standIn face; do
       n=$(( $(wc -l < "$STATE/media.log") ))
-      wir js "$@" "(() => { const e = '$role' === 'face' ? window.__conduitFace : __slopifyAudio().$role; if (!e) return 'none'; e.volume = e.volume === 1 ? 0.999 : 1; return 'ok'; })()" >/dev/null
+      wir js "$@" "(() => { const e = '$role' === 'face' ? window.__conduitFace : __musilientAudio().$role; if (!e) return 'none'; e.volume = e.volume === 1 ? 0.999 : 1; return 'ok'; })()" >/dev/null
       sleep 2.5
       id=$(tail -n +"$n" "$STATE/media.log" | grep -o -E 'HTMLMediaElement::setVolume\([0-9A-F]+\)' | head -1 | grep -o -E '[0-9A-F]{8,}')
       echo "$role ${id:-?}"

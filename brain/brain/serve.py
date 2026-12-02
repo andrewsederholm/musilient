@@ -1,13 +1,13 @@
 """The brain's API and its maintainer loop.
-  POST /recommend   what to play next (Slopify asks; X-Brain-Key)
+  POST /recommend   what to play next (Musilient asks; X-Brain-Key)
   POST /similar     songs that sound like seed songs (Home's Daily Mixes)
   POST /photo       is an artist photo really a photo, and the person cut out (playlist covers)
-  POST /train       retrain now (Slopify's Brain task: Run now, its schedule)
+  POST /train       retrain now (Musilient's Brain task: Run now, its schedule)
   GET  /status      what it knows, how well it does, what it is doing
-The loop, all day: pull what is new from Slopify (5 min), the household's
+The loop, all day: pull what is new from Musilient (5 min), the household's
 rules (30 s), the weather (hourly), listen to songs it has not heard yet,
-and retrain when Slopify's schedule says (or nightly, with an older
-Slopify) and once the songs it can hear have grown by a fifth. Listening and
+and retrain when Musilient's schedule says (or nightly, with an older
+Musilient) and once the songs it can hear have grown by a fifth. Listening and
 training wait for the rules (gate.py); answering never does."""
 import asyncio, base64, binascii, datetime as dt, hmac, threading, time, traceback
 import httpx
@@ -16,7 +16,7 @@ from . import config, store, sync, weather, audio, train, features, settings, de
 from .gate import Gate
 from .recommend import Engine
 
-app = FastAPI(title="Slopify brain")
+app = FastAPI(title="Musilient brain")
 engine = Engine()
 state = {"phase": "starting", "log": [], "embed": None, "errors": 0, "paused": None, "train_now": False, "place": None}
 gate = Gate(rules=lambda: settings.refresh()["rules"], listening=lambda: settings.refresh()["listening"],
@@ -95,7 +95,7 @@ def unloader():
 
 @app.post("/retry")
 async def retry(req: Request, x_brain_key: str = Header(default="")):
-    """Songs Slopify checked (a wrong length fixed, a file that decodes after
+    """Songs Musilient checked (a wrong length fixed, a file that decodes after
     all): listen to them again."""
     check(x_brain_key)
     ids = [str(i) for i in ((await req.json()).get("ids") or [])][:5000]
@@ -127,7 +127,7 @@ def status(x_brain_key: str = Header(default="")):
             "embedding": state["embed"], "last_sync": store.kv_get("last_sync"), "last_train": store.kv_get("last_train"),
             "training": state["phase"] == "training" or state["train_now"],
             "place": (p or {}).get("label"), "place_error": (state["place"] or {}).get("error"), "tz": features.refresh_tz(),
-            "rules_from_slopify": settings.refresh()["from_slopify"], "slopify_error": state.get("unreachable"),
+            "rules_from_musilient": settings.refresh()["from_musilient"], "musilient_error": state.get("unreachable"),
             "weather_now": weather.words(weather.at(time.time() * 1000)), "log": state["log"][-40:]}
 
 @app.get("/undecodable")
@@ -148,7 +148,7 @@ def maintain():
             now = time.time()
             rules = settings.refresh()
             features.refresh_tz()
-            if config.SLOPIFY_URL and now - last_sync > config.SYNC_EVERY_S:
+            if config.MUSILIENT_URL and now - last_sync > config.SYNC_EVERY_S:
                 state["phase"] = "syncing"; r = sync.run(); last_sync = now; state["unreachable"] = None
                 if any(r.get(k) for k in ("tracks", "plays", "events", "gone")):
                     log(f"sync: {r}")
@@ -165,21 +165,21 @@ def maintain():
                 last_forget = now
             if engine.ready and engine.dev != device.pick():
                 engine.load(); log(f"recommending on {engine.dev} now")
-            # Training: asked for (Slopify's Run now and schedule) goes now;
-            # the nightly one (older Slopify) and "heard a fifth more" wait
+            # Training: asked for (Musilient's Run now and schedule) goes now;
+            # the nightly one (older Musilient) and "heard a fifth more" wait
             # for the rules like listening does.
             local = dt.datetime.now(features.tz())
             lt = store.kv_get("last_train") or {}
             heard = store.db().execute("SELECT COUNT(*) FROM emb WHERE vec IS NOT NULL").fetchone()[0]
             grown = heard > 1000 and heard > 1.2 * (lt.get("heard") or 0)
-            nightly = not rules["from_slopify"] and local.hour == config.TRAIN_AT_HOUR and trained_day != local.date()
+            nightly = not rules["from_musilient"] and local.hour == config.TRAIN_AT_HOUR and trained_day != local.date()
             why = gate.why(fresh=True)
             if state["train_now"] or ((nightly or not lt or grown) and not why):
                 state["phase"] = "training"; state["paused"] = None; state["train_now"] = False; trained_day = local.date()
                 meta = train.train(log=log)
                 engine.load(); log(f"retrained: {meta['metrics']} vs old mix {meta['baselines']['old_mix']}")
                 continue
-            if config.SLOPIFY_URL and audio.todo(1):
+            if config.MUSILIENT_URL and audio.todo(1):
                 if why:
                     if state["paused"] != why:
                         log(f"listening {why}")
@@ -191,16 +191,16 @@ def maintain():
                 r = audio.run(limit=500, stop=lambda: gate.why() is not None, progress=prog)
                 log(f"listened to {r['done']} songs ({r['failed']} would not decode{', ' + str(r['later']) + ' could not be fetched, later' if r.get('later') else ''}) in {r.get('seconds')} s")
                 if r.get("later"):
-                    time.sleep(60)   # Slopify restarting: give it a minute
+                    time.sleep(60)   # Musilient restarting: give it a minute
                 continue
             gate.burst.idle(); audio.unload()
             state["phase"] = "idle"; state["paused"] = None; time.sleep(30)
         except httpx.TransportError as e:
-            # Slopify down, restarting, or SLOPIFY_URL wrong: one line, not a traceback a minute.
-            msg = f"can't reach Slopify at {config.SLOPIFY_URL} ({type(e).__name__}), trying again in a minute"
+            # Musilient down, restarting, or MUSILIENT_URL wrong: one line, not a traceback a minute.
+            msg = f"can't reach Musilient at {config.MUSILIENT_URL} ({type(e).__name__}), trying again in a minute"
             if state.get("unreachable") != msg:
                 log(msg)
-            state["unreachable"] = msg; state["phase"] = "waiting for Slopify"; time.sleep(60)
+            state["unreachable"] = msg; state["phase"] = "waiting for Musilient"; time.sleep(60)
         except Exception as e:  # noqa: BLE001 - the loop must survive anything; the error is logged
             state["errors"] += 1; log(f"maintainer: {e!r}"); traceback.print_exc(); time.sleep(60)
 

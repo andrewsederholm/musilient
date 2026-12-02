@@ -5,7 +5,7 @@ import { bridgedContainer, checkStateDirs, checkSurroundings, stateDirs } from '
 
 // Before anything opens a file: folders it cannot write stop the start with
 // the fix spelled out; everything else is a warning in the log.
-try { checkStateDirs(stateDirs(config.dataDir, config.cacheDir)); } catch (e: any) { console.error(`slopify: ${e.message}`); process.exit(1); }
+try { checkStateDirs(stateDirs(config.dataDir, config.cacheDir)); } catch (e: any) { console.error(`musilient: ${e.message}`); process.exit(1); }
 const notes: ['info' | 'warn', string][] = [];
 const found = checkSurroundings({
   musicDir: config.musicDir, saveToLibrary: config.saveToLibrary, speakers: config.speakers,

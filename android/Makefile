@@ -10,7 +10,7 @@ export ANDROID_HOME
 ADB ?= $(if $(wildcard $(ANDROID_HOME)/platform-tools/adb),$(ANDROID_HOME)/platform-tools/adb,adb)
 SERIAL ?= $(shell $(ADB) devices 2>/dev/null | awk 'NR>1 && $$2=="device" {print $$1; exit}')
 TASK ?=
-GRADLE = ./gradlew --console=plain $(if $(TASK),-Pslopify.task=$(TASK) --project-cache-dir .gradle-$(TASK))
+GRADLE = ./gradlew --console=plain $(if $(TASK),-Pmusilient.task=$(TASK) --project-cache-dir .gradle-$(TASK))
 OUT = $(if $(TASK),build-$(TASK)/app,app/build)
 
 build:

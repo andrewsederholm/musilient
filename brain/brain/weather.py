@@ -1,7 +1,7 @@
 """Weather where the listening happens, hour by hour (Open-Meteo: free, no
 key). The history back to the first play is fetched once for training; the
 last week and the next day are refreshed every hour for live requests.
-Where: Slopify's Location setting (a city, looked up once by name), else
+Where: Musilient's Location setting (a city, looked up once by name), else
 LAT/LON from the environment, else no weather."""
 import datetime as dt, math, time, httpx
 from . import config, store, settings

@@ -9,7 +9,7 @@ import { login, waitForLibrary } from './helpers';
 // The fixture songs are 5-8 s and a play counts after 8 s, so the play itself
 // is logged through the API here, exactly as the page's own report would be;
 // what the server makes of a report is covered in server/src/home-recents.test.ts.
-const auth = async (page: Page) => ({ Authorization: `Bearer ${await page.evaluate(() => JSON.parse(localStorage.getItem('slopify.session') || '{}').token || '')}` });
+const auth = async (page: Page) => ({ Authorization: `Bearer ${await page.evaluate(() => JSON.parse(localStorage.getItem('musilient.session') || '{}').token || '')}` });
 // The contexts this page reports on its session socket while a song plays.
 function reportedContexts(page: Page) {
   const seen = new Set<string>();

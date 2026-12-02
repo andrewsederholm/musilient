@@ -6,7 +6,7 @@ import WebSocket from 'ws';
 import { buildServer } from './app.js';
 import { scanLibrary } from './scanner.js';
 
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-authreg-'));
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-authreg-'));
 let app: Awaited<ReturnType<typeof buildServer>>; let admin = '';
 const invite = async () => (await app.inject({ method: 'POST', url: '/api/invites', headers: { authorization: `Bearer ${admin}` } })).json().code as string;
 const register = (code: string, username: string) => app.inject({ method: 'POST', url: '/api/auth/register', payload: { invite: code, username, password: 'a good password' } });

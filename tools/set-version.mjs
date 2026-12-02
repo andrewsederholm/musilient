@@ -43,7 +43,7 @@ const places = [
   json('mobile/package-lock.json', (j) => (j.version === wanted && j.packages[''].version === wanted ? wanted : j.version), (j) => { j.version = wanted; j.packages[''].version = wanted; }),
   line('ios/project.yml', /(MARKETING_VERSION: ")([^"]*)(")/),
   line('ios/project.yml', /(CURRENT_PROJECT_VERSION: ")([^"]*)(")/, build),
-  line('android/app/build.gradle.kts', /(findProperty\("slopifyVersion"\) as String\?\) \?: ")([^"]*)(")/),
+  line('android/app/build.gradle.kts', /(findProperty\("musilientVersion"\) as String\?\) \?: ")([^"]*)(")/),
 ];
 
 let wrong = 0;

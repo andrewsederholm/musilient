@@ -17,7 +17,7 @@ const deviceInfo = () => {
     screen: [window.screen.width, window.screen.height],
     window: [window.innerWidth, window.innerHeight],
     desktop: window.conduit?.platform || null,
-    shell: window.slopifyShell?.version || null,
+    shell: window.musilientShell?.version || null,
     language: navigator.language,
   };
 };
@@ -55,7 +55,7 @@ export function LogsDialog({ jf, onClose }) {
         <pre className="logs-view" ref={view}>{lines.length ? lines.join('\n') : t('Nothing logged on this device yet.')}</pre>
         <h3>{t('Report a problem')}</h3>
         <textarea value={text} onChange={(e) => { setText(e.target.value); if (state !== 'sending') setState(null); }} placeholder={t('What happened, and what were you doing?')} rows={4} maxLength={4000} />
-        <div className="settings-hint">{t("Sends what you write, the log above and this device's type to your Slopify server.")}</div>
+        <div className="settings-hint">{t("Sends what you write, the log above and this device's type to your Musilient server.")}</div>
         {state && state !== 'sending' && <div className={`settings-hint ${state === 'sent' ? 'logs-sent' : 'logs-error'}`}>{state === 'sent' ? t('Sent. Thanks.') : state}</div>}
         <div className="modal-actions">
           <button type="button" className="btn-secondary" onClick={onClose}>{t('Close')}</button>

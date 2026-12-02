@@ -67,7 +67,7 @@ export const config = {
   rateMax: Number(env('RATE_MAX', '600')), // all requests, per IP per minute; raised for the E2E suite (one IP plays every device)
   // Find and drive Chromecast / BluOS speakers on the server's network (needs host networking in Docker).
   speakers: env('SPEAKERS', '1') !== '0',
-  // Announce the server on the LAN over mDNS (_slopify._tcp) so Home Assistant
+  // Announce the server on the LAN over mDNS (_musilient._tcp) so Home Assistant
   // and other apps can find it; SERVER_NAME is the name they show.
   mdns: env('MDNS', '1') !== '0',
   // TheAudioDB key for wide artist photos (artist page banners); '123' is its
@@ -76,11 +76,11 @@ export const config = {
   // Where this server's source code is (shown in every app's About, as the
   // AGPL asks of a server people use over a network): a modified deployment
   // points it at its own source.
-  sourceUrl: env('SOURCE_URL', 'https://github.com/lukasbaxter/slopify'),
-  // 'slopify' (default): BluOS speakers are only ever grouped by Slopify's
+  sourceUrl: env('SOURCE_URL', 'https://github.com/andrewsederholm/musilient'),
+  // 'musilient' (default): BluOS speakers are only ever grouped by Musilient's
   // speaker groups; a group made elsewhere (the BluOS app, another controller)
   // is unlinked within a minute. 'keep' leaves such groups alone.
-  bluosGroups: env('BLUOS_GROUPS', 'slopify') === 'keep' ? 'keep' as const : 'slopify' as const,
+  bluosGroups: env('BLUOS_GROUPS', 'musilient') === 'keep' ? 'keep' as const : 'musilient' as const,
   serverName: env('SERVER_NAME', ''),
   // The app's language for everyone on this server ('de', 'pt-BR', 'zh-TW'...);
   // 'auto' follows each browser or phone. A person's own pick in Settings wins.
@@ -100,7 +100,7 @@ export const config = {
   // buttons, Release Radar, global search and the Downloads page all speak
   // its API directly. Point it at the same library this server scans and
   // add a Webhook notification in Lidarr to
-  //   POST <slopify>/api/hooks/lidarr?key=<LIDARR_API_KEY>
+  //   POST <musilient>/api/hooks/lidarr?key=<LIDARR_API_KEY>
   // so imported albums are playable seconds later. Anything that actually
   // fetches music (an indexer in Lidarr, Soularr bridging slskd, ...) is
   // configured in Lidarr itself, not here.
@@ -132,11 +132,11 @@ export const config = {
   // database); these envs seed the interval defaults and cap how much the
   // background chores (discovery, backlog) put on Lidarr's wanted list,
   // so a person's own request never waits behind them.
-  // The brain (brain/ in this repo): a recommender on a GPU box. Slopify asks
+  // The brain (brain/ in this repo): a recommender on a GPU box. Musilient asks
   // it what to play next (smart shuffle, autoplay, radio, Home) and falls
   // back to its own mixes when it is unset, slow or down. BRAIN_KEY is the
   // shared secret both ways: the brain reads the catalog, plays and audio
-  // with it (/api/brain/*), Slopify sends it to the brain.
+  // with it (/api/brain/*), Musilient sends it to the brain.
   brain: {
     // With only the key set, the brain is next door: the README's compose
     // runs both on host networking.

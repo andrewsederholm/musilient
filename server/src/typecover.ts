@@ -334,7 +334,7 @@ export const DAILY_COLORS = ['#00F5F2', '#F2F944', '#FA4A34', '#D9A0D2', '#7CF27
 export const STATION_COLORS = ['#FFDA7E', '#89BCF9', '#95EFB5', '#FF9CA9', '#C9A8F2', '#FFB98A'];
 export const MIXBAR_COLORS = ['#F3FD47', '#EEDABE', '#5AA0F6', '#96EEB8', '#FF9CA9', '#C9A8F2'];
 
-// Slopify's mark (web/public/favicon.svg) in one colour, `s` px square.
+// Musilient's mark (web/public/favicon.svg) in one colour, `s` px square.
 function logo(x: number, y: number, s: number, color: string, hole: string) {
   const k = s / 100;
   return `<g transform="translate(${x} ${y}) scale(${k})"><path d="M32 36 V26 a18 18 0 0 1 36 0 V36" fill="none" stroke="${color}" stroke-width="8"/>

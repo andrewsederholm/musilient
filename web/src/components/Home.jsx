@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { PlayGlyph, Heart, LikedCover, usePhone } from './TrackRow.jsx';
 import { t } from '../i18n.js';
 import { radar as relayRadar } from '../api/search.js';
-import { localDay } from '../api/slopify.js';
+import { localDay } from '../api/musilient.js';
 
 // The whole ranking, most played first: Show all lists it, Home's shelf the first 16.
 export function rankTopArtists(tracks) {
@@ -203,8 +203,8 @@ export default function Home({ jf, player, albums, artists, playlists, onOpen, o
   // A newer answer than the kept one Home opened with (sw.js 'api-fresh'): load again.
   useEffect(() => {
     const on = (e) => { if (/^\/api\/(home|top-songs|tracks\/top)/.test(e.detail)) loadAgain(); };
-    window.addEventListener('slopify:fresh', on);
-    return () => window.removeEventListener('slopify:fresh', on);
+    window.addEventListener('musilient:fresh', on);
+    return () => window.removeEventListener('musilient:fresh', on);
   }, [loadAgain]);
 
   const playAlbum = async (a) => {

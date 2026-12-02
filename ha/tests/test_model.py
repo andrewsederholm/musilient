@@ -1,8 +1,8 @@
 """The session model: sources, the current source, and hand-offs."""
 
-from custom_components.slopify.model import current_key, handoff, last_speaker_key, position_now, targets
+from custom_components.musilient.model import current_key, handoff, last_speaker_key, position_now, targets
 
-from .fake_slopify import SERVER_CLIENT, SPEAKER_DEN, SPEAKER_KITCHEN, T1, T2, T3, now_playing, row
+from .fake_musilient import SERVER_CLIENT, SPEAKER_DEN, SPEAKER_KITCHEN, T1, T2, T3, now_playing, row
 
 SERVER = {"id": SERVER_CLIENT, "name": "Home speakers", "kind": "server", "canPlay": False}
 WEB = {"id": "web-1", "name": "Web Player (1)", "kind": "web", "canPlay": True}

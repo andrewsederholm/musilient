@@ -1,4 +1,4 @@
-# Slopify
+# Musilient
 
 Spotify, but it's your music on your server. One Docker container, point it at
 your music folder, and everyone in the house gets their own account with
@@ -6,15 +6,15 @@ likes, playlists, lyrics and a Home page. Start a song on your phone and
 finish it on the speakers.
 
 <p align="center">
-  <a href="https://slopify.lukasbaxter.ca"><img alt="Try the live demo" src="docs/images/try-demo.svg" width="420"></a>
+  <a href="https://musilient.lukasbaxter.ca"><img alt="Try the live demo" src="docs/images/try-demo.svg" width="420"></a>
   <br>
   <sub>No sign-up, 30-second clips.</sub>
 </p>
 
 <p align="center">
-  <a href="https://github.com/lukasbaxter/slopify/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/lukasbaxter/slopify?style=for-the-badge"></a>
-  <a href="https://github.com/lukasbaxter/slopify/pkgs/container/slopify"><img alt="Container: ghcr.io" src="https://img.shields.io/badge/ghcr.io-amd64_%7C_arm64-2496ED?style=for-the-badge&logo=docker&logoColor=white"></a>
-  <a href="LICENSE"><img alt="License: AGPL v3" src="https://img.shields.io/github/license/lukasbaxter/slopify?style=for-the-badge"></a>
+  <a href="https://github.com/andrewsederholm/musilient/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/andrewsederholm/musilient?style=for-the-badge"></a>
+  <a href="https://github.com/andrewsederholm/musilient/pkgs/container/musilient"><img alt="Container: ghcr.io" src="https://img.shields.io/badge/ghcr.io-amd64_%7C_arm64-2496ED?style=for-the-badge&logo=docker&logoColor=white"></a>
+  <a href="LICENSE"><img alt="License: AGPL v3" src="https://img.shields.io/github/license/andrewsederholm/musilient?style=for-the-badge"></a>
 </p>
 
 <p align="center">
@@ -37,9 +37,9 @@ Runs on amd64 and arm64 (Raspberry Pi 4/5 is fine).
 ```yaml
 # compose.yml
 services:
-  slopify:
-    image: ghcr.io/lukasbaxter/slopify:latest
-    container_name: slopify
+  musilient:
+    image: ghcr.io/andrewsederholm/musilient:latest
+    container_name: musilient
     restart: unless-stopped
     network_mode: host          # needed to find speakers and TVs on your network
     volumes:
@@ -58,19 +58,19 @@ Open `http://<server>:8080`, log in with `admin` / `admin`, set a password.
 The library scans by itself. Add people in Settings › Accounts or send them
 an invite link.
 
-- Your music stays read-only. Slopify keeps its stuff in `./data`.
+- Your music stays read-only. Musilient keeps its stuff in `./data`.
 - Runs as uid 1000; set `PUID` / `PGID` if your files need a different user.
 - Using `ports: ["8080:8080"]` instead of host networking works too, you just
   lose speaker discovery.
 - Outside your house, put it behind HTTPS: [reverse proxy guide](docs/reverse-proxy.md).
-- If something's off, `docker compose logs slopify` usually says why.
+- If something's off, `docker compose logs musilient` usually says why.
 
 ## Apps
 
 | Platform | How |
 |---|---|
 | Web | Any browser, nothing to install |
-| Android | `.apk` from [releases](https://github.com/lukasbaxter/slopify/releases/latest) |
+| Android | `.apk` from [releases](https://github.com/andrewsederholm/musilient/releases/latest) |
 | iPhone / iPad | Add to Home Screen from Safari, or the `.ipa` through SideStore ([how](docs/iphone.md)) |
 | iPhone (native, beta) | SwiftUI app, build it from [`ios/`](ios/README.md) with Xcode |
 | Mac | `.dmg` from releases (Apple Silicon) |
@@ -98,8 +98,8 @@ In 22 languages. Set `LANGUAGE` in compose for everyone (e.g. `de`, `ja`,
 | **Sonos, Denon / HEOS, DLNA** | Sonos, HEOS receivers, smart TVs, Kodi, WiiM and anything else that's a DLNA renderer |
 | **AirPlay** | Apple TV, HomePod and AirPlay speakers. Apple TVs that ask for a PIN get paired once in Settings › Speakers. Streams through Music Assistant's [cliairplay](https://github.com/music-assistant/airplay-cli), which ships in the image |
 | **Roku** | Roku players and Roku TVs, through Play on Roku |
-| **Fire TV / Android TV** | The Slopify TV app (`tv/`), sideloaded; it shows up in every device list under the TV's name |
-| **DIY speakers** | Anything that speaks the small `slopify-speaker/1` HTTP API on port 7780 shows up as a speaker (see `server/src/speakers/transports.ts`) |
+| **Fire TV / Android TV** | The Musilient TV app (`tv/`), sideloaded; it shows up in every device list under the TV's name |
+| **DIY speakers** | Anything that speaks the small `musilient-speaker/1` HTTP API on port 7780 shows up as a speaker (see `server/src/speakers/transports.ts`) |
 | **Home Assistant** | Every person and speaker becomes a media player. Install with HACS ([guide](docs/home-assistant.md)) |
 | **Soulseek (slskd)** | Upgrade to FLAC ([guide](docs/downloads.md)) |
 | **Lidarr** | Full discographies and requests from inside the app ([guide](docs/downloads.md)) |
@@ -142,10 +142,10 @@ folder and a data dir under /tmp.
 ## License
 
 AGPL v3 ([LICENSE](LICENSE)). The Home Assistant integration in
-`custom_components/slopify` is Apache 2.0. Third-party licenses are in
+`custom_components/musilient` is Apache 2.0. Third-party licenses are in
 [NOTICE](docs/NOTICE) and [THIRD_PARTY_LICENSES.md](docs/THIRD_PARTY_LICENSES.md).
 
-Bugs and ideas: [issues](https://github.com/lukasbaxter/slopify/issues).
+Bugs and ideas: [issues](https://github.com/andrewsederholm/musilient/issues).
 Security stuff: [SECURITY.md](.github/SECURITY.md). Contributing:
 [CONTRIBUTING.md](.github/CONTRIBUTING.md).
 

@@ -1,8 +1,8 @@
 # Downloads: your own Lidarr and slskd
 
-Optional. Without them Slopify plays the music folder you give it; with them it can fill that folder.
+Optional. Without them Musilient plays the music folder you give it; with them it can fill that folder.
 
-Slopify speaks Lidarr and slskd natively — no glue services. With a Lidarr
+Musilient speaks Lidarr and slskd natively — no glue services. With a Lidarr
 that manages the same music folder, the artist pages grow full
 discographies with Request buttons, search gets an "Everywhere" shelf,
 and a Downloads page shows where everything is. Requests simply monitor the
@@ -16,7 +16,7 @@ for Soulseek, or both.
       LIDARR_URL: http://127.0.0.1:8686
       LIDARR_API_KEY: ...
       LIDARR_ROOT: /music              # the library as LIDARR's container sees it
-      LIDARR_QUALITY_PROFILE: ""       # profile (name or id) for artists Slopify adds; blank = Lidarr's first
+      LIDARR_QUALITY_PROFILE: ""       # profile (name or id) for artists Musilient adds; blank = Lidarr's first
       LIDARR_METADATA_PROFILE: ""
       LIDARR_SEARCH_ON_REQUEST: "0"    # "1": every request also fires Lidarr's indexer search immediately
       # slskd: Upgrade to FLAC fetches single tracks directly
@@ -28,9 +28,9 @@ for Soulseek, or both.
 
 In Lidarr add a Webhook notification (Settings → Connect → Webhook, on
 Release Import + on Upgrade) pointed at
-`http://<slopify>:8080/api/hooks/lidarr?key=<LIDARR_API_KEY>` — imported
+`http://<musilient>:8080/api/hooks/lidarr?key=<LIDARR_API_KEY>` — imported
 albums become playable seconds later instead of at the next library scan.
-Artists Slopify adds to Lidarr while browsing stay unmonitored; only a
+Artists Musilient adds to Lidarr while browsing stay unmonitored; only a
 Request monitors an album.
 
 ## Soundtracks and compilations
@@ -51,7 +51,7 @@ Spotify credits classical tracks to the composer ("Frédéric Chopin",
 "Nocturne No. 2 in E-Flat Major, Op. 9 No. 2"). Your files usually have
 the performer as the artist, sometimes the composer in another script
 ("Пётр Ильич Чайковский"), and a shorter title. So for a composer's song,
-Slopify matches the piece itself:
+Musilient matches the piece itself:
 
 | Has to agree | Example |
 |---|---|
@@ -77,7 +77,7 @@ matching, and adding one is a single line.
 
 MusicBrainz lists a "(Sped Up)" or "(Slowed)" edition as one more release of
 the album, so Lidarr can pick it, or switch to it when Soulseek hands it that
-folder. When a request or an import lands on one, Slopify moves the album back
+folder. When a request or an import lands on one, Musilient moves the album back
 to a normal release, so the original is still wanted. The sped-up files stay
 where they are. When matching songs (Spotify import, playlists), "BP" never
 counts as "BP (Sped Up)", a slowed take, a remix or a live version.

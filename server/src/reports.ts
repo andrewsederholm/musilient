@@ -1,7 +1,7 @@
 // Problem reports from Settings › Logs: what the person wrote, the app's
 // recent log lines and a few facts about the device, kept in the database
 // with who sent it and when, for whoever looks after the server:
-//   sqlite3 data/slopify.db "SELECT id, datetime(created/1000, 'unixepoch'), user_name, device, message FROM reports ORDER BY created DESC"
+//   sqlite3 data/musilient.db "SELECT id, datetime(created/1000, 'unixepoch'), user_name, device, message FROM reports ORDER BY created DESC"
 import crypto from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';

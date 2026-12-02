@@ -5,7 +5,7 @@ import { scanLibrary } from './scanner.js';
 import { matchTrack, slskdFind, slskdWait } from './explore.js';
 
 const MUSIC = path.resolve(process.env.MUSIC_DIR || path.join(process.cwd(), '..', 'fixtures', 'music'));
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-explore-'));
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-explore-'));
 
 describe('matching library tracks and finding them on Soulseek', () => {
   const db = openDb(DATA);

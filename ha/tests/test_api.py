@@ -8,18 +8,18 @@ import socket
 import aiohttp
 import pytest
 
-from custom_components.slopify import api as slopify_api
-from custom_components.slopify.api import (
+from custom_components.musilient import api as musilient_api
+from custom_components.musilient.api import (
     CannotConnect,
     InvalidAuth,
-    NotSlopify,
+    NotMusilient,
     PasswordChangeRequired,
-    SlopifyApi,
-    SlopifySession,
+    MusilientApi,
+    MusilientSession,
     normalize_url,
 )
 
-from .fake_slopify import FakeSlopify
+from .fake_musilient import FakeMusilient
 
 
 @pytest.mark.parametrize(
@@ -28,7 +28,7 @@ from .fake_slopify import FakeSlopify
         ("192.168.1.5:8090", "http://192.168.1.5:8090"),
         ("  https://music.example.com/  ", "https://music.example.com"),
         ("https://music.example.com/?album=abc#top", "https://music.example.com"),
-        ("https://example.com/slopify/", "https://example.com/slopify"),
+        ("https://example.com/musilient/", "https://example.com/musilient"),
         ("music.local", "http://music.local"),
     ],
 )
@@ -43,13 +43,13 @@ def test_normalize_url_rejects(raw: str) -> None:
 
 
 def test_ws_url_follows_the_scheme() -> None:
-    assert SlopifyApi(None, "https://m.example.com/sub").ws_url == "wss://m.example.com/sub/api/ws"  # type: ignore[arg-type]
-    assert SlopifyApi(None, "http://10.0.0.2:8090").ws_url == "ws://10.0.0.2:8090/api/ws"  # type: ignore[arg-type]
+    assert MusilientApi(None, "https://m.example.com/sub").ws_url == "wss://m.example.com/sub/api/ws"  # type: ignore[arg-type]
+    assert MusilientApi(None, "http://10.0.0.2:8090").ws_url == "ws://10.0.0.2:8090/api/ws"  # type: ignore[arg-type]
 
 
-async def test_login_me_and_errors(fake: FakeSlopify) -> None:
+async def test_login_me_and_errors(fake: FakeMusilient) -> None:
     async with aiohttp.ClientSession() as http:
-        api = SlopifyApi(http, fake.url)
+        api = MusilientApi(http, fake.url)
         await api.health()
         with pytest.raises(InvalidAuth):
             await api.login("alice", "nope", "Home Assistant")
@@ -63,7 +63,7 @@ async def test_login_me_and_errors(fake: FakeSlopify) -> None:
         with pytest.raises(PasswordChangeRequired):
             await api.albums()
         fake.health_ok = False
-        with pytest.raises(NotSlopify):
+        with pytest.raises(NotMusilient):
             await api.health()
 
 
@@ -74,16 +74,16 @@ async def test_nothing_listening(socket_enabled: None) -> None:
     sock.close()
     async with aiohttp.ClientSession() as http:
         with pytest.raises(CannotConnect):
-            await SlopifyApi(http, f"http://127.0.0.1:{port}").health()
+            await MusilientApi(http, f"http://127.0.0.1:{port}").health()
 
 
-async def test_session_follows_the_roster_and_reconnects(fake: FakeSlopify, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(slopify_api, "RECONNECT_MIN", 0.05)
+async def test_session_follows_the_roster_and_reconnects(fake: FakeMusilient, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(musilient_api, "RECONNECT_MIN", 0.05)
     changes: list[int] = []
     failed: list[bool] = []
     async with aiohttp.ClientSession() as http:
-        session = SlopifySession(
-            SlopifyApi(http, fake.url, "tok-valid"),
+        session = MusilientSession(
+            MusilientApi(http, fake.url, "tok-valid"),
             "ha-test",
             name="Home Assistant",
             kind="homeassistant",
@@ -116,11 +116,11 @@ async def test_session_follows_the_roster_and_reconnects(fake: FakeSlopify, monk
         assert not session.connected
 
 
-async def test_a_revoked_token_stops_the_session_and_asks_for_sign_in(fake: FakeSlopify) -> None:
+async def test_a_revoked_token_stops_the_session_and_asks_for_sign_in(fake: FakeMusilient) -> None:
     failed: list[bool] = []
     async with aiohttp.ClientSession() as http:
-        session = SlopifySession(
-            SlopifyApi(http, fake.url, "tok-revoked"),
+        session = MusilientSession(
+            MusilientApi(http, fake.url, "tok-revoked"),
             "ha-test",
             name="Home Assistant",
             kind="homeassistant",
@@ -135,10 +135,10 @@ async def test_a_revoked_token_stops_the_session_and_asks_for_sign_in(fake: Fake
         await session.stop()
 
 
-async def test_command_while_disconnected_raises(fake: FakeSlopify) -> None:
+async def test_command_while_disconnected_raises(fake: FakeMusilient) -> None:
     async with aiohttp.ClientSession() as http:
-        session = SlopifySession(
-            SlopifyApi(http, fake.url, "tok-valid"),
+        session = MusilientSession(
+            MusilientApi(http, fake.url, "tok-valid"),
             "ha-test",
             name="x",
             kind="homeassistant",

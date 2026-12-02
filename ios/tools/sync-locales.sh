@@ -5,7 +5,7 @@
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 src="$here/../../web/src/locales"
-dst="$here/../Slopify/Resources/Locales"
+dst="$here/../Musilient/Resources/Locales"
 mkdir -p "$dst"
 rm -f "$dst"/*.json
 cp "$src"/*.json "$dst"/

@@ -53,7 +53,7 @@ export function didl(url: string, meta: PlayMeta, mime: string, duration: number
   const art = meta.artwork ? `<upnp:albumArtURI>${asciiEscape(meta.artwork)}</upnp:albumArtURI>` : '';
   const dur = duration > 0 ? ` duration="${hms(duration)}"` : '';
   return '<DIDL-Lite xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/" xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/" xmlns:r="urn:schemas-rinconnetworks-com:metadata-1-0/">'
-    + '<item id="slopify" parentID="0" restricted="1">'
+    + '<item id="musilient" parentID="0" restricted="1">'
     + `<dc:title>${asciiEscape(meta.title || 'Unknown title')}</dc:title>`
     + `<dc:creator>${asciiEscape(meta.artist || '')}</dc:creator><upnp:artist>${asciiEscape(meta.artist || '')}</upnp:artist>`
     + `<upnp:album>${asciiEscape(meta.album || '')}</upnp:album>${art}`

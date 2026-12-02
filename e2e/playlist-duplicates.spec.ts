@@ -5,7 +5,7 @@ import { login, waitForLibrary } from './helpers';
 // one is asked about by name, "Do this for all" answers the rest, songs not
 // there are always added, and the toast says what happened. Before, every
 // add went straight in, duplicates and all, with no question.
-const token = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('slopify.session') || '{}').token || '');
+const token = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('musilient.session') || '{}').token || '');
 async function api(page: Page) {
   const h = { Authorization: `Bearer ${await token(page)}` };
   const album = (await (await page.request.get('/api/albums?limit=100', { headers: h })).json()).items.find((a: any) => a.name === 'First Light');

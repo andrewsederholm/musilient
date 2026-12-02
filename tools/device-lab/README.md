@@ -1,10 +1,10 @@
 # Headless device lab (browsers, Android phone, Android TV)
 
-Runs Slopify against Chromium, Firefox and WebKit, real Chrome on an
+Runs Musilient against Chromium, Firefox and WebKit, real Chrome on an
 Android phone, the Android app and the TV app, all on a Linux box with
 nothing on its screens: browsers run headless, emulators with `-no-window
 -no-audio`. Everything lives under one folder on that box (default
-`~/apps/slopify-lab`), needs no sudo and tests only against fixture servers
+`~/apps/musilient-lab`), needs no sudo and tests only against fixture servers
 it starts itself from `fixtures/music`, bound to 127.0.0.1.
 
 `lab.sh` runs on the Mac: it rsyncs this working tree (uncommitted changes
@@ -29,7 +29,7 @@ tools/device-lab/lab.sh setup
 | What | Where |
 |---|---|
 | Node 22 (official tarball, sha256 checked) | `node/` |
-| The repo clone (then `npm ci`, `npm run build`) | `slopify/` |
+| The repo clone (then `npm ci`, `npm run build`) | `musilient/` |
 | Playwright Chromium, Firefox, WebKit | `ms-playwright/` |
 | WebKit's missing system libraries: `libharfbuzz-icu0 libmanette-0.2-0 libenchant-2-2 libhyphen0`, from the distro's .debs, copied next to WebKit's own | `syslibs/` |
 | ffmpeg (static build; the server and some specs need it) | `ffmpeg/` |
@@ -88,7 +88,7 @@ prints each lane's failures with the assertion. The repo's own
 - `offline.spec.ts` starts its own servers on fixed ports and launches
   WebKit and Chromium itself: it runs in the chromium lane only.
 - Firefox has no `isMobile`; the phone lane is Chromium.
-- Reports: `slopify/tools/device-lab/results/<lane>.log|.json`, traces
+- Reports: `musilient/tools/device-lab/results/<lane>.log|.json`, traces
   and failure screenshots in `results/<lane>/`.
 
 ## Android: how it is driven
@@ -113,13 +113,13 @@ CDP touches after a `blur()`.
 
 Release APKs carry no server address: they ask for one on first launch.
 `apk-app` (the same as `apk-src`) builds the app from this tree with
-`EXPO_PUBLIC_SLOPIFY_URL=http://localhost:8190`, which a self-built app opens
+`EXPO_PUBLIC_MUSILIENT_URL=http://localhost:8190`, which a self-built app opens
 straight away. It is signed with the debug key, so it cannot update a release
 install; `app-test` uninstalls first. The WebView has DevTools on.
 
 ## The TV app
 
-`apk-tv` does the same to `tv/slopify-tv.apk`: the baked `SERVER_URL`
+`apk-tv` does the same to `tv/musilient-tv.apk`: the baked `SERVER_URL`
 (BuildConfig and its inlined copies) becomes `http://localhost:8190`, cleartext
 is allowed, and one call is added at the top of `onCreate`,
 `WebView.setWebContentsDebuggingEnabled(true)` (the release does not turn
@@ -156,8 +156,8 @@ the next one, and Android 16 refuses focus to a background app without a
 foreground service:
 
 ```
-abandonAudioFocus() ... callingPack=com.lukasbaxter.slopify
-W AS.HardeningEnforcer: AudioHardening focus request for req 1 ignored for com.lukasbaxter.slopify
+abandonAudioFocus() ... callingPack=com.musilient
+W AS.HardeningEnforcer: AudioHardening focus request for req 1 ignored for com.musilient
 page: bg el playing 8adf76 t=0.0 / bg el pause 8adf76 t=0.0 / bg reconcile: element paused, app said playing
 ```
 

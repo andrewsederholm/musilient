@@ -182,8 +182,8 @@ def local_ip_towards(host):
 def didl(url, ctype, title):
     return ('<DIDL-Lite xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/" xmlns:dc="http://purl.org/dc/elements/1.1/" '
             'xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/"><item id="1" parentID="0" restricted="1">'
-            f"<dc:title>{html.escape(title)}</dc:title><dc:creator>Slopify Lab</dc:creator>"
-            "<upnp:artist>Slopify Lab</upnp:artist><upnp:album>Receiver Tests</upnp:album>"
+            f"<dc:title>{html.escape(title)}</dc:title><dc:creator>Musilient Lab</dc:creator>"
+            "<upnp:artist>Musilient Lab</upnp:artist><upnp:album>Receiver Tests</upnp:album>"
             "<upnp:class>object.item.audioItem.musicTrack</upnp:class>"
             f'<res protocolInfo="http-get:*:{ctype}:*">{html.escape(url)}</res></item></DIDL-Lite>')
 

@@ -14,7 +14,7 @@
 window.__events = [];
 const a = document.getElementById('a'), out = document.getElementById('log');
 const ev = (s) => { const l = `${(performance.now()/1000).toFixed(2)} ${s}`; __events.push(l); out.textContent = __events.slice(-25).join('\n'); };
-const tracks = [{ title: 'Harness Tone A', artist: 'Slopify Harness', album: 'Test Album' }, { title: 'Harness Tone B', artist: 'Slopify Harness', album: 'Test Album' }];
+const tracks = [{ title: 'Harness Tone A', artist: 'Musilient Harness', album: 'Test Album' }, { title: 'Harness Tone B', artist: 'Musilient Harness', album: 'Test Album' }];
 let i = 0;
 function meta() {
   navigator.mediaSession.metadata = new MediaMetadata({ title: tracks[i].title, artist: tracks[i].artist, album: tracks[i].album,

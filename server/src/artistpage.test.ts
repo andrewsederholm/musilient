@@ -7,7 +7,7 @@ import { registerLibrary } from './library.js';
 // Drake's page: his own albums and his collabs are his discography; Migos'
 // album with a Drake feature on it only "appears on".
 it('an artist page lists own albums and collabs together, features apart', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-artistpage-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-artistpage-'));
   const db = openDb(dir);
   const artist = db.prepare('INSERT INTO artists (id, name, sort_name) VALUES (?, ?, ?)');
   artist.run('drake', 'Drake', 'drake'); artist.run('combo', 'Drake, 21 Savage', 'drake, 21 savage'); artist.run('migos', 'Migos', 'migos');

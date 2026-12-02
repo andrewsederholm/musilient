@@ -3,8 +3,8 @@
 #
 # Run from the Mac:   LAB_HOST=user@labhost tools/device-lab/receivers/build.sh
 #   (or put LAB_HOST=... in lab.env next to this script; see lab.env.example, lab.env is gitignored)
-#   -> copies this directory to the lab host's ~/apps/slopify-lab/receivers/tools and builds there over ssh.
-# Run on the lab host: ~/apps/slopify-lab/receivers/tools/build.sh
+#   -> copies this directory to the lab host's ~/apps/musilient-lab/receivers/tools and builds there over ssh.
+# Run on the lab host: ~/apps/musilient-lab/receivers/tools/build.sh
 #
 # Idempotent: every step is skipped when its output already exists. FORCE=1 rebuilds gmrender + shairport.
 # No sudo. Missing -dev headers for libraries that ARE installed at runtime are fetched with
@@ -17,12 +17,12 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 
 if [ "$(uname)" = Darwin ]; then
   : "${LAB_HOST:?set LAB_HOST=user@host (env or lab.env)}"
-  ssh "$LAB_HOST" 'mkdir -p ~/apps/slopify-lab/receivers/tools'
-  rsync -a --delete "$HERE/" "$LAB_HOST:apps/slopify-lab/receivers/tools/"
-  exec ssh "$LAB_HOST" 'bash ~/apps/slopify-lab/receivers/tools/build.sh'
+  ssh "$LAB_HOST" 'mkdir -p ~/apps/musilient-lab/receivers/tools'
+  rsync -a --delete "$HERE/" "$LAB_HOST:apps/musilient-lab/receivers/tools/"
+  exec ssh "$LAB_HOST" 'bash ~/apps/musilient-lab/receivers/tools/build.sh'
 fi
 
-L=$HOME/apps/slopify-lab/receivers
+L=$HOME/apps/musilient-lab/receivers
 P=$L/prefix
 S=$L/sysroot
 J=$(( $(nproc) / 2 ))
@@ -115,8 +115,8 @@ fi
 # ---------- 7. test media ----------
 FF="$S/usr/bin/ffmpeg -hide_banner -loglevel error -y"
 M=$L/media
-[ -f "$M/tone-60s.mp3" ] || $FF -f lavfi -i "sine=frequency=440:duration=60:sample_rate=44100" -ac 2 -b:a 192k -id3v2_version 3 -metadata title="Lab Tone 440" -metadata artist="Slopify Lab" -metadata album="Receiver Tests" "$M/tone-60s.mp3"
-[ -f "$M/sweep-120s.mp3" ] || $FF -f lavfi -i "aevalsrc=0.4*sin(2*PI*(200+t*10)*t)|0.4*sin(2*PI*(300+t*10)*t):s=44100:d=120" -b:a 192k -metadata title="Lab Sweep" -metadata artist="Slopify Lab" -metadata album="Receiver Tests" "$M/sweep-120s.mp3"
+[ -f "$M/tone-60s.mp3" ] || $FF -f lavfi -i "sine=frequency=440:duration=60:sample_rate=44100" -ac 2 -b:a 192k -id3v2_version 3 -metadata title="Lab Tone 440" -metadata artist="Musilient Lab" -metadata album="Receiver Tests" "$M/tone-60s.mp3"
+[ -f "$M/sweep-120s.mp3" ] || $FF -f lavfi -i "aevalsrc=0.4*sin(2*PI*(200+t*10)*t)|0.4*sin(2*PI*(300+t*10)*t):s=44100:d=120" -b:a 192k -metadata title="Lab Sweep" -metadata artist="Musilient Lab" -metadata album="Receiver Tests" "$M/sweep-120s.mp3"
 [ -f "$M/cover.jpg" ] || $FF -f lavfi -i "testsrc2=size=300x300:duration=1" -frames:v 1 "$M/cover.jpg"
 [ -f "$M/tone-art-60s.mp3" ] || $FF -i "$M/tone-60s.mp3" -i "$M/cover.jpg" -map 0:a -map 1:v -c copy -id3v2_version 3 -metadata:s:v title="Album cover" -metadata:s:v comment="Cover (front)" -disposition:v attached_pic "$M/tone-art-60s.mp3"
 [ -f "$M/tone-60s.flac" ] || $FF -i "$M/tone-60s.mp3" "$M/tone-60s.flac"

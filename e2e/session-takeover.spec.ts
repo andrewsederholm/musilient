@@ -66,7 +66,7 @@ test('a song tapped while a take-over is still loading is not replaced by it', a
     void w.__player.playQueue(rows, 0, null);
   }, other);
   await b.waitForTimeout(3000);
-  const st = await b.evaluate(() => { const w = window as any; return { current: w.__player.current?.Id, el: w.__slopifyAudio().active.dataset.track }; });
+  const st = await b.evaluate(() => { const w = window as any; return { current: w.__player.current?.Id, el: w.__musilientAudio().active.dataset.track }; });
   expect(st.current).toBe(other);
   expect(st.el).toBe(other);
   expect(st.current).not.toBe(id);

@@ -1,6 +1,6 @@
-# Slopify iOS: rules for everyone working on it
+# Musilient iOS: rules for everyone working on it
 
-Native SwiftUI client for the Slopify server. No WebView, no JS.
+Native SwiftUI client for the Musilient server. No WebView, no JS.
 The reference implementation is the web app's **phone layout** (web/src). The owner's
 rule: the UI stays the same as the web app. Same screens, same order, same look.
 Do not invent new layouts, labels, sections or features. When the web app does it, do it
@@ -11,7 +11,7 @@ Specs: `docs/API.md` (server contract), `docs/UI.md` (screens and visuals),
 
 ## Ownership (strict)
 - You own only the folders your task names. Do not edit files outside them.
-- `Slopify/App/`, `Slopify/Core/`, `Slopify/Design/`, `project.yml`, `Makefile` belong to the
+- `Musilient/App/`, `Musilient/Core/`, `Musilient/Design/`, `project.yml`, `Makefile` belong to the
   lead. Need a change there (new model field, new endpoint, new shared component)? Do not
   edit it. Put the request in your final report under **Requests**, and work around it
   locally in your folder in the meantime (a private extension, a local helper) marked
@@ -23,7 +23,7 @@ Specs: `docs/API.md` (server contract), `docs/UI.md` (screens and visuals),
 ## Build and test
 - `make build DD=build/dd-<your-task>` must pass before you report done. Use your own DD
   dir so parallel builds do not collide. Never delete another task's dd dir.
-- `make test DD=build/dd-<your-task>`; add tests in `SlopifyTests/<YourArea>/` for logic
+- `make test DD=build/dd-<your-task>`; add tests in `MusilientTests/<YourArea>/` for logic
   (parsing, state machines, formatting). UI does not need snapshot tests.
 - Zero warnings in your files.
 - Network tests never hit a real server. Use `URLProtocol` stubs with JSON copied from API.md.
@@ -49,10 +49,10 @@ Specs: `docs/API.md` (server contract), `docs/UI.md` (screens and visuals),
 Do not claim something works unless you built and tested it.
 
 ## Tests without hangs (screen tasks)
-- Each task has its own simulator named `slopify-<task>`. Get its id with
-  `xcrun simctl list devices | grep "slopify-<task> "` and pass `SIM=<id>`.
+- Each task has its own simulator named `musilient-<task>`. Get its id with
+  `xcrun simctl list devices | grep "musilient-<task> "` and pass `SIM=<id>`.
 - Run tests in the foreground only, with a kill timer, and only your classes:
-  `( sleep 480; pkill -f "derivedDataPath build/dd-<task>" ) & make test DD=build/dd-<task> SIM=<id> ONLY=SlopifyTests/<Class>; kill %1`
+  `( sleep 480; pkill -f "derivedDataPath build/dd-<task>" ) & make test DD=build/dd-<task> SIM=<id> ONLY=MusilientTests/<Class>; kill %1`
 - Never end your turn while a build or test runs in the background. If a run hangs, kill it,
   `xcrun simctl shutdown <id>`, and run again once. Still hung: say so in your report.
 - Read results with `xcrun xcresulttool get test-results summary --path <newest xcresult>`.

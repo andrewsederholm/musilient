@@ -39,7 +39,7 @@ describe('downloads', () => {
   });
 
   it('lists only this account\'s requests; retry of a stuck one fires a Lidarr search under the same id', async () => {
-    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-dl-')));
+    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-dl-')));
     const old = Date.now() - STUCK_MS - 60000;
     db.prepare('INSERT INTO my_requests (user_id, lidarr_id, album_id, artist, title, source, note, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
       .run('u1', 7, 'mb7', 'A', 'T', 'ai', '"Song" for Mix', old);
@@ -65,7 +65,7 @@ describe('downloads', () => {
   });
 
   it('meta survives past 2000 requests: the newest rows are kept, the first requester still wins', async () => {
-    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-dl4-')));
+    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-dl4-')));
     const ins = db.prepare('INSERT INTO my_requests (user_id, lidarr_id, album_id, artist, title, source, note, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
     const t0 = Date.now() - 10_000_000;
     for (let i = 0; i < 2100; i++) ins.run('u1', i, `mb${i}`, 'A', 'T', 'request', null, t0 + i * 1000);
@@ -79,7 +79,7 @@ describe('downloads', () => {
   });
 
   it('a finished download links its library album; files Lidarr has that the library has not shown yet are "adding"', async () => {
-    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-dl2-')));
+    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-dl2-')));
     db.prepare("INSERT INTO artists (id, name, sort_name) VALUES ('ar', 'Porter Robinson', 'porter robinson')").run();
     db.prepare("INSERT INTO albums (id, name, artist_id, artist, dir, track_count, added_at, sort_name) VALUES ('al', 'Language', 'ar', 'Porter Robinson', '/m', 1, 0, 'language')").run();
     for (const [id, mb] of [[1, 'mb1'], [2, 'mb2']] as const) recordRequest(db, 'u1', { id, album_id: mb, artist: 'Porter Robinson', title: id === 1 ? 'Language' : 'Worlds' }, 'request');
@@ -98,7 +98,7 @@ describe('downloads', () => {
   });
 
   it('scope=all keeps this account\'s finished requests visible beside the live wanted list', async () => {
-    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-dl3-')));
+    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-dl3-')));
     recordRequest(db, 'u1', { id: 5, album_id: 'mb5', artist: 'X', title: 'Done one' }, 'request');
     const lidarr: any = {
       enabled: true,
@@ -114,7 +114,7 @@ describe('downloads', () => {
   // The 2026-10-05 loop: "Piano Concerto No. 1" wanted, Soularr kept fetching
   // the near-identical "No. 4", Lidarr filed it there, 144 rounds in 2 days.
   it('watcher: downloads that keep landing in another album give the wanted one up, with the reason shown', async () => {
-    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-dlw-')));
+    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-dlw-')));
     const t0 = 1_800_000_000_000;
     let monitored = true;
     const calls: string[] = [];
@@ -151,7 +151,7 @@ describe('downloads', () => {
   });
 
   it('watcher: imports into another wanted or requested album are not "wrong"', async () => {
-    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-dlw2-')));
+    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-dlw2-')));
     const t0 = 1_800_000_000_000;
     const imports = [0, 11, 22].map((m) => ({ albumId: 2, album: 'Other', at: t0 + m * 60e3 + 60e3 }));
     const lidarr: any = {
@@ -165,7 +165,7 @@ describe('downloads', () => {
   });
 
   it('watcher: no new song for the give-up time takes it off the wanted list; a new song resets the clock', async () => {
-    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-dlw3-')));
+    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-dlw3-')));
     const t0 = 1_800_000_000_000; const H = 3600e3;
     let done = 0; let monitored = true; const calls: string[] = [];
     const lidarr: any = {
@@ -187,7 +187,7 @@ describe('downloads', () => {
   });
 
   it('watcher: "nothing found" counts from the first Soulseek search, never while the album waits its turn', async () => {
-    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-dlw4-')));
+    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-dlw4-')));
     const t0 = 1_800_000_000_000; const H = 3600e3;
     let monitored = true;
     const lidarr: any = {
@@ -212,7 +212,7 @@ describe('downloads', () => {
   });
 
   it('watcher: an album Soulseek searched a few times for nothing is given up at once, not searched for another half day', async () => {
-    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-dlw-tries-')));
+    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-dlw-tries-')));
     const t0 = 1_800_000_000_000; const H = 3600e3; const M = 60e3;
     let monitored = true;
     const lidarr: any = {
@@ -235,7 +235,7 @@ describe('downloads', () => {
   });
 
   it('watcher: after the indexers were asked, the wait is the short one', async () => {
-    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-dlw-fbwait-')));
+    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-dlw-fbwait-')));
     const t0 = 1_800_000_000_000; const H = 3600e3;
     let monitored = true; const asked: number[] = [];
     const lidarr: any = {
@@ -254,7 +254,7 @@ describe('downloads', () => {
   });
 
   it('watcher: an album the library already holds comes off the wanted list instead of being downloaded again', async () => {
-    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-dlw-here-')));
+    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-dlw-here-')));
     const t0 = 1_800_000_000_000;
     const off: number[] = [];
     const lidarr: any = {
@@ -273,8 +273,8 @@ describe('downloads', () => {
   });
 
   it('a download Lidarr refused is shelved from the files, dropped when the library has it, and thrown away when it does not play', async () => {
-    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-rescue-db-')));
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-rescue-'));
+    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-rescue-db-')));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-rescue-'));
     const dir = path.join(root, 'staging', 'failed_imports'); const musicDir = path.join(root, 'music');
     const put = (folder: string, files: string[]) => { fs.mkdirSync(path.join(dir, folder), { recursive: true }); for (const f of files) fs.writeFileSync(path.join(dir, folder, f), f); };
     put('Amy - Back to Black (2006)', ['01 - Rehab.flac', '02 - You Know.flac', 'cover.jpg']);
@@ -332,7 +332,7 @@ describe('downloads', () => {
   });
 
   it('watcher: with the fallback on, Soulseek misses go to Lidarr\'s indexers once before giving up', async () => {
-    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-dlw5-')));
+    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-dlw5-')));
     const t0 = 1_800_000_000_000; const H = 3600e3;
     let monitored = true; const searched: number[] = [];
     const lidarr: any = {
@@ -357,7 +357,7 @@ describe('downloads', () => {
   });
 
   it('staging cleanup: spent and empty folders go, fresh downloads and failed imports stay', async () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-stg-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-stg-'));
     const now = Date.now();
     const mk = (rel: string, file: string | null, ageMs: number) => {
       const p = path.join(dir, rel); fs.mkdirSync(p, { recursive: true });
@@ -378,7 +378,7 @@ describe('downloads', () => {
   });
 
   it('Lidarr stalled (importing a download): the page answers in seconds from the last answer, and one look at a time', async () => {
-    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'slopify-dl-slow-')));
+    const db = openDb(fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-dl-slow-')));
     for (let i = 1; i <= 3; i++) recordRequest(db, 'u1', { id: i, album_id: `mb${i}`, artist: 'A', title: `T${i}` }, 'request');
     let stall: Promise<void> | null = null; let release = () => {};
     let looks = 0;

@@ -6,13 +6,13 @@ import { login, waitForLibrary } from './helpers';
 // AirPods off the iPhone, which paused it (11-03). Music on another phone or
 // tablet: no stand-in. Music on a laptop: the stand-in as before.
 
-const IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 SlopifyMobile/0.1';
+const IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 MusilientMobile/0.1';
 const nowTitle = (p: Page) => p.evaluate(() => (document.querySelector('.player')?.textContent || ''));
 const standInPlaying = (p: Page) => p.evaluate(() => { const a = (window as any).__conduitKeepAlive; return !!a && !a.paused; });
 
 async function ios(browser: Browser, name: string, form: 'phone' | 'tablet') {
   const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true, userAgent: IOS });
-  await ctx.addInitScript(([n, f]) => { (window as any).slopifyShell = { deviceName: n, deviceForm: f, platform: 'ios', version: 'test' }; }, [name, form]);
+  await ctx.addInitScript(([n, f]) => { (window as any).musilientShell = { deviceName: n, deviceForm: f, platform: 'ios', version: 'test' }; }, [name, form]);
   const page = await ctx.newPage(); await login(page); await waitForLibrary(page);
   await page.reload(); await waitForLibrary(page);
   await page.locator('body').click({ position: { x: 5, y: 5 } }); // the first tap unlocks the stand-in

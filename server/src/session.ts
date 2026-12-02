@@ -159,7 +159,7 @@ const wsSend = (ws: WebSocket) => (obj: unknown) => { try { if (ws.readyState ==
 const send = (c: Client, obj: unknown) => c.send(obj);
 const ofUser = (uid: string) => [...clients.values()].filter((c) => c.uid === uid);
 
-export type SessionOptions = { speakers?: boolean; publicUrl?: string; bluosGroups?: 'keep' | 'slopify'; webBuild?: string };
+export type SessionOptions = { speakers?: boolean; publicUrl?: string; bluosGroups?: 'keep' | 'musilient'; webBuild?: string };
 
 const SpeakerJoin = z.object({ leader: z.string().min(1).max(128), members: z.array(z.string().min(1).max(128)).max(32) });
 const SpeakerUnjoin = z.object({ speaker: z.string().min(1).max(128) });
@@ -193,7 +193,7 @@ export function registerSession(app: FastifyInstance, db: DB, opts: SessionOptio
     for (const c of ofUser(self.uid)) {
       if (c.id !== self.id) players.push({ id: c.id, name: c.name, kind: c.kind, form: c.form ?? null, canPlay: c.canPlay, nowPlaying: c.nowPlaying || null, sameNetwork: c.kind === 'server' || c.net === self.net });
       // The server's speakers are for everyone; a client's own only for clients on its network.
-      // A Cast TV whose Slopify TV app is connected right now is listed once, as that app.
+      // A Cast TV whose Musilient TV app is connected right now is listed once, as that app.
       if (c.kind === 'server' || c.net === self.net) for (const d of c.devices || []) {
         if (c.kind === 'server' && d.kind === 'cast' && appOnTv(self.uid, d.host)) continue;
         // A client's own copy of such a TV (the desktop finds Cast devices itself) would be
@@ -211,7 +211,7 @@ export function registerSession(app: FastifyInstance, db: DB, opts: SessionOptio
     if (discovery) for (const a of discovery.agents.values()) {
       if (!a.app || appOnTv(self.uid, a.host)) continue;
       if (discovery.list().some((d) => d.kind === 'cast' && d.host === a.host)) continue;
-      lanDevices.push({ id: `tv:${a.host}`, kind: 'tv', name: a.name, model: 'Slopify TV', host: a.host, port: a.port, viaClient: `server:${self.uid}` });
+      lanDevices.push({ id: `tv:${a.host}`, kind: 'tv', name: a.name, model: 'Musilient TV', host: a.host, port: a.port, viaClient: `server:${self.uid}` });
     }
     return { type: 'roster', players, lanDevices, activeClientId: s.active };
   };
@@ -225,12 +225,12 @@ export function registerSession(app: FastifyInstance, db: DB, opts: SessionOptio
     if (d.host && discovery.agentAt(String(d.host))) return true;
     return [...discovery.agents.values()].some((a) => a.name === d.name);
   };
-  // The account's Slopify TV app connected from that TV's address (its home screen agent says it is a TV).
+  // The account's Musilient TV app connected from that TV's address (its home screen agent says it is a TV).
   const appOnTv = (uid: string, host: string | undefined): Client | null => {
     if (!host || !discovery?.agentAt(host)) return null;
     return ofUser(uid).find((c) => c.kind !== 'server' && c.canPlay && c.ip === host && c.open?.() !== false) ?? null;
   };
-  // Picking a Cast TV that runs the Slopify TV app: open the app (through the
+  // Picking a Cast TV that runs the Musilient TV app: open the app (through the
   // home screen's agent), wait for it to connect, and hand the session to it as
   // a normal player, so the TV shows the lyrics and visualizer instead of the
   // bare Cast receiver. Any failure (no agent, not signed in there, slow) falls
@@ -244,7 +244,7 @@ export function registerSession(app: FastifyInstance, db: DB, opts: SessionOptio
     const host = agent.host, tvName = dev?.name || agent.name;
     let tv = appOnTv(me.uid, host);
     if (!tv) {
-      app.log.info(`session: ${me.name} -> ${tvName}: opening the Slopify TV app via ${agent.host}`);
+      app.log.info(`session: ${me.name} -> ${tvName}: opening the Musilient TV app via ${agent.host}`);
       try {
         const res = await fetch(`http://${agent.host}:${agent.port}/open`, { method: 'POST', signal: AbortSignal.timeout(4000) });
         if (!res.ok) throw new Error(`agent ${res.status}`);
@@ -441,8 +441,8 @@ export function registerSession(app: FastifyInstance, db: DB, opts: SessionOptio
     return { groups: groups.list() };
   });
 
-  // Groups not made by Slopify are unlinked (BLUOS_GROUPS=slopify).
-  if (discovery && opts.bluosGroups === 'slopify') {
+  // Groups not made by Musilient are unlinked (BLUOS_GROUPS=musilient).
+  if (discovery && opts.bluosGroups === 'musilient') {
     const sweep = async () => {
       const byHost = new Map(discovery.list().filter((d) => d.kind === 'bluos').map((d) => [d.host, d]));
       for (const d of byHost.values()) {
@@ -452,7 +452,7 @@ export function registerSession(app: FastifyInstance, db: DB, opts: SessionOptio
           for (const sl of st.slaves) {
             if (ours.has(byHost.get(sl.host)?.id || '')) continue;
             await new BluOSTransport(d).removeSlave(sl.host, sl.port);
-            app.log.info(`speaker groups: unlinked ${byHost.get(sl.host)?.name || sl.host} from ${d.name} (not a Slopify group)`);
+            app.log.info(`speaker groups: unlinked ${byHost.get(sl.host)?.name || sl.host} from ${d.name} (not a Musilient group)`);
           }
         } catch { /* unreachable now; next sweep */ }
       }

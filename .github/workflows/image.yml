@@ -69,7 +69,7 @@ jobs:
         with:
           context: .
           target: runtime
-          build-args: SLOPIFY_VERSION=${{ steps.version.outputs.value }}
+          build-args: MUSILIENT_VERSION=${{ steps.version.outputs.value }}
           platforms: linux/amd64
           push: true
           tags: ${{ steps.meta.outputs.tags }}

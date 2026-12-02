@@ -5,7 +5,7 @@ import { login, waitForLibrary } from './helpers';
 // Recommended Stations and Your top mixes come right after Made For You,
 // their covers drawn by the server (art_ images, no band on top); Your Top
 // Songs is the last shelf.
-const auth = async (page: Page) => ({ Authorization: `Bearer ${await page.evaluate(() => JSON.parse(localStorage.getItem('slopify.session') || '{}').token || '')}` });
+const auth = async (page: Page) => ({ Authorization: `Bearer ${await page.evaluate(() => JSON.parse(localStorage.getItem('musilient.session') || '{}').token || '')}` });
 
 test('Home: stations and top mixes after Made For You, drawn covers, no Recently played, Top Songs last', async ({ page, isMobile }) => {
   await login(page); await waitForLibrary(page);

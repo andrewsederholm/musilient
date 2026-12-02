@@ -35,17 +35,17 @@ export function usePhone() {
   return phone;
 }
 
-// Share a song, album or artist: a link that opens it in Slopify for anyone
+// Share a song, album or artist: a link that opens it in Musilient for anyone
 // with an account here (/?album=<id>, /?artist=<id>, /?track=<id>; App opens
 // it after sign-in). Phones get the system share sheet, desktops a copied
 // link and a toast. Playlists are not shareable: they would need permissions.
 // Links others open: in the phone app, the server's main address (the page
 // may be on its home-network one, which means nothing to anyone else).
-export const linkBase = () => String(window.slopifyShell?.main || window.location.origin).replace(/\/+$/, '');
+export const linkBase = () => String(window.musilientShell?.main || window.location.origin).replace(/\/+$/, '');
 export const shareUrl = (kind, id) => { const u = new URL(`${linkBase()}/`); u.searchParams.set(kind, id); return u.toString(); };
 export async function shareItem({ kind, id, title, by }) {
   const url = shareUrl(kind, id);
-  const toast = (m) => window.dispatchEvent(new CustomEvent('slopify:toast', { detail: m }));
+  const toast = (m) => window.dispatchEvent(new CustomEvent('musilient:toast', { detail: m }));
   try {
     const coarse = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
     if (coarse && navigator.share) { await navigator.share({ title: by ? `${title} — ${by}` : title, url }); return; }

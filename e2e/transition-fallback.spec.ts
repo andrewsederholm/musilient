@@ -25,7 +25,7 @@ test('a gapless start that fails falls back without skipping the next song', asy
     await page.evaluate((id) => { (window as any).__failOnce = id; }, ids[1]);
     await play(page, ids.slice(0, 3), albumId);
     // The transition was tried and refused.
-    await expect.poll(() => page.evaluate(() => ((window as any).__slopifyMediaLog || []).join('\n')), { timeout: 30000 }).toMatch(/next would not play/);
+    await expect.poll(() => page.evaluate(() => ((window as any).__musilientMediaLog || []).join('\n')), { timeout: 30000 }).toMatch(/next would not play/);
     // The next song that plays after the first is the second, not the third.
     await expect.poll(() => page.evaluate((first) => ((window as any).__ev as any[]).filter((e) => e.t === 'playing' && e.track && e.track !== first).map((e) => e.track)[0] || null, ids[0]), { timeout: 20000 }).not.toBeNull();
     const after = await page.evaluate((first) => ((window as any).__ev as any[]).filter((e) => e.t === 'playing' && e.track && e.track !== first).map((e) => e.track)[0], ids[0]);

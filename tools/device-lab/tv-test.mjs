@@ -1,4 +1,4 @@
-// The Slopify TV app (tv/) on an Android TV emulator, pointed at the lab
+// The Musilient TV app (tv/) on an Android TV emulator, pointed at the lab
 // server (lab.sh patches the APK: server URL, cleartext, debuggable for the
 // WebView's DevTools socket). Sign-in with the remote, the TV in other
 // clients' device lists, playback handed to it from a "laptop" (headless
@@ -15,7 +15,7 @@ import path from 'node:path';
 const [serial, port, password, out, apk, label = 'tv'] = process.argv.slice(2);
 if (!apk) { console.error('usage: tv-test.mjs SERIAL PORT PASSWORD OUTDIR APK [LABEL]'); process.exit(2); }
 fs.mkdirSync(out, { recursive: true });
-const PKG = 'com.lukasbaxter.slopify.tv';
+const PKG = 'com.musilient.tv';
 const adb = adbFor(serial);
 const base = `http://localhost:${port}`;
 const CDP = Number(process.env.TV_CDP_PORT || 9335);
@@ -64,8 +64,8 @@ await page.waitFor(() => document.readyState !== 'loading');
 const loginShown = await page.waitFor(() => !!document.querySelector('.login input') || !!document.querySelector('.fs-top'), null, 30000);
 results.firstPaintMs = Date.now() - t0;
 check('the server\'s page loaded (login form)', loginShown, `${results.firstPaintMs} ms after launch`);
-results.page = await page.evaluate(() => ({ shell: window.slopifyShell || null, dpr: window.devicePixelRatio, inner: [innerWidth, innerHeight], ua: navigator.userAgent, mediaSession: 'mediaSession' in navigator, helper: !!window.__tv }));
-check('the shell identifies the TV (window.slopifyShell)', results.page.shell?.platform === 'androidtv' && results.page.shell?.deviceName === NAME, results.page.shell);
+results.page = await page.evaluate(() => ({ shell: window.musilientShell || null, dpr: window.devicePixelRatio, inner: [innerWidth, innerHeight], ua: navigator.userAgent, mediaSession: 'mediaSession' in navigator, helper: !!window.__tv }));
+check('the shell identifies the TV (window.musilientShell)', results.page.shell?.platform === 'androidtv' && results.page.shell?.deviceName === NAME, results.page.shell);
 check('laid out at 1600 css px, devicePixelRatio 1', results.page.inner[0] === 1600 && results.page.dpr === 1, { inner: results.page.inner, dpr: results.page.dpr });
 note(`UA: ${results.page.ua}`);
 shot('01-login');
@@ -118,7 +118,7 @@ await dp.locator('.login .primary').click();
 await dp.waitForFunction(() => typeof window.__player === 'object' && typeof window.__jf === 'object', null, { timeout: 30000 });
 await dp.waitForFunction(() => document.querySelectorAll('.card, .shortcut').length > 0, null, { timeout: 30000 });
 await dp.evaluate(async () => {
-  const tok = JSON.parse(localStorage.getItem('slopify.session') || '{}').token; const h = { Authorization: `Bearer ${tok}` };
+  const tok = JSON.parse(localStorage.getItem('musilient.session') || '{}').token; const h = { Authorization: `Bearer ${tok}` };
   const a = (await (await fetch('/api/albums?limit=100', { headers: h })).json()).items.find((x) => x.name === 'Second Wind');
   const ids = (await (await fetch(`/api/albums/${a.id}`, { headers: h })).json()).tracks.map((t) => t.id);
   const p = window.__player; if (p.mirroring) p.relay?.claim();
@@ -135,7 +135,7 @@ if (!(await tvItem.count())) {
   const other = items.filter((t) => !/This Web Player/.test(t));
   if (other.length === 1) { tvItem = dp.locator('.deviceitem', { hasText: other[0].split('\n')[0] }); note(`picking the TV as "${other[0].split('\n')[0]}"`); }
 }
-const tvState = () => page.evaluate(() => { const el = window.__slopifyAudio?.().active; return { paused: el?.paused, t: el ? Math.round(el.currentTime * 10) / 10 : null, track: el?.dataset.track?.slice(0, 6) || null, title: document.querySelector('.fs-title, .fs .title, .player .title')?.textContent?.trim()?.slice(0, 40) || null, log: (window.__slopifyMediaLog || []).slice(-5) }; }, null, 5000).catch((e) => ({ error: e.message }));
+const tvState = () => page.evaluate(() => { const el = window.__musilientAudio?.().active; return { paused: el?.paused, t: el ? Math.round(el.currentTime * 10) / 10 : null, track: el?.dataset.track?.slice(0, 6) || null, title: document.querySelector('.fs-title, .fs .title, .player .title')?.textContent?.trim()?.slice(0, 40) || null, log: (window.__musilientMediaLog || []).slice(-5) }; }, null, 5000).catch((e) => ({ error: e.message }));
 if (await tvItem.count()) {
   await tvItem.first().click();
   let s1 = null;
@@ -170,9 +170,9 @@ if (await tvItem.count()) {
 await desk.close();
 
 // fps the page logs every 10 s (visualizer cost on this device).
-const logcat = adb.sh('logcat -d -s SlopifyTV:I chromium:E');
-results.fps = [...logcat.matchAll(/slopify-tv fps ([\d.]+) tab=(\S+)/g)].map((m) => `${m[1]} (${m[2]})`);
-results.consoleErrors = logcat.split('\n').filter((l) => /SlopifyTV.*\bERROR\b|Uncaught/.test(l)).slice(0, 15);
+const logcat = adb.sh('logcat -d -s MusilientTV:I chromium:E');
+results.fps = [...logcat.matchAll(/musilient-tv fps ([\d.]+) tab=(\S+)/g)].map((m) => `${m[1]} (${m[2]})`);
+results.consoleErrors = logcat.split('\n').filter((l) => /MusilientTV.*\bERROR\b|Uncaught/.test(l)).slice(0, 15);
 if (results.fps.length) note(`fps: ${results.fps.join(', ')}`);
 check('no uncaught errors in the page console', results.consoleErrors.length === 0, results.consoleErrors);
 page.close();

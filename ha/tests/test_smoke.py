@@ -2,11 +2,11 @@
 
 from homeassistant.core import HomeAssistant
 
-from .fake_slopify import FakeSlopify
+from .fake_musilient import FakeMusilient
 
 
-async def test_loads(hass: HomeAssistant, loaded, fake: FakeSlopify) -> None:
-    state = hass.states.get("media_player.slopify_alice")
+async def test_loads(hass: HomeAssistant, loaded, fake: FakeMusilient) -> None:
+    state = hass.states.get("media_player.musilient_alice")
     assert state is not None, hass.states.async_entity_ids()
     assert state.state == "idle"
     hello = fake.hellos[0]
