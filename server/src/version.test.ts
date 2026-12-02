@@ -1,6 +1,6 @@
 // The version the server reports (/api/server, Settings › About, problem
 // reports) is the release the image was built from (MUSILIENT_VERSION, set by
-// the Dockerfile from docker.yml), not server/package.json, which stays at
+// the Dockerfile from image.yml), not server/package.json, which stays at
 // whatever it was last bumped to.
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import fs from 'node:fs';

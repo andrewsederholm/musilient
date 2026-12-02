@@ -41,7 +41,7 @@ services:
       BRAIN_KEY: ${BRAIN_KEY}
 
   brain:
-    image: ghcr.io/andrewsederholm/musilient-brain:nvidia   # or :intel, :cpu
+    image: musilient-brain:nvidia   # not published: docker build --build-arg GPU=nvidia -t musilient-brain:nvidia brain/ (or intel, cpu)
     container_name: musilient-brain
     restart: unless-stopped
     network_mode: host

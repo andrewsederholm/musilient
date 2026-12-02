@@ -361,7 +361,7 @@ export function lyricSyncTask(app: FastifyInstance, o: LyricSyncOptions): TaskDe
   const run = async (ctx: TaskCtx): Promise<string> => {
     if (!fs.existsSync(o.python) || !fs.existsSync(o.script)) {
       db.prepare("UPDATE lyric_jobs SET state = 'failed', result = ?, step = NULL, finished = ? WHERE state IN ('queued','running')").run('This server cannot sync lyrics (it needs the GPU image)', Date.now());
-      return 'needs the GPU image (ghcr.io/andrewsederholm/musilient:gpu) - see the README';
+      return 'needs the GPU image (docker build --target gpu) - see docs/lyric-sync.md';
     }
     let done = 0;
     try {

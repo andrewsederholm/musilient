@@ -39,9 +39,8 @@ docker compose pull
 docker compose up -d
 ```
 
-The database updates itself on start. Release notes are on the
-[releases page](https://github.com/andrewsederholm/musilient/releases), along with
-the desktop and Android apps for the same version.
+The database updates itself on start. What changed is in the
+[commit history](https://github.com/andrewsederholm/musilient/commits/main).
 
 The database only moves forward: once a newer Musilient has updated it, an
 older one is not guaranteed to work with it. To be able to go back, take a
@@ -49,14 +48,39 @@ backup before upgrading.
 
 ### Pinning a version
 
-`:latest` follows every release. To upgrade on your own schedule, pin a
-release and change the tag when you want to move:
+`:latest` follows every push to main. To upgrade on your own schedule, pin a
+build by its commit tag and change it when you want to move:
 
 ```yaml
-    image: ghcr.io/andrewsederholm/musilient:v0.1.28
+    image: ghcr.io/andrewsederholm/musilient:sha-<full commit sha>
 ```
 
-The GPU image has the same tags with `-gpu` (`:gpu`, `:v0.1.28-gpu`).
+Only the slim amd64 image is published; build the GPU one yourself
+(`docker build --target gpu`).
+
+## Coming from Slopify
+
+Musilient started as Slopify and renamed everything, with no automatic
+migration. To move an existing Slopify install over:
+
+1. Back up `./data` (see above).
+2. Stop it: `docker compose down`.
+3. Rename the database, and its `-wal` / `-shm` files if they are there:
+   ```
+   cd data
+   mv slopify.db musilient.db
+   [ -f slopify.db-wal ] && mv slopify.db-wal musilient.db-wal
+   [ -f slopify.db-shm ] && mv slopify.db-shm musilient.db-shm
+   ```
+4. In the compose file, set `image:` to `ghcr.io/andrewsederholm/musilient:sha-<commit>`
+   and rename any `SLOPIFY_*` variables to `MUSILIENT_*` (the brain's
+   `SLOPIFY_URL` is now `MUSILIENT_URL`).
+5. Start it: `docker compose up -d`, then check `docker compose logs`.
+
+After the switch everyone signs in once more (the browser keys were renamed),
+offline downloads in the web app refill, the phone apps are new apps
+(`com.musilient`) and need a fresh install, and Home Assistant finds the
+server again as `_musilient._tcp`.
 
 ## Moving to another machine
 

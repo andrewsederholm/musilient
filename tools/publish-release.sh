@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Attach the built files in DIR to the GitHub release for TAG (making the
 # release if there is none yet), then write its notes from the files the
-# release really has. Run by .github/workflows/release.yml on every publish,
-# including a re-run after a failed job: the notes then pick up the file that
-# run added instead of keeping the first run's "not in this release".
+# release really has. Safe to re-run after a failed upload: the notes then pick
+# up the file that run added instead of keeping the first run's "not in this
+# release". There is no release workflow yet (app releases come with #3), so
+# run it by hand.
 # Usage: tools/publish-release.sh v0.1.162 owner/repo out
 set -euo pipefail
 tag="$1"; repo="$2"; dir="$3"

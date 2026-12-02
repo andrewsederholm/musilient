@@ -22,12 +22,14 @@ task's ⋯ menu puts everything back. With `SAVE_TO_LIBRARY=1` the result is
 written to the song's `.lrc`; a `.lrc` that came with your music is kept
 once as `<name>.orig.lrc`.
 
-It needs the GPU image and the card passed in:
+It needs the GPU image and the card passed in. Only the slim image is
+published, so build the GPU one yourself first:
+`docker build --target gpu -t musilient:gpu .` at the repo root.
 
 ```yaml
 services:
   musilient:
-    image: ghcr.io/andrewsederholm/musilient:gpu   # or build with --target gpu
+    image: musilient:gpu   # built with --target gpu, see above
     deploy:
       resources:
         reservations:

@@ -2,7 +2,7 @@
 # .env next to this file: BRAIN_KEY=<openssl rand -hex 32>, also given to Musilient.
 services:
   brain:
-    image: ghcr.io/andrewsederholm/musilient-brain:nvidia   # or :intel, :cpu
+    image: musilient-brain:nvidia   # not published: docker build --build-arg GPU=nvidia -t musilient-brain:nvidia brain/ (or intel, cpu)
     container_name: musilient-brain
     restart: unless-stopped
     network_mode: host

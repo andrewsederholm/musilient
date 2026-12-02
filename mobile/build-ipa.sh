@@ -1,8 +1,8 @@
 #!/bin/sh
 # An unsigned Musilient.ipa for SideStore / AltStore, which sign it on the
 # phone with the person's own Apple ID, plus the source (feed) SideStore
-# reads to offer updates. CI runs this on every v* tag (release.yml); it
-# also works locally with Xcode installed.
+# reads to offer updates. No CI runs it yet (app releases come with #3); it
+# works locally with Xcode installed.
 #   ./build-ipa.sh [version]     -> dist/Musilient-<version>.ipa, dist/sidestore-source.json
 set -eu
 cd "$(dirname "$0")"

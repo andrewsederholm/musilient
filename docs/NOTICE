@@ -1,15 +1,19 @@
-Slopify
+Musilient
+Copyright (C) 2026 Andrew Sederholm and Musilient contributors
+
+Musilient is a modified version of Slopify
+(https://github.com/lukasbaxter/slopify, release 0.1.218):
 Copyright (C) 2026 Lukas Baxter and Slopify contributors
 
-Slopify is free software: you can redistribute it and/or modify it under the
+Musilient is free software: you can redistribute it and/or modify it under the
 terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See LICENSE.
 
-The Home Assistant integration in custom_components/slopify is licensed
-separately under the Apache License, Version 2.0 (custom_components/slopify/LICENSE).
+The Home Assistant integration in custom_components/musilient is licensed
+separately under the Apache License, Version 2.0 (custom_components/musilient/LICENSE).
 
-Slopify is not affiliated with, endorsed by or connected to Spotify AB.
+Musilient is not affiliated with, endorsed by or connected to Spotify AB.
 "Spotify" is a trademark of Spotify AB. Other names are trademarks of their
 owners.
 
@@ -66,6 +70,6 @@ Data
 ----
 
 Lyrics, artwork and metadata are fetched at run time from public services and
-stored on your server; none ship with Slopify. MusicBrainz and ListenBrainz data
+stored on your server; none ship with Musilient. MusicBrainz and ListenBrainz data
 are CC0. Respect each service's terms and the rights of artists in what you
-download and share. See PRIVACY.md for every service Slopify contacts.
+download and share. See PRIVACY.md for every service Musilient contacts.

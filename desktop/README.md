@@ -13,5 +13,6 @@ npm run dev              # against the Vite dev server on :5180
 npm run dist:mac         # dmg + zip in release/
 ```
 
-Releases are built by `.github/workflows/release.yml` on a `v*` tag.
+There is no release workflow yet (app releases come with #3): build with the
+`dist:*` scripts above.
 Trace log while running with `MUSILIENT_TRACE=1`: `$TMPDIR/musilient-trace.log` (tokens masked).

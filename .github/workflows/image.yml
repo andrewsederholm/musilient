@@ -38,13 +38,13 @@ jobs:
           persist-credentials: false
 
       # What the server reports in Settings › About and /api/server:
-      # the upstream release it is based on plus the fork commit,
-      # e.g. 0.1.218-fork-107b5b4. Display only; nothing compares it.
+      # package.json's version plus the commit it was built from,
+      # e.g. 0.1.218+107b5b4. Display only; nothing compares it.
       - name: Version
         id: version
         run: |
           base=$(node -p "require('./package.json').version")
-          v="${base}-fork-${GITHUB_SHA::7}"
+          v="${base}+${GITHUB_SHA::7}"
           echo "value=$v" >> "$GITHUB_OUTPUT"; echo "$v"
 
       - uses: docker/setup-buildx-action@v3

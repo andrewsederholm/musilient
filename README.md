@@ -6,14 +6,7 @@ likes, playlists, lyrics and a Home page. Start a song on your phone and
 finish it on the speakers.
 
 <p align="center">
-  <a href="https://musilient.lukasbaxter.ca"><img alt="Try the live demo" src="docs/images/try-demo.svg" width="420"></a>
-  <br>
-  <sub>No sign-up, 30-second clips.</sub>
-</p>
-
-<p align="center">
-  <a href="https://github.com/andrewsederholm/musilient/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/andrewsederholm/musilient?style=for-the-badge"></a>
-  <a href="https://github.com/andrewsederholm/musilient/pkgs/container/musilient"><img alt="Container: ghcr.io" src="https://img.shields.io/badge/ghcr.io-amd64_%7C_arm64-2496ED?style=for-the-badge&logo=docker&logoColor=white"></a>
+  <a href="https://github.com/andrewsederholm/musilient/pkgs/container/musilient"><img alt="Container: ghcr.io" src="https://img.shields.io/badge/ghcr.io-amd64-2496ED?style=for-the-badge&logo=docker&logoColor=white"></a>
   <a href="LICENSE"><img alt="License: AGPL v3" src="https://img.shields.io/github/license/andrewsederholm/musilient?style=for-the-badge"></a>
 </p>
 
@@ -32,7 +25,7 @@ finish it on the speakers.
 ## Install
 
 Needs Docker and a folder of music. Any folder layout works, it reads the tags.
-Runs on amd64 and arm64 (Raspberry Pi 4/5 is fine).
+Runs on amd64.
 
 ```yaml
 # compose.yml
@@ -66,6 +59,9 @@ an invite link.
 - If something's off, `docker compose logs musilient` usually says why.
 
 ## Apps
+
+No app releases are published yet (our own apps are being built, see #3).
+Until then, use the web app or build an app from source.
 
 | Platform | How |
 |---|---|
@@ -149,4 +145,5 @@ Bugs and ideas: [issues](https://github.com/andrewsederholm/musilient/issues).
 Security stuff: [SECURITY.md](.github/SECURITY.md). Contributing:
 [CONTRIBUTING.md](.github/CONTRIBUTING.md).
 
-Built by Lukas with a lot of help from Claude. Not affiliated with Spotify.
+Musilient is based on [Slopify](https://github.com/lukasbaxter/slopify) by Lukas
+Baxter, also AGPL v3 (credits in [NOTICE](docs/NOTICE)). Not affiliated with Spotify.
