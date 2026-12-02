@@ -382,8 +382,10 @@ export class Musilient {
   // Your Library's folders and order (server: libraryLayout.ts). rev marks
   // this client's own change, so the ping about it can be told apart.
   libraryLayout() { return this._fetch('/api/library/layout'); }
-  saveLibraryLayout(layout, rev) { return this._fetch('/api/library/layout', { method: 'PUT', body: JSON.stringify({ order: layout.order, folders: layout.folders }), headers: { 'X-Musilient-Rev': rev } }); }
-  createFolder(name, rev) { return this._fetch('/api/library/folders', { method: 'POST', body: JSON.stringify({ name }), headers: { 'X-Musilient-Rev': rev } }); }
+  // nested: this app knows folders inside folders (the server keeps an older app from flattening them).
+  saveLibraryLayout(layout, rev) { return this._fetch('/api/library/layout', { method: 'PUT', body: JSON.stringify({ order: layout.order, folders: layout.folders, nested: true }), headers: { 'X-Musilient-Rev': rev } }); }
+  // parent: make it first inside that folder instead of first in the library.
+  createFolder(name, rev, parent) { return this._fetch('/api/library/folders', { method: 'POST', body: JSON.stringify({ name, ...(parent ? { parent } : {}) }), headers: { 'X-Musilient-Rev': rev } }); }
   renameFolder(id, name, rev) { return this._fetch(`/api/library/folders/${id}`, { method: 'PATCH', body: JSON.stringify({ name }), headers: { 'X-Musilient-Rev': rev } }); }
   // A folder's own picture: the image file as the body, like a playlist cover.
   async uploadFolderCover(id, file, rev) { await this._fetch(`/api/library/folders/${id}/cover`, { method: 'POST', raw: file, headers: { 'Content-Type': file.type || 'application/octet-stream', 'X-Musilient-Rev': rev } }); this.bustImage(id); }

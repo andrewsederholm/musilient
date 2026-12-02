@@ -120,7 +120,7 @@ export function useLibraryDrag({ listRef, enabled, onDrop, onHold, canEnter, onL
       over = true;
       const f = grid ? (px - left) / r.w : (py - top) / r.h;
       const g = (py - top) / r.h;
-      if (r.folder && g > 0.25 && g < 0.75 && opts.current.canEnter?.(s.id)) { into = r.id; break; }
+      if (r.folder && g > 0.25 && g < 0.75 && opts.current.canEnter?.(s.id, r.id)) { into = r.id; break; }
       const k = j < s.from ? j : j - 1;
       to = f < 0.5 ? k : k + 1;
       break;

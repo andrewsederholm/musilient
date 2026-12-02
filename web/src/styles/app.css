@@ -986,7 +986,8 @@ input[type="range"]:disabled { opacity: .4; }
 .libdrop::before { content: ""; position: absolute; left: -4px; top: -3px; width: 8px; height: 8px; border-radius: 50%; box-sizing: border-box; border: 2px solid var(--accent); background: var(--bg-base); }
 html.lib-dragging-doc, html.lib-dragging-doc * { cursor: grabbing !important; -webkit-user-select: none; user-select: none; }
 .libfolder-art { display: grid; place-items: center; color: var(--fg-dim); }
-.libitem.infolder { padding-left: 24px; }
+/* One step in per folder level (--lib-depth: 1 inside a top-level folder). */
+.libitem.infolder { padding-left: calc(8px + 16px * var(--lib-depth, 1)); }
 .iconbtn.on svg { color: var(--seek-accent); }
 
 .npv-artist-link { color: var(--fg-dim); font-size: 16px; padding: 0; }

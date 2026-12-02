@@ -34,7 +34,8 @@ function Icon({ name, size = 22 }) {
 /**
  * Left rail. "Your Library" is Liked Songs pinned first, then the user's own
  * playlists, saved albums and followed artists, in the order they dragged
- * them into, some of them in folders (one level) -- Spotify's layout.
+ * them into, some of them in folders, folders inside folders up to MAX_DEPTH
+ * levels -- Spotify's layout.
  */
 // Spotify's green thumbtack, shown before the subtitle of pinned entries.
 const Pin = () => (
@@ -46,6 +47,8 @@ const toast = (m) => window.dispatchEvent(new CustomEvent('musilient:toast', { d
 const newRev = () => `r${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 // Which folders are open is this device's own (like the grid / list view).
 const OPEN_KEY = 'musilient.libOpenFolders';
+// How deep folders go (a folder at the top is level 1); the server keeps to it too (libraryLayout.ts).
+const MAX_DEPTH = 5;
 const readOpen = () => { try { return new Set(JSON.parse(localStorage.getItem(OPEN_KEY) || '[]')); } catch { return new Set(); } };
 
 export default function Sidebar({ view, onView, playlists, likedCount, onOpen, onOpenLiked, onCreate, jf, loading,
@@ -94,13 +97,14 @@ export default function Sidebar({ view, onView, playlists, likedCount, onOpen, o
     try { localStorage.setItem(OPEN_KEY, JSON.stringify([...n])); } catch { /* private mode */ }
     return n;
   });
-  // While a folder is being dragged every folder shows shut (one level: it can only go between things).
-  const [shut, setShut] = useState(false);
+  // While a folder is being dragged it shows shut, so it cannot be dropped into what it holds.
+  const [shutId, setShutId] = useState(null);
+  const isOpen = (id) => openFolders.has(id) && id !== shutId;
 
   // The library: what is saved, in the server's order. New things (no place
   // yet) go to the top, like Spotify; pinned entries float above the rest.
   const pinnedIds = Array.isArray(prefs?.libraryPinned) ? prefs.libraryPinned : [];
-  const { top, folderKids, byId } = useMemo(() => {
+  const { top, folderKids, byId, parentOf } = useMemo(() => {
     const all = [
       ...playlists.map((p) => ({ id: p.Id, kind: 'playlist', item: p })),
       ...savedAlbums.map((a) => ({ id: a.Id, kind: 'album', item: a })),
@@ -108,13 +112,14 @@ export default function Sidebar({ view, onView, playlists, likedCount, onOpen, o
     ];
     const by = new Map(all.map((e) => [e.id, e]));
     const lay = layout || { order: Array.isArray(prefs?.libraryOrder) ? prefs.libraryOrder : [], folders: [] };
-    const kids = new Map();
+    // Every folder first, so a folder's list can hold folders too.
+    for (const f of lay.folders || []) by.set(f.id, { id: f.id, kind: 'folder', item: { Id: f.id, Name: f.name, Cover: f.cover || null } });
+    const kids = new Map(), parents = new Map();
     const placed = new Set();
     for (const f of lay.folders || []) {
-      const list = (f.items || []).filter((id) => by.has(id) && !placed.has(id));
-      list.forEach((id) => placed.add(id));
+      const list = (f.items || []).filter((id) => by.has(id) && !placed.has(id) && id !== f.id);
+      list.forEach((id) => { placed.add(id); parents.set(id, f.id); });
       kids.set(f.id, list.map((id) => by.get(id)));
-      by.set(f.id, { id: f.id, kind: 'folder', item: { Id: f.id, Name: f.name, Cover: f.cover || null } });
     }
     const known = [];
     for (const id of lay.order || []) if (by.has(id) && !placed.has(id)) { placed.add(id); known.push(by.get(id)); }
@@ -122,7 +127,7 @@ export default function Sidebar({ view, onView, playlists, likedCount, onOpen, o
     const fresh = all.filter((e) => !placed.has(e.id));
     const pinned = new Set(pinnedIds);
     const list = [...fresh, ...known];
-    return { top: [...list.filter((e) => pinned.has(e.id)), ...list.filter((e) => !pinned.has(e.id))], folderKids: kids, byId: by };
+    return { top: [...list.filter((e) => pinned.has(e.id)), ...list.filter((e) => !pinned.has(e.id))], folderKids: kids, byId: by, parentOf: parents };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playlists, savedAlbums, followedArtists, layout, prefs?.libraryOrder, prefs?.libraryPinned]);
   // The arrangement as shown, ready to change and send: every folder's
@@ -141,6 +146,42 @@ export default function Sidebar({ view, onView, playlists, likedCount, onOpen, o
   };
   const asLayout = (c) => ({ order: c.order, folders: Object.entries(c.folders).map(([id, items]) => ({ id, name: c.names[id] ?? '', ...(c.covers?.[id] ? { cover: c.covers[id] } : {}), items })) });
   const save = (c) => commit(asLayout(c), (rev) => jf.saveLibraryLayout({ order: c.order, folders: c.folders }, rev));
+
+  // --- the folder tree ------------------------------------------------------
+  // depth: 1 for a folder at the top (0: the top itself); height: how many
+  // folder levels a folder is, itself included (1: no folders inside it).
+  const depthOf = (fid) => { let d = 0; for (let f = fid; f && d <= MAX_DEPTH; f = parentOf.get(f)) d++; return d; };
+  const heightOf = (fid, n = 0) => (n > MAX_DEPTH ? 0 : 1 + Math.max(0, ...(folderKids.get(fid) || []).filter((k) => k.kind === 'folder').map((k) => heightOf(k.id, n + 1))));
+  const within = (id, fid) => { for (let f = fid; f; f = parentOf.get(f)) if (f === id) return true; return false; };
+  // Can `id` go into folder `fid` (null: the top)? Not into itself or what it
+  // holds, and a folder not past MAX_DEPTH with everything inside it.
+  const fits = (id, fid) => {
+    if (!fid) return true;
+    if (byId.get(id)?.kind !== 'folder') return true;
+    return !within(id, fid) && depthOf(fid) + heightOf(id) <= MAX_DEPTH;
+  };
+  const tooDeep = () => toast(t('Folders go {n} levels deep at most', { n: MAX_DEPTH }));
+  // Take `id` out of wherever it is and put it in `fid` (null: the top):
+  // just before `before` (at the end when that is not in the list), just
+  // after `after`, or else first.
+  const place = (c, id, fid, { before = null, after = null } = {}) => {
+    c.order = c.order.filter((x) => x !== id);
+    for (const f of Object.keys(c.folders)) c.folders[f] = c.folders[f].filter((x) => x !== id);
+    const list = fid ? (c.folders[fid] ||= []) : c.order;
+    const at = before != null ? list.indexOf(before) : after != null ? list.indexOf(after) + 1 : 0;
+    list.splice(at < 0 ? (before != null ? list.length : 0) : at, 0, id);
+  };
+  const moveTo = (id, fid) => {
+    if (!fits(id, fid)) { tooDeep(); return; }
+    const c = current(); place(c, id, fid); save(c);
+    const name = fid ? byId.get(fid)?.item.Name : t('Your Library');
+    toast(t('Moved to {name}', { name }));
+  };
+  // Out of its folder: one level up, right after the folder it was in.
+  const moveOut = (id) => {
+    const from = parentOf.get(id); if (!from) return;
+    const c = current(); place(c, id, parentOf.get(from) || null, { after: from }); save(c);
+  };
 
   // Downloaded lists (api/offline.js): Spotify's green mark on one kept
   // whole, and with no connection the Library is only what is downloaded,
@@ -167,10 +208,14 @@ export default function Sidebar({ view, onView, playlists, likedCount, onOpen, o
   };
 
   // --- folders -------------------------------------------------------------
-  const createFolder = (name) => {
+  // parent: first inside that folder (opened, so the new one shows), else first in the library.
+  const createFolder = (name, parent = null) => {
+    if (parent && depthOf(parent) >= MAX_DEPTH) { tooDeep(); return; }
     const c = current(); const tmp = `fd_new${Date.now().toString(36)}`;
-    c.order.unshift(tmp); c.folders[tmp] = []; c.names[tmp] = name;
-    commit(asLayout(c), (rev) => jf.createFolder(name, rev).then(() => null));
+    if (parent) (c.folders[parent] ||= []).unshift(tmp); else c.order.unshift(tmp);
+    c.folders[tmp] = []; c.names[tmp] = name;
+    if (parent && !openFolders.has(parent)) toggleFolder(parent);
+    commit(asLayout(c), (rev) => jf.createFolder(name, rev, parent).then(() => null));
   };
   const renameFolder = (id, name) => {
     const c = current(); c.names[id] = name;
@@ -184,19 +229,38 @@ export default function Sidebar({ view, onView, playlists, likedCount, onOpen, o
     if (!file || !id) return;
     commit(layoutRef.current, (rev) => jf.uploadFolderCover(id, file, rev).then(() => null));
   };
-  // What it held goes back where the folder was; none of it is deleted.
+  // What it held takes the folder's place, one level up; none of it is deleted.
   const deleteFolder = (id) => {
     const c = current(); const kids = c.folders[id] || [];
-    c.order = c.order.flatMap((x) => (x === id ? kids : [x])); delete c.folders[id];
+    const swap = (ids) => ids.flatMap((x) => (x === id ? kids : [x]));
+    c.order = swap(c.order); delete c.folders[id];
+    for (const f of Object.keys(c.folders)) c.folders[f] = swap(c.folders[f]);
     commit(asLayout(c), (rev) => jf.deleteFolder(id, rev).then(() => null));
   };
 
+  // "Move to folder": the folder tree as submenus (a folder with folders in
+  // it opens to itself first, then them), and "Remove from folder".
+  const folderTree = (entries, id, n = 0) => entries.filter((x) => x.kind === 'folder' && x.id !== id).map((f) => {
+    const ok = fits(id, f.id) && parentOf.get(id) !== f.id;
+    const here = { key: f.id, label: f.item.Name, icon: <Icon name="folder" size={16} />, disabled: !ok, onClick: () => moveTo(id, f.id) };
+    const subs = n < MAX_DEPTH ? folderTree(folderKids.get(f.id) || [], id, n + 1) : [];
+    return subs.length ? { key: `${f.id}:sub`, label: f.item.Name, icon: <Icon name="folder" size={16} />, sub: [here, { sep: true }, ...subs] } : here;
+  });
+  const moveItems = (e) => {
+    const tree = folderTree(top, e.id);
+    return [
+      tree.length ? { label: t('Move to folder'), icon: <Icon name="folder" size={16} />, sub: tree } : null,
+      parentOf.get(e.id) ? { label: t('Remove from folder'), onClick: () => moveOut(e.id) } : null,
+    ];
+  };
   const menuItems = (e) => e.kind === 'liked' ? [
     { label: t('Add to queue'), onClick: async () => { const { items } = await jf.favoriteTracks(); player.addToQueue(items); } },
     { label: t('Play'), onClick: async () => { const { items } = await jf.favoriteTracks(); if (items.length) player.playQueue(items, 0, 'liked'); } },
   ] : e.kind === 'folder' ? [
     { label: t('Rename'), icon: MI.edit, onClick: () => startNaming({ kind: 'rename', id: e.id, name: e.item.Name }) },
     { label: t('Choose photo'), icon: MI.photo, onClick: () => chooseFolderPhoto(e.id) },
+    { label: t('Create folder'), icon: <Icon name="folder" size={16} />, disabled: depthOf(e.id) >= MAX_DEPTH, onClick: () => startNaming({ kind: 'folder', parent: e.id }) },
+    ...moveItems(e),
     { label: t('Delete'), icon: MI.trash, danger: true, onClick: () => { if (window.confirm(t('Delete "{name}"?', { name: e.item.Name }))) deleteFolder(e.id); } },
   ] : e.kind === 'album' ? [
     { label: t('Add to queue'), onClick: () => playEntry(e, true) },
@@ -205,6 +269,7 @@ export default function Sidebar({ view, onView, playlists, likedCount, onOpen, o
     { label: pinned.has(e.id) ? t('Unpin album') : t('Pin album'), onClick: () => togglePin(e.id) },
     e.item.AlbumArtists?.[0]?.Id ? { label: t('Go to artist'), onClick: () => onOpenArtist?.(e.item.AlbumArtists[0].Id) } : null,
     { label: t('Share'), onClick: () => shareItem({ kind: 'album', id: e.id, title: e.item.Name, by: e.item.AlbumArtists?.[0]?.Name || e.item.AlbumArtist }) },
+    ...moveItems(e),
     { label: t('Remove from Your Library'), onClick: () => onFollowAlbum?.(e.item, false) },
   ] : e.kind === 'artist' ? [
     { label: t('Add to queue'), onClick: () => playEntry(e, true) },
@@ -212,6 +277,7 @@ export default function Sidebar({ view, onView, playlists, likedCount, onOpen, o
     { sep: true },
     { label: pinned.has(e.id) ? t('Unpin artist') : t('Pin artist'), onClick: () => togglePin(e.id) },
     { label: t('Share'), onClick: () => shareItem({ kind: 'artist', id: e.id, title: e.item.Name }) },
+    ...moveItems(e),
     { label: t('Unfollow'), onClick: async () => { await jf.setFavorite(e.id, false).catch(() => {}); window.dispatchEvent(new CustomEvent('musilient:librarychanged')); } },
   ] : [
     { label: t('Add to queue'), onClick: () => playEntry(e, true) },
@@ -220,6 +286,7 @@ export default function Sidebar({ view, onView, playlists, likedCount, onOpen, o
     { label: pinned.has(e.id) ? t('Unpin playlist') : t('Pin playlist'), onClick: () => togglePin(e.id) },
     ...(e.item.AiPrompt ? [{ label: t('Regenerate'), onClick: () => onRegeneratePlaylist?.(e.item) }] : []),
     { label: t('Edit details'), onClick: () => onEditPlaylist?.(e.item) },
+    ...moveItems(e),
     { label: t('Delete'), icon: MI.trash, danger: true, onClick: () => { if (window.confirm(t('Delete "{name}"?', { name: e.item.Name }))) onDeletePlaylist?.(e.item); } },
   ];
   const openMenu = (ev, entry) => {
@@ -268,10 +335,18 @@ export default function Sidebar({ view, onView, playlists, likedCount, onOpen, o
   // A filter, a search or no connection: one flat list, what is in folders
   // included (and no dragging: the order shown is not the whole library).
   const flat = Boolean(libFilter || q || offlineMode);
-  const flatEntries = useMemo(() => top.flatMap((e) => (e.kind === 'folder' ? folderKids.get(e.id) || [] : [e])), [top, folderKids]);
+  const flatEntries = useMemo(() => {
+    const flatOf = (entries, n) => entries.flatMap((e) => (e.kind === 'folder' ? (n < MAX_DEPTH ? flatOf(folderKids.get(e.id) || [], n + 1) : []) : [e]));
+    return flatOf(top, 0);
+  }, [top, folderKids]);
+  // The tree: an open folder's things under it, one step in per level (depth).
+  const expand = (entries, parent, depth) => entries.flatMap((e) => {
+    const row = parent ? { ...e, parent, depth } : e;
+    return e.kind === 'folder' && isOpen(e.id) && depth < MAX_DEPTH ? [row, ...expand(folderKids.get(e.id) || [], e.id, depth + 1)] : [row];
+  });
   const shownEntries = flat
     ? flatEntries.filter((e) => (!libFilter || e.kind === libFilter) && matches(e.item.Name) && (!offlineMode || downloaded.has(e.id)))
-    : top.flatMap((e) => (e.kind === 'folder' && openFolders.has(e.id) && !shut ? [e, ...(folderKids.get(e.id) || []).map((k) => ({ ...k, parent: e.id }))] : [e]));
+    : expand(top, null, 0);
   // Artists cannot be downloaded: offline the chip goes, and a filter on it with it.
   useEffect(() => { if (offlineMode && libFilter === 'artist') setLibFilter(null); }, [offlineMode, libFilter]);
 
@@ -281,35 +356,34 @@ export default function Sidebar({ view, onView, playlists, likedCount, onOpen, o
   const onDrop = ({ id, to, into, rows }) => {
     const meta = new Map(shownRef.current.map((e) => [e.id, e]));
     const c = current();
-    const dragged = meta.get(id);
-    c.order = c.order.filter((x) => x !== id);
-    for (const f of Object.keys(c.folders)) c.folders[f] = c.folders[f].filter((x) => x !== id);
+    let fid = null, before = null;
     if (into) {
       // Onto a folder: first in it.
-      c.folders[into] = [id, ...(c.folders[into] || [])];
+      fid = into;
     } else {
       const others = rows.filter((x) => x !== id);
       const prev = others[to - 1], next = others[to];
       const pm = prev && meta.get(prev), nm = next && meta.get(next);
-      if (nm?.parent && dragged?.kind !== 'folder') {
-        // Between two of a folder's things (or before its first): in the folder.
-        const list = c.folders[nm.parent]; list.splice(list.indexOf(next), 0, id);
-      } else if (pm?.kind === 'folder' && openFolders.has(pm.id) && !shut && dragged?.kind !== 'folder' && !nm?.parent && !(folderKids.get(pm.id) || []).length) {
+      if (pm?.kind === 'folder' && isOpen(pm.id) && !(folderKids.get(pm.id) || []).length && fits(id, pm.id)) {
         // Right under an open, empty folder: in it.
-        c.folders[pm.id] = [id];
+        fid = pm.id;
+      } else if (nm) {
+        // Otherwise it joins the list of the row below it, just before that row.
+        fid = nm.parent || null; before = nm.id;
       } else {
-        // At the top level, after the thing above it (or the folder that holds it).
-        const anchor = pm ? (pm.parent || pm.id) : null;
-        c.order.splice(anchor ? c.order.indexOf(anchor) + 1 : 0, 0, id);
+        // Past the last row: the end of the top level.
+        fid = null; before = '\0end';
       }
     }
-    flushSync(() => { setShut(false); save(c); });
+    if (!fits(id, fid)) { flushSync(() => setShutId(null)); tooDeep(); return; }
+    place(c, id, fid, { before });
+    flushSync(() => { setShutId(null); save(c); });
   };
   const drag = useLibraryDrag({
     listRef, enabled: !flat && !creating, onDrop,
-    canEnter: (id) => byId.get(id)?.kind !== 'folder',
-    onLift: (id) => { if (byId.get(id)?.kind === 'folder' && openFolders.size) flushSync(() => setShut(true)); },
-    onEnd: () => setShut(false),
+    canEnter: (id, fid) => id !== fid && fits(id, fid),
+    onLift: (id) => { if (byId.get(id)?.kind === 'folder' && openFolders.has(id)) flushSync(() => setShutId(id)); },
+    onEnd: () => setShutId(null),
     onHold: ({ id, x, y }) => { const e = shownRef.current.find((r) => r.id === id); if (e) setMenu({ x, y, entry: e }); },
   });
 
@@ -318,7 +392,7 @@ export default function Sidebar({ view, onView, playlists, likedCount, onOpen, o
     const n = name.trim();
     const what = creating || naming;
     if (!n || !what) return;
-    if (what.kind === 'folder') createFolder(n);
+    if (what.kind === 'folder') createFolder(n, what.parent || null);
     else if (what.kind === 'rename') { if (n !== byId.get(what.id)?.item.Name) renameFolder(what.id, n); }
     else onCreate(n);
     setName('');
@@ -385,7 +459,7 @@ export default function Sidebar({ view, onView, playlists, likedCount, onOpen, o
           </div>
         )}
         <div className={`liblist ${gridView ? 'grid' : ''}`} ref={listRef} data-own-press={!flat ? '' : undefined}>
-          {creating && creating.kind !== 'rename' && nameForm}
+          {creating && creating.kind !== 'rename' && !creating.parent && nameForm}
           {/* Where a dragged row lands (libraryDrag.js moves it). */}
           <div className="libdrop" aria-hidden="true" />
 
@@ -401,10 +475,12 @@ export default function Sidebar({ view, onView, playlists, likedCount, onOpen, o
             const it = e.item;
             if (creating?.kind === 'rename' && creating.id === e.id) return <React.Fragment key={e.id}>{nameForm}</React.Fragment>;
             if (e.kind === 'folder') {
-              const open = openFolders.has(e.id) && !shut;
+              const open = isOpen(e.id);
               const n = (folderKids.get(e.id) || []).length;
               return (
-                <button key={e.id} className={`libitem libfolder ${open ? 'open' : ''}`} data-lib-row={e.id} data-lib-folder=""
+                <React.Fragment key={e.id}>
+                <button className={`libitem libfolder ${open ? 'open' : ''} ${e.parent ? 'infolder' : ''}`} data-lib-row={e.id} data-lib-folder=""
+                  style={e.parent ? { '--lib-depth': e.depth } : undefined}
                   onClick={() => toggleFolder(e.id)} onContextMenu={(ev) => openMenu(ev, e)} onPointerDown={drag.onPointerDown(e.id)}
                   title={it.Name} aria-expanded={open}>
                   {it.Cover
@@ -415,6 +491,9 @@ export default function Sidebar({ view, onView, playlists, likedCount, onOpen, o
                     <span className="libitem-sub">{`${t('Folder')} • ${t('{n} items', { n })}`}</span>
                   </span>
                 </button>
+                {/* A new folder inside this one is named right under it. */}
+                {creating?.kind === 'folder' && creating.parent === e.id && nameForm}
+                </React.Fragment>
               );
             }
             const art = jf.imageUrl(it.Id, { maxHeight: 84 });
@@ -426,6 +505,7 @@ export default function Sidebar({ view, onView, playlists, likedCount, onOpen, o
               <button
                 key={e.id}
                 className={`libitem ${e.kind === 'artist' ? 'round' : ''} ${e.parent ? 'infolder' : ''}`}
+                style={e.parent ? { '--lib-depth': e.depth } : undefined}
                 data-lib-row={e.id}
                 onClick={() => (e.kind === 'album' ? onOpenAlbum?.(it.Id) : e.kind === 'artist' ? onOpenArtist?.(it.Id) : onOpen(it))}
                 onContextMenu={(ev) => openMenu(ev, e)}
@@ -446,7 +526,7 @@ export default function Sidebar({ view, onView, playlists, likedCount, onOpen, o
               items={createItems} />
           )}
           {naming && createPortal(
-            <form className="newpl" onSubmit={(e) => { setCreating(null); const what = naming; e.preventDefault(); const n = name.trim(); if (n) { if (what.kind === 'folder') createFolder(n); else if (what.kind === 'rename') renameFolder(what.id, n); else onCreate(n); } setName(''); setNaming(null); }}>
+            <form className="newpl" onSubmit={(e) => { setCreating(null); const what = naming; e.preventDefault(); const n = name.trim(); if (n) { if (what.kind === 'folder') createFolder(n, what.parent || null); else if (what.kind === 'rename') renameFolder(what.id, n); else onCreate(n); } setName(''); setNaming(null); }}>
               <h2>{naming.kind === 'playlist' ? t('Give your playlist a name') : naming.kind === 'folder' ? t('Give your folder a name') : t('Rename folder')}</h2>
               <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder={naming.kind === 'playlist' ? t('My playlist #1') : t('My folder')} spellCheck="false"
                 onKeyDown={(e) => e.key === 'Escape' && setNaming(null)} />

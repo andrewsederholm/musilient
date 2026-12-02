@@ -137,6 +137,123 @@ describe('library folders and order', () => {
   });
 });
 
+describe('folders inside folders', () => {
+  // Its own account, so nothing above changes what these see.
+  const as2 = (method: any, url: string, payload?: any) => send(method, url, payload, tok2);
+  const layout = async () => (await get('/api/library/layout', tok2)).json();
+  const items = (l: any, id: string) => l.folders.find((x: any) => x.id === id)?.items;
+  const save = (order: string[], folders: Record<string, string[]>, nested = true) => as2('PUT', '/api/library/layout', { order, folders, ...(nested ? { nested } : {}) });
+  const folder = async (name: string, parent?: string) => (await as2('POST', '/api/library/folders', { name, ...(parent ? { parent } : {}) })).json().id as string;
+  const clear = async () => { for (const f of (await layout()).folders) await as2('DELETE', `/api/library/folders/${f.id}`); };
+  let p1 = '', p2 = '', p3 = '';
+  beforeAll(async () => {
+    p1 = (await as2('POST', '/api/playlists', { name: 'Running' })).json().id;
+    p2 = (await as2('POST', '/api/playlists', { name: 'Lifting' })).json().id;
+    p3 = (await as2('POST', '/api/playlists', { name: 'January' })).json().id;
+  });
+
+  it('keeps folders inside folders, and what is in each, in order', async () => {
+    await clear();
+    const y = await folder('2026'), w = await folder('Workouts');
+    expect((await save([y], { [y]: [w, p3], [w]: [p1, p2] })).statusCode).toBe(200);
+    const l = await layout();
+    expect(l.order).toEqual([y]);
+    expect(items(l, y)).toEqual([w, p3]);
+    expect(items(l, w)).toEqual([p1, p2]);
+  });
+
+  it('goes five levels deep; a sixth goes right after its folder, one level up, with what it holds', async () => {
+    await clear();
+    const f: string[] = [];
+    for (let i = 1; i <= 6; i++) f.push(await folder(`L${i}`));
+    const lists: Record<string, string[]> = {};
+    for (let i = 0; i < 5; i++) lists[f[i]] = [f[i + 1]];
+    lists[f[5]] = [p1];
+    await save([f[0]], lists);
+    const l = await layout();
+    expect(l.order).toEqual([f[0]]);
+    for (let i = 0; i < 3; i++) expect(items(l, f[i])).toEqual([f[i + 1]]);
+    expect(items(l, f[3])).toEqual([f[4], f[5]]); // L6 beside L5, inside L4
+    expect(items(l, f[4])).toEqual([]);
+    expect(items(l, f[5])).toEqual([p1]);
+  });
+
+  it('a new folder can go straight into a folder, but not past five levels', async () => {
+    await clear();
+    let parent = await folder('top');
+    for (let i = 2; i <= 5; i++) {
+      const id = await folder(`d${i}`, parent);
+      expect(items(await layout(), parent)).toEqual([id]);
+      parent = id;
+    }
+    const r = await as2('POST', '/api/library/folders', { name: 'too deep', parent });
+    expect(r.statusCode).toBe(400);
+    const theirs = (await send('POST', '/api/library/folders', { name: 'not yours' })).json().id;
+    expect((await as2('POST', '/api/library/folders', { name: 'x', parent: theirs })).statusCode).toBe(404);
+    await send('DELETE', `/api/library/folders/${theirs}`);
+  });
+
+  it('a folder never ends up inside itself', async () => {
+    await clear();
+    const a = await folder('A'), b = await folder('B');
+    await save([a], { [a]: [b], [b]: [a, p1] });
+    const l = await layout();
+    expect(l.order).toEqual([a]);
+    expect(items(l, a)).toEqual([b]);
+    expect(items(l, b)).toEqual([p1]);
+    // Both only inside each other, neither at the top: one of them comes to the top.
+    await save([], { [a]: [b], [b]: [a] });
+    const l2 = await layout();
+    expect(l2.order.length).toBe(1);
+    const [root] = l2.order; const other = root === a ? b : a;
+    expect(items(l2, root)).toEqual([other]);
+    expect(items(l2, other)).toEqual([]);
+  });
+
+  it('deleting a folder moves what it held up one level, where the folder was, folders included', async () => {
+    await clear();
+    const y = await folder('2026'), w = await folder('Workouts'), s = await folder('Strength');
+    await save([y], { [y]: [p3, w], [w]: [p1, s], [s]: [p2] });
+    expect((await as2('DELETE', `/api/library/folders/${w}`)).json()).toEqual({ ok: true, items: [p1, s] });
+    const l = await layout();
+    expect(l.order).toEqual([y]);
+    expect(items(l, y)).toEqual([p3, p1, s]);
+    expect(items(l, s)).toEqual([p2]);
+  });
+
+  it('a folder deleted on another device meanwhile leaves its things where it was', async () => {
+    await clear();
+    const y = await folder('2026');
+    await save([y], { [y]: [p3, 'fd_gone'], fd_gone: [p1, p2] });
+    expect(items(await layout(), y)).toEqual([p3, p1, p2]);
+  });
+
+  it('an app from before nesting can reorder, but never flattens the folders', async () => {
+    await clear();
+    const y = await folder('2026'), w = await folder('Workouts');
+    await save([y, p3], { [y]: [p1, w], [w]: [p2] });
+    // What a one-level app sends: every folder at the top, nothing in a folder in a folder.
+    await save([w, y, p3], { [y]: [p1], [w]: [p2] }, false);
+    let l = await layout();
+    expect(l.order).toEqual([y, p3]);
+    expect(items(l, y)).toEqual([p1, w]);
+    expect(items(l, w)).toEqual([p2]);
+    // It can still reorder and move songs lists in and out.
+    await save([p3, y, p1], { [y]: [], [w]: [p2] }, false);
+    l = await layout();
+    expect(l.order).toEqual([p3, y, p1]);
+    expect(items(l, y)).toEqual([w]);
+    // And it cannot put a top-level folder inside another one (one level, as it expects).
+    const z = await folder('Other');
+    await save([p3, y, p1], { [y]: [w], [z]: [y] }, false);
+    l = await layout();
+    expect(l.order).toContain(y);
+    expect(items(l, z)).toEqual([]);
+  });
+
+  afterAll(async () => { await clear(); });
+});
+
 describe('the upgrade keeps the order people dragged into', () => {
   it('moves prefs.libraryOrder to the server\'s library order', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'musilient-mig33-'));

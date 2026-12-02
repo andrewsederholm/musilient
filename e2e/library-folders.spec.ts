@@ -140,6 +140,126 @@ test.describe('desktop', () => {
   });
 });
 
+test.describe('folders inside folders (desktop)', () => {
+  test.beforeEach(async ({ page }, info) => {
+    test.skip(info.project.name !== 'chromium', 'desktop sidebar');
+    await page.setViewportSize({ width: 1400, height: 900 });
+    await login(page); await waitForLibrary(page);
+  });
+  const depth = (page: any, name: string) => row(page, name).evaluate((el: HTMLElement) => Number(el.style.getPropertyValue('--lib-depth') || 0));
+  const indent = (page: any, name: string) => row(page, name).evaluate((el: HTMLElement) => parseFloat(getComputedStyle(el).paddingLeft));
+  const menu = async (page: any, name: string) => { await row(page, name).click({ button: 'right' }); };
+  const newFolder = async (page: any, name: string) => {
+    await page.locator('.sidebar .libhead [aria-label="Create playlist"]').click();
+    await page.locator('.ctxmenu .ctxitem', { hasText: 'Folder' }).click();
+    await page.locator('.sidebar .newplaylist-input').fill(name); await page.keyboard.press('Enter');
+    await expect(row(page, name)).toBeVisible();
+  };
+
+  test('drag a folder into a folder, move things with the menu, make a folder inside one, and it all stays', async ({ page }) => {
+    const n = uniq();
+    const [A, B, Y, W, S] = [`Running ${n}`, `January ${n}`, `Year ${n}`, `Workouts ${n}`, `Strength ${n}`];
+    await freshLibrary(page, [A, B]);
+    await page.reload(); await waitForLibrary(page);
+    await newFolder(page, Y); await newFolder(page, W);
+    await expect.poll(() => names(page)).toEqual([W, Y, A, B]);
+
+    // Workouts dropped on Year: inside it (it lights up first).
+    const y = await centre(row(page, Y));
+    await mouseDrag(page, row(page, W), y, { hold: async (p) => { await expect(row(p, Y)).toHaveClass(/lib-target/); } });
+    await expect.poll(() => names(page)).toEqual([Y, A, B]);
+    await row(page, Y).click();
+    await expect.poll(() => names(page)).toEqual([Y, W, A, B]);
+    expect(await depth(page, W)).toBe(1);
+
+    // Move to folder › Year › Workouts: Running two levels in, indented further.
+    await menu(page, A);
+    await page.locator('.ctxmenu .ctxitem', { hasText: 'Move to folder' }).hover();
+    await page.locator('.ctxmenu-sub .ctxitem', { hasText: Y }).first().hover();
+    await page.locator('.ctxmenu-sub').last().locator('.ctxitem', { hasText: W }).click();
+    await expect.poll(() => names(page)).toEqual([Y, W, B]);
+    await row(page, W).click();
+    await expect.poll(() => names(page)).toEqual([Y, W, A, B]);
+    expect(await depth(page, A)).toBe(2);
+    expect(await indent(page, A)).toBeGreaterThan(await indent(page, W));
+    await shot(page, 'desktop-nested-folders');
+
+    // Remove from folder: one level up, right after Workouts, inside Year.
+    await menu(page, A);
+    await page.locator('.ctxmenu .ctxitem', { hasText: 'Remove from folder' }).click();
+    await expect.poll(() => names(page)).toEqual([Y, W, A, B]);
+    expect(await depth(page, A)).toBe(1);
+
+    // A folder's menu › Create folder: a new one inside it, named right there.
+    await menu(page, W);
+    await page.locator('.ctxmenu .ctxitem', { hasText: 'Create folder' }).click();
+    await page.locator('.sidebar .newplaylist-input').fill(S); await page.keyboard.press('Enter');
+    await expect.poll(() => names(page)).toEqual([Y, W, S, A, B]);
+    expect(await depth(page, S)).toBe(2);
+
+    // The server has the tree; a reload shows it.
+    const lay = await (await api(page)).get('/api/library/layout');
+    const byName = Object.fromEntries(lay.folders.map((f: any) => [f.name, f]));
+    expect(byName[Y].items).toEqual([byName[W].id, expect.any(String)]);
+    expect(byName[W].items).toEqual([byName[S].id]);
+    await page.reload(); await waitForLibrary(page);
+    await expect.poll(() => names(page)).toEqual([Y, W, S, A, B]);
+
+    // Deleting Workouts moves Strength up a level, into Year; nothing is lost.
+    page.once('dialog', (dl) => dl.accept());
+    await menu(page, W);
+    await page.locator('.ctxmenu .ctxitem', { hasText: 'Delete' }).click();
+    await expect.poll(() => names(page)).toEqual([Y, S, A, B]);
+    expect(await depth(page, S)).toBe(1);
+  });
+
+  test('five levels at most: no folder inside the fifth, and a folder that would go past it is not let in', async ({ page }) => {
+    const n = uniq();
+    await freshLibrary(page, [`Kilo ${n}`]);
+    const a = await api(page);
+    const L: string[] = []; let parent: string | undefined;
+    for (let i = 1; i <= 5; i++) { const id = (await a.post('/api/library/folders', { name: `L${i} ${n}`, ...(parent ? { parent } : {}) })).id; L.push(`L${i} ${n}`); parent = id; }
+    const T = `Tall ${n}`, U = `Under ${n}`;
+    const t1 = (await a.post('/api/library/folders', { name: T })).id;
+    await a.post('/api/library/folders', { name: U, parent: t1 });
+    await page.reload(); await waitForLibrary(page);
+    for (const name of L.slice(0, 4)) await row(page, name).click(); // open L1..L4
+    await expect(row(page, L[4])).toBeVisible();
+    expect(await depth(page, L[4])).toBe(4);
+
+    // The fifth level cannot hold a folder.
+    await menu(page, L[4]);
+    await expect(page.locator('.ctxmenu .ctxitem', { hasText: 'Create folder' })).toBeDisabled();
+    await page.keyboard.press('Escape');
+
+    // Tall (two levels) dropped on L4 would make six: it does not go in.
+    const before = await (await api(page)).get('/api/library/layout');
+    const l4 = await centre(row(page, L[3]));
+    await mouseDrag(page, row(page, T), l4, { hold: async (p) => { await expect(row(p, L[3])).not.toHaveClass(/lib-target/); } });
+    await page.waitForTimeout(300);
+    // The rows close up under the lifted one, so it lands beside L5 (level
+    // 5): with Tall's two levels that is six, refused with a note, nothing moves.
+    await expect(page.locator('.toast')).toHaveText('Folders go 5 levels deep at most');
+    const after = await (await api(page)).get('/api/library/layout');
+    const items = (l: any, name: string) => l.folders.find((f: any) => f.name === name).items;
+    const tall = after.folders.find((f: any) => f.name === T).id;
+    expect(after.order).toEqual(before.order);
+    expect(after.order).toContain(tall);
+    for (const name of L) expect(items(after, name)).toEqual(items(before, name));
+
+    // Move to folder › L1 › L2 › L3: into L3 is five levels, allowed; L4 and L5 are not offered.
+    await menu(page, T);
+    await page.locator('.ctxmenu .ctxitem', { hasText: 'Move to folder' }).hover();
+    for (let i = 0; i < 4; i++) await page.locator('.ctxmenu-sub').nth(i).locator('.ctxitem', { hasText: L[i] }).first().hover();
+    const l4panel = page.locator('.ctxmenu-sub').nth(4);
+    await expect(l4panel.locator('.ctxitem', { hasText: L[3] })).toBeDisabled();
+    await expect(l4panel.locator('.ctxitem', { hasText: L[4] })).toBeDisabled();
+    await page.locator('.ctxmenu-sub').nth(3).locator('.ctxitem', { hasText: L[2] }).hover();
+    await page.locator('.ctxmenu-sub').nth(3).locator('.ctxitem', { hasText: L[2] }).first().click();
+    await expect.poll(async () => items(await (await api(page)).get('/api/library/layout'), L[2])[0]).toBe(tall);
+  });
+});
+
 test.describe('phone', () => {
   test.beforeEach(async ({ page }, info) => {
     test.skip(info.project.name !== 'phone', 'touch');
