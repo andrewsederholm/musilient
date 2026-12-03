@@ -12,7 +12,7 @@ import { login, waitForLibrary } from './helpers';
 // run starts its own server and stops it (Playwright's offline switch
 // bypasses service workers in WebKit).
 async function startServer(port: number, dataDir: string): Promise<ChildProcess> {
-  const p = spawn('node', ['server/dist/index.js'], { env: { ...process.env, NODE_ENV: 'test', SAVE_TO_LIBRARY: '0', SPEAKERS: '0', MUSIC_DIR: 'fixtures/music', DATA_DIR: dataDir, PORT: String(port), LOG_LEVEL: 'warn', LOGIN_RATE_MAX: '1000', RATE_MAX: '100000' }, stdio: 'ignore' });
+  const p = spawn('node', ['server/dist/index.js'], { env: { ...process.env, NODE_ENV: 'test', SAVE_TO_LIBRARY: '0', SPEAKERS: '0', MUSIC_DIR: 'fixtures/music', DATA_DIR: dataDir, PORT: String(port), LOG_LEVEL: 'warn', LOGIN_RATE_MAX: '1000', LOGIN_BLOCK_AFTER: '0', RATE_MAX: '100000' }, stdio: 'ignore' });
   await expect.poll(async () => { try { return (await fetch(`http://localhost:${port}/healthz`)).ok; } catch { return false; } }, { timeout: 30000 }).toBe(true);
   return p;
 }

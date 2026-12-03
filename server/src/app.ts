@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { config } from './config.js';
 import { openDb, type DB } from './db.js';
 import { ensureAdmin, registerAuth } from './auth.js';
+import { registerIpBlock } from './ipblock.js';
 import { registerOidc, seedAdminEmail, type OidcOptions } from './oidc.js';
 import { registerLibrary } from './library.js';
 import { registerRadio } from './radio.js';
@@ -48,7 +49,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 // server/dist/app.js or server/src/app.ts -> repo root
 export const repoRoot = path.resolve(here, '..', '..');
 
-export type BuildOptions = { dataDir?: string; cacheDir?: string; musicDir?: string; db?: DB; speakers?: boolean; demo?: boolean; oidc?: Partial<OidcOptions> };
+export type BuildOptions = { dataDir?: string; cacheDir?: string; musicDir?: string; db?: DB; speakers?: boolean; demo?: boolean; oidc?: Partial<OidcOptions>; loginBlockAfter?: number };
 
 // Tokens ride in URLs (?token=, ?api_key=, ?key= — media elements cannot send
 // headers), so mask their values before a request line reaches the log.
@@ -80,6 +81,7 @@ export async function buildServer(opts: BuildOptions = {}) {
   // CORS wide open is acceptable here: auth is bearer tokens the browser only
   // sends when the app's own JS attaches them — no cookies, so a foreign
   // origin's request arrives unauthenticated, same as curl.
+  const ipBlock = registerIpBlock(app, db, { after: opts.loginBlockAfter ?? config.loginBlockAfter, minutes: config.loginBlockMinutes });
   await app.register(cors, { origin: true });
   // The brain (brain.ts) reads the whole library song by song: with the right
   // key it is not one more visitor to throttle. Behind a router that NATs the
@@ -104,7 +106,7 @@ export async function buildServer(opts: BuildOptions = {}) {
   });
 
   const musicDir = opts.musicDir ?? config.musicDir;
-  registerAuth(app, db);
+  registerAuth(app, db, ipBlock);
   registerOidc(app, db, { ...config.oidc, publicUrl: config.publicUrl, rateMax: config.loginRateMax, ...opts.oidc });
   registerDemo(app, db, { enabled: opts.demo ?? config.demo, template: config.adminUser });
   registerLibrary(app, db, cacheDir);

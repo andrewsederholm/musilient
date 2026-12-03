@@ -33,7 +33,7 @@ test.beforeAll(async ({}, info) => { // eslint-disable-line no-empty-pattern -- 
   execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', path.join(dir, 'key.pem'), '-out', path.join(dir, 'cert.pem'), '-days', '1', '-subj', '/CN=localhost'], { stdio: 'ignore' });
   const port = 18000 + Math.floor(Math.random() * 2000);
   server = spawn(process.execPath, ['server/dist/index.js'], {
-    env: { ...process.env, NODE_ENV: 'test', SAVE_TO_LIBRARY: '0', SPEAKERS: '0', MUSIC_DIR: path.join(dir, 'music'), DATA_DIR: path.join(dir, 'data'), PORT: String(port), LOG_LEVEL: 'warn', LOGIN_RATE_MAX: '1000', RATE_MAX: '100000' },
+    env: { ...process.env, NODE_ENV: 'test', SAVE_TO_LIBRARY: '0', SPEAKERS: '0', MUSIC_DIR: path.join(dir, 'music'), DATA_DIR: path.join(dir, 'data'), PORT: String(port), LOG_LEVEL: 'warn', LOGIN_RATE_MAX: '1000', LOGIN_BLOCK_AFTER: '0', RATE_MAX: '100000' },
     stdio: 'ignore',
   });
   for (let i = 0; i < 60; i++) { try { if ((await fetch(`http://127.0.0.1:${port}/healthz`)).ok) break; } catch { /* starting */ } await new Promise((r) => setTimeout(r, 500)); }

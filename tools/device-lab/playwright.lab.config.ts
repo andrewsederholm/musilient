@@ -42,7 +42,7 @@ export default defineConfig({
   workers: 1, // a lane's tests share its server and admin
   use: { baseURL: `http://localhost:${port}`, trace: 'retain-on-failure', screenshot: 'only-on-failure' },
   webServer: {
-    command: `rm -rf ${data} && NODE_ENV=test SAVE_TO_LIBRARY=0 SPEAKERS=0 MUSIC_DIR=fixtures/music DATA_DIR=${data} PORT=${port} LOG_LEVEL=warn LOGIN_RATE_MAX=1000 RATE_MAX=100000 node server/dist/index.js`,
+    command: `rm -rf ${data} && NODE_ENV=test SAVE_TO_LIBRARY=0 SPEAKERS=0 MUSIC_DIR=fixtures/music DATA_DIR=${data} PORT=${port} LOG_LEVEL=warn LOGIN_RATE_MAX=1000 LOGIN_BLOCK_AFTER=0 RATE_MAX=100000 node server/dist/index.js`,
     cwd: root,
     url: `http://localhost:${port}/healthz`,
     reuseExistingServer: false,

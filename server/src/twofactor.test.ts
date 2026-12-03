@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 // More sign-ins in a minute than the per-address limit allows; set before config.ts loads.
-vi.hoisted(() => { process.env.LOGIN_RATE_MAX = '1000'; });
+vi.hoisted(() => { process.env.LOGIN_RATE_MAX = '1000'; process.env.LOGIN_BLOCK_AFTER = '0'; });
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';

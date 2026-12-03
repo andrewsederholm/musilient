@@ -372,6 +372,10 @@ export const MIGRATIONS: string[] = [
     PRIMARY KEY (user_id, hash)
   );
   `,
+  // 42: addresses blocked for good after repeated failed sign-ins (ipblock.ts).
+  `
+  CREATE TABLE blocked_ips (ip TEXT PRIMARY KEY, blocked INTEGER NOT NULL, reason TEXT);
+  `,
 ];
 
 export type DB = Database.Database;

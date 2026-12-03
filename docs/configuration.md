@@ -40,6 +40,8 @@ Addresses (`PUBLIC_URL`, `LIDARR_URL`, `SLSKD_URL`, `SOULARR_URL`, `BRAIN_URL`):
 | `LOG_LEVEL` | `info` | Fastify log level |
 | `TRUST_PROXY` | `1` | How many proxy hops to trust for the client IP (`true`/`false`/hop count). Keep `1` behind a single nginx; rate limits key on the resulting IP. |
 | `LOGIN_RATE_MAX` | `10` | Login attempts per IP per minute |
+| `LOGIN_BLOCK_AFTER` | `5` | Failed sign-ins from one IP (within `LOGIN_BLOCK_MINUTES`) that block it for good. `0` = off |
+| `LOGIN_BLOCK_MINUTES` | `10` | The window for `LOGIN_BLOCK_AFTER` |
 | `RATE_MAX` | `600` | All API requests per IP per minute |
 | `SPEAKERS` | `1` | Speaker discovery: Chromecast, BluOS, Sonos / DLNA, AirPlay, Roku (needs host networking in Docker); `0` = off |
 | `CLIAIRPLAY` | bundled | Path to the `cliairplay` binary outside the Docker image; without it AirPlay speakers are not offered |
@@ -89,3 +91,19 @@ the password stays as it was:
 docker exec musilient node server/dist/reset-2fa.js <username>
 ```
 
+
+### Blocked addresses (built-in fail2ban)
+
+Five failed sign-ins (wrong password, unknown user or wrong code) from one
+IP within ten minutes block that IP for good: every request from it gets
+`403`, also after a restart. Each failed sign-in and each block is in the
+log (`docker logs musilient`). Behind a proxy this needs the real visitor
+IP (`TRUST_PROXY`), or the block hits the proxy, which means everyone.
+
+See and lift blocks from the server, then restart:
+
+```sh
+docker exec musilient node server/dist/unblock-ip.js --list
+docker exec musilient node server/dist/unblock-ip.js <ip>
+docker restart musilient
+```

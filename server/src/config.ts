@@ -80,6 +80,10 @@ export const config = {
   },
   logLevel: env('LOG_LEVEL', 'info'),
   loginRateMax: Number(env('LOGIN_RATE_MAX', '10')), // per IP per minute; raised for the E2E suite
+  // Built-in fail2ban (#20): this many failed sign-ins from one address within
+  // LOGIN_BLOCK_MINUTES block it for good. 0 turns it off.
+  loginBlockAfter: Number(env('LOGIN_BLOCK_AFTER', '5')),
+  loginBlockMinutes: Number(env('LOGIN_BLOCK_MINUTES', '10')),
   rateMax: Number(env('RATE_MAX', '600')), // all requests, per IP per minute; raised for the E2E suite (one IP plays every device)
   // Find and drive Chromecast / BluOS speakers on the server's network (needs host networking in Docker).
   speakers: env('SPEAKERS', '1') !== '0',

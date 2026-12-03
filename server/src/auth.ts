@@ -8,6 +8,7 @@ import { z } from 'zod';
 import type { DB } from './db.js';
 import { token as newToken, userId } from './ids.js';
 import { config } from './config.js';
+import type { IpBlock } from './ipblock.js';
 import { hashRecovery, looksLikeRecovery, newRecoveryCodes, newSecret, otpauthUri, verifyCode } from './totp.js';
 
 export type User = { id: string; name: string; display_name?: string | null; role: 'admin' | 'user'; must_change_pw: number; tokenKind?: string };
@@ -67,7 +68,7 @@ export function turnOffTwoFactor(db: DB, uid: string) {
   })();
 }
 
-export function registerAuth(app: FastifyInstance, db: DB) {
+export function registerAuth(app: FastifyInstance, db: DB, ipBlock?: IpBlock) {
   // Every request: resolve the token if there is one.
   app.addHook('onRequest', async (req) => {
     const t = tokenFromRequest(req);
@@ -106,12 +107,12 @@ export function registerAuth(app: FastifyInstance, db: DB) {
     const name = body.data.username.toLowerCase();
     if (tooMany(name)) return reply.code(429).send({ error: 'too many attempts, try again in a minute' });
     const u = db.prepare('SELECT id, name, display_name, role, must_change_pw, pass_hash, totp_secret FROM users WHERE name = ?').get(body.data.username) as (User & { pass_hash: string; totp_secret: string | null }) | undefined;
-    if (!(await argon2.verify(u ? u.pass_hash : await DUMMY_HASH, body.data.password)) || !u) { miss(name); return reply.code(401).send({ error: 'wrong username or password' }); }
+    if (!(await argon2.verify(u ? u.pass_hash : await DUMMY_HASH, body.data.password)) || !u) { miss(name); ipBlock?.failed(req.ip, name); return reply.code(401).send({ error: 'wrong username or password' }); }
     // Two-step sign-in: the right password alone is not enough. Clients
     // without a code field (the phone apps, Home Assistant) stop here.
     if (u.totp_secret) {
       if (!body.data.code) return reply.code(401).send({ error: 'enter the code from your authenticator app', twoFactor: true });
-      if (!secondStep(u.id, u.totp_secret, body.data.code)) { miss(name); return reply.code(401).send({ error: 'wrong code', twoFactor: true }); }
+      if (!secondStep(u.id, u.totp_secret, body.data.code)) { miss(name); ipBlock?.failed(req.ip, name); return reply.code(401).send({ error: 'wrong code', twoFactor: true }); }
     }
     misses.delete(name);
     const t = newToken();
