@@ -193,6 +193,27 @@ export function registerAuth(app: FastifyInstance, db: DB) {
     return { ok: true };
   });
 
+  // Settings › Account email: what links an account to its owner's first
+  // single sign-on (oidc.ts). Admins only, for their own password account:
+  // an email decides whose sign-on lands in an account, so nobody else may
+  // pick one. A linked account's email comes from the provider.
+  app.get('/api/auth/email', { preHandler: (app as any).requireAdmin }, async (req) => {
+    const r = db.prepare('SELECT email, oidc_sub FROM users WHERE id = ?').get(req.user!.id) as any;
+    return { email: r?.email || '', sso: !!r?.oidc_sub };
+  });
+  const Email = z.object({ password: z.string().min(1).max(256), email: z.union([z.literal(''), z.string().trim().toLowerCase().email().max(254)]) });
+  app.post('/api/auth/email', { preHandler: (app as any).requireAdmin, config: { rateLimit: { max: config.loginRateMax, timeWindow: '1 minute' } } }, async (req, reply) => {
+    const body = Email.safeParse(req.body);
+    if (!body.success) return reply.code(400).send({ error: 'enter a valid email address' });
+    const r = db.prepare('SELECT oidc_sub FROM users WHERE id = ?').get(req.user!.id) as any;
+    if (r?.oidc_sub) return reply.code(409).send({ error: 'this account uses single sign-on: its email comes from there' });
+    if (!(await passwordOk(req.user!.id, body.data.password))) return reply.code(403).send({ error: 'wrong password' });
+    const email = body.data.email;
+    if (email && db.prepare('SELECT 1 FROM users WHERE email = ? COLLATE NOCASE AND id != ?').get(email, req.user!.id)) return reply.code(409).send({ error: 'another account already has that email' });
+    db.prepare('UPDATE users SET email = ? WHERE id = ?').run(email || null, req.user!.id);
+    return { email };
+  });
+
   app.post('/api/auth/logout', { preHandler: (app as any).requireUser }, async (req) => { db.prepare('DELETE FROM tokens WHERE token = ?').run(req.tokenId); revoke([req.tokenId!]); return { ok: true }; });
   app.get('/api/auth/me', { preHandler: (app as any).requireUser }, async (req) => publicUser(req.user!));
 

@@ -32,7 +32,7 @@ Addresses (`PUBLIC_URL`, `LIDARR_URL`, `SLSKD_URL`, `SOULARR_URL`, `BRAIN_URL`):
 | `INGEST_DELETE_SETTLE_MIN` | `60` | Folder quiet this long before deletion |
 | `PUBLIC_URL` | this machine's LAN address | Address speakers fetch audio from, e.g. `http://<server's LAN address>:8080`. Worked out on its own with host networking (the log says which); set it if that guess is wrong |
 | `ADMIN_USER` / `ADMIN_PASS` | `admin` / `admin` | First account; password change forced on first login |
-| `ADMIN_EMAIL` | (unset) | The first account's email. Its owner's first single sign-on (below) links to that account instead of making a new one. Applies until the account is linked |
+| `ADMIN_EMAIL` | (unset) | The first account's email. Its owner's first single sign-on (below) links to that account instead of making a new one. Only fills an empty email: once one is set, change it in Settings › Account email (admins, with their password) |
 | `OIDC_ISSUER` / `OIDC_CLIENT_ID` / `OIDC_CLIENT_SECRET` | (unset) | Single sign-on with OpenID Connect (Authentik, or any provider): all three set adds a sign-in button to the web app. Issuer for Authentik: `https://<authentik>/application/o/<app slug>/`. Register `<PUBLIC_URL>/api/auth/oidc/callback` as the redirect URI (`PUBLIC_URL` must be the address people use). A first sign-on links to the account with the same email, else makes a new account named after the person's username. Password sign-in keeps working |
 | `OIDC_USER_GROUP` | `musilient-users` | Only members of this provider group get in; others see "waiting for approval". Empty = anyone the provider signs in |
 | `OIDC_ADMIN_GROUP` | `musilient-admins` | Members are made admins at sign-in (nobody is demoted). Empty = none |

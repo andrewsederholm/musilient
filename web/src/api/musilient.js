@@ -689,6 +689,9 @@ export class Musilient {
   // Returns { password }: the temporary one, shown once; they choose their own at next sign-in.
   resetPassword(userId) { return this._fetch(`/api/users/${userId}/password`, { method: 'POST', body: '{}' }); }
   createInvite() { return this._fetch('/api/invites', { method: 'POST', body: '{}' }); }
+  // Settings › Account email (admins).
+  accountEmail() { return this._fetch('/api/auth/email'); }
+  setAccountEmail(password, email) { return this._fetch('/api/auth/email', { method: 'POST', body: JSON.stringify({ password, email }) }); }
   // Two-step sign-in (server/src/auth.ts, totp.ts).
   twoFactorStatus() { return this._fetch('/api/auth/2fa'); }
   twoFactorSetup(password) { return this._fetch('/api/auth/2fa/setup', { method: 'POST', body: JSON.stringify({ password }) }); }

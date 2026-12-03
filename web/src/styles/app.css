@@ -1880,3 +1880,4 @@ button:disabled { cursor: default; }
 .twofactor-key code, .twofactor-codes code { font: 15px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--fg); user-select: all; overflow-wrap: anywhere; }
 .twofactor-codes { display: grid; grid-template-columns: repeat(2, max-content); gap: 6px 28px; margin: 4px 0; padding-left: 22px; color: var(--fg-dim); }
 @media (max-width: 480px) { .twofactor-codes { grid-template-columns: max-content; } }
+.settings-name-sm { font-size: 16px; font-weight: 700; color: var(--fg); overflow-wrap: anywhere; }

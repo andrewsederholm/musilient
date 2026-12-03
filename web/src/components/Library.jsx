@@ -15,6 +15,7 @@ import History from './History.jsx';
 import Downloads from './Downloads.jsx';
 import { AdminSettings } from './AdminSettings.jsx';
 import { TwoFactor } from './TwoFactor.jsx';
+import { AccountEmail } from './AccountEmail.jsx';
 import About from './About.jsx';
 import { LogsDialog } from './Logs.jsx';
 import SpotifyImport from './SpotifyImport.jsx';
@@ -880,6 +881,7 @@ export default function Library({
               <span className="setrow-text"><b>{t('Reset to default')}</b></span>
             </button>
             <p className="settings-caption">{t('Saved to your account and applied to every Musilient you have open.')}</p>
+            {me?.Policy?.IsAdministrator && <AccountEmail jf={jf} notify={notify} />}
             <TwoFactor jf={jf} notify={notify} />
             {me?.Policy?.IsAdministrator && <AdminSettings jf={jf} me={me} notify={notify} phone />}
 
@@ -940,6 +942,7 @@ export default function Library({
               </div>
             </section>
 
+            {me?.Policy?.IsAdministrator && <AccountEmail jf={jf} notify={notify} />}
             <TwoFactor jf={jf} notify={notify} />
 
             <section className="settings-section">

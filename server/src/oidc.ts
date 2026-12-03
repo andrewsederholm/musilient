@@ -208,9 +208,10 @@ export function registerOidc(app: FastifyInstance, db: DB, opts: OidcOptions) {
 }
 
 // The first admin's email from ADMIN_EMAIL, so its owner's first single
-// sign-on links to it. Until that account is linked the setting wins (a
-// typo is fixed by fixing the setting); once linked, it is left alone.
+// sign-on links to it. It only fills an empty email: once one is set (here,
+// or in Settings › Account email) the setting no longer touches it, and a
+// linked account is left alone.
 export function seedAdminEmail(db: DB, adminName: string, email: string) {
   if (!email) return;
-  db.prepare('UPDATE users SET email = ? WHERE name = ? AND oidc_sub IS NULL').run(email, adminName);
+  db.prepare("UPDATE users SET email = ? WHERE name = ? AND oidc_sub IS NULL AND (email IS NULL OR email = '')").run(email, adminName);
 }
