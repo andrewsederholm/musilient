@@ -8,11 +8,11 @@ import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { buildServer } from './app.js';
 import { openDb } from './db.js';
-import { seedAdminEmail, usernameFor } from './oidc.js';
+import { displayNameFrom, seedAdminEmail, usernameFor } from './oidc.js';
 
 const CLIENT_ID = 'musilient-test', CLIENT_SECRET = 'test-secret-123';
 const PUBLIC = 'http://musilient.test';
-type Person = { sub: string; email?: string; preferred_username?: string; groups?: string[] };
+type Person = { sub: string; email?: string; preferred_username?: string; groups?: string[]; name?: string };
 
 // ---- the stand-in provider
 const { privateKey, publicKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
@@ -45,7 +45,7 @@ const provider = http.createServer(async (req, res) => {
     if (form.get('redirect_uri') !== c.redirect) return json(400, { error: 'invalid_grant', error_description: 'redirect_uri' });
     const now = Math.floor(Date.now() / 1000);
     const at = `at-${c.person.sub}`;
-    return json(200, { access_token: at, token_type: 'Bearer', expires_in: 300, id_token: sign({ iss: issuer, aud: CLIENT_ID, sub: c.person.sub, iat: now, exp: now + 300, nonce: c.nonce, email: c.person.email, preferred_username: c.person.preferred_username, groups: c.person.groups }) });
+    return json(200, { access_token: at, token_type: 'Bearer', expires_in: 300, id_token: sign({ iss: issuer, aud: CLIENT_ID, sub: c.person.sub, iat: now, exp: now + 300, nonce: c.nonce, email: c.person.email, preferred_username: c.person.preferred_username, groups: c.person.groups, name: c.person.name }) });
   }
   if (url.pathname === '/userinfo') {
     const sub = String(req.headers.authorization || '').replace(/^Bearer at-/, '');
@@ -137,6 +137,20 @@ describe('single sign-on (OIDC)', () => {
     expect((await app.inject({ method: 'POST', url: '/api/auth/login', payload: { username: 'sam-smith', password: 'anything at all' } })).statusCode).toBe(401);
   });
 
+  it("shows the provider's name, keeps the username, and follows a rename", async () => {
+    const who = { sub: 'authentik-andrew', email: 'andrew@example.com', preferred_username: 'andrewsederholm', groups: ['musilient-users'] };
+    const r = await signIn({ ...who, name: 'Andrew Sederholm' });
+    expect(r.body.user).toMatchObject({ name: 'andrewsederholm', displayName: 'Andrew Sederholm' });
+    expect((await me(r.body.token)).json()).toMatchObject({ name: 'andrewsederholm', displayName: 'Andrew Sederholm' });
+    const renamed = await signIn({ ...who, name: 'Andy S.' });
+    expect(renamed.body.user).toMatchObject({ id: r.body.user.id, name: 'andrewsederholm', displayName: 'Andy S.' });
+    // No name from the provider: the last one stays.
+    const none = await signIn(who);
+    expect(none.body.user.displayName).toBe('Andy S.');
+    const list = await app.inject({ method: 'GET', url: '/api/users', headers: { authorization: `Bearer ${(await signIn({ sub: 'authentik-boss2', email: 'boss2@example.com', preferred_username: 'boss2', groups: ['musilient-users', 'musilient-admins'] })).body.token}` } });
+    expect(list.json().users.find((u: any) => u.name === 'andrewsederholm').display_name).toBe('Andy S.');
+  });
+
   it('never moves a linked account: the same email from someone else gets their own', async () => {
     const r = await signIn({ sub: 'authentik-impostor', email: 'owner@example.com', preferred_username: 'admin', groups: ['musilient-users'] });
     expect(r.body.user).toMatchObject({ name: 'admin-2', role: 'user' });
@@ -165,6 +179,15 @@ describe('single sign-on (OIDC)', () => {
     const state = new URL(String(start.headers.location)).searchParams.get('state')!;
     const cb = await app.inject({ method: 'GET', url: `/api/auth/oidc/callback?code=never-issued&state=${encodeURIComponent(state)}` });
     expect(new URL(String(cb.headers.location)).searchParams.get('oidc_error')).toBe('failed');
+  });
+});
+
+describe('display names', () => {
+  it('tidies the name claim and falls back to userinfo', () => {
+    expect(displayNameFrom({ name: '  Andrew \n Sederholm\u0007 ' })).toBe('Andrew Sederholm');
+    expect(displayNameFrom({ name: '   ' }, { name: 'From Userinfo' })).toBe('From Userinfo');
+    expect(displayNameFrom({}, {})).toBe('');
+    expect(displayNameFrom({ name: 'x'.repeat(100) }).length).toBe(64);
   });
 });
 

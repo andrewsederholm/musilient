@@ -9,7 +9,7 @@ import type { DB } from './db.js';
 import { token as newToken, userId } from './ids.js';
 import { config } from './config.js';
 
-export type User = { id: string; name: string; role: 'admin' | 'user'; must_change_pw: number; tokenKind?: string };
+export type User = { id: string; name: string; display_name?: string | null; role: 'admin' | 'user'; must_change_pw: number; tokenKind?: string };
 declare module 'fastify' { interface FastifyRequest { user?: User; tokenId?: string } }
 
 const INVITE_TTL = 7 * 86400000;
@@ -33,7 +33,7 @@ export async function ensureAdmin(db: DB, name: string, pass: string) {
 }
 
 export function userByToken(db: DB, tok: string): User | undefined {
-  const row = db.prepare('SELECT u.id, u.name, u.role, u.must_change_pw, t.kind AS tokenKind, t.last_seen AS seen FROM tokens t JOIN users u ON u.id = t.user_id WHERE t.token = ?').get(tok) as (User & { seen?: number }) | undefined;
+  const row = db.prepare('SELECT u.id, u.name, u.display_name, u.role, u.must_change_pw, t.kind AS tokenKind, t.last_seen AS seen FROM tokens t JOIN users u ON u.id = t.user_id WHERE t.token = ?').get(tok) as (User & { seen?: number }) | undefined;
   // Once a minute per token: a phone streaming HLS makes 50+ requests a track.
   if (row && Date.now() - (row.seen || 0) > 60000) db.prepare('UPDATE tokens SET last_seen = ? WHERE token = ?').run(Date.now(), tok);
   if (row) delete row.seen;
@@ -55,7 +55,7 @@ export function tokenFromRequest(req: FastifyRequest): string | null {
 // anyone on the LAN), so it must be worth nothing anywhere else.
 const SPEAKER_SCOPE = /^\/api\/(stream|image|art)\//;
 
-export const publicUser = (u: User) => ({ id: u.id, name: u.name, role: u.role, mustChangePassword: !!u.must_change_pw });
+export const publicUser = (u: User) => ({ id: u.id, name: u.name, displayName: u.display_name || null, role: u.role, mustChangePassword: !!u.must_change_pw });
 
 export function registerAuth(app: FastifyInstance, db: DB) {
   // Every request: resolve the token if there is one.
@@ -95,7 +95,7 @@ export function registerAuth(app: FastifyInstance, db: DB) {
     if (!body.success) return reply.code(400).send({ error: 'bad request', issues: body.error.issues });
     const name = body.data.username.toLowerCase();
     if (tooMany(name)) return reply.code(429).send({ error: 'too many attempts, try again in a minute' });
-    const u = db.prepare('SELECT id, name, role, must_change_pw, pass_hash FROM users WHERE name = ?').get(body.data.username) as (User & { pass_hash: string }) | undefined;
+    const u = db.prepare('SELECT id, name, display_name, role, must_change_pw, pass_hash FROM users WHERE name = ?').get(body.data.username) as (User & { pass_hash: string }) | undefined;
     if (!(await argon2.verify(u ? u.pass_hash : await DUMMY_HASH, body.data.password)) || !u) { miss(name); return reply.code(401).send({ error: 'wrong username or password' }); }
     misses.delete(name);
     const t = newToken();
@@ -135,7 +135,7 @@ export function registerAuth(app: FastifyInstance, db: DB) {
   // Last seen: the newest use of any of the person's own sign-ins. Home
   // Assistant (household/service) and the server's speaker token touch theirs
   // on their own, so they never count.
-  app.get('/api/users', { preHandler: (app as any).requireAdmin }, async () => ({ users: db.prepare(`SELECT id, name, role, must_change_pw, created,
+  app.get('/api/users', { preHandler: (app as any).requireAdmin }, async () => ({ users: db.prepare(`SELECT id, name, display_name, role, must_change_pw, created,
       MAX(COALESCE(last_seen, 0), COALESCE((SELECT MAX(t.last_seen) FROM tokens t WHERE t.user_id = users.id AND t.kind NOT IN ('household', 'service', 'speaker')), 0)) AS last_seen
     FROM users ORDER BY name`).all().map((u: any) => ({ ...u, last_seen: u.last_seen || null })) }));
   const Role = z.object({ role: z.enum(['admin', 'user']) });

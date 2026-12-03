@@ -355,6 +355,11 @@ export const MIGRATIONS: string[] = [
   CREATE UNIQUE INDEX users_oidc_sub ON users(oidc_sub) WHERE oidc_sub IS NOT NULL;
   CREATE INDEX users_email ON users(email COLLATE NOCASE);
   `,
+  // 40: the name to show for an account (single sign-on fills it from the
+  // provider's "name" claim). Empty: show the username.
+  `
+  ALTER TABLE users ADD COLUMN display_name TEXT;
+  `,
 ];
 
 export type DB = Database.Database;

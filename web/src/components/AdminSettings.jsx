@@ -7,6 +7,8 @@ import { t, N_, language } from '../i18n.js';
 import { linkBase } from './TrackRow.jsx';
 
 const fmtN = (n) => (n ?? 0).toLocaleString(language());
+// "Andrew Sederholm (andrewsederholm)", or the bare username without a display name.
+const accountLabel = (u) => (u.display_name ? `${u.display_name} (${u.name})` : u.name);
 const ago = (at) => { if (!at) return t('never'); const s = Math.round((Date.now() - at) / 1000); if (s < 60) return t('just now'); if (s < 3600) return t('{n} min ago', { n: Math.round(s / 60) }); if (s < 86400) return t('{n} h ago', { n: Math.round(s / 3600) }); return t('{n} d ago', { n: Math.round(s / 86400) }); };
 
 export function useAdminStatus(jf, every = 5000) {
@@ -326,7 +328,7 @@ export function AdminSettings({ jf, me, notify, phone = false }) {
           <ul className="admin-list">
             {users.map((u) => (
               <li key={u.id}>
-                <b>{u.id === me?.Id ? t('{name} (you)', { name: u.name }) : u.name}</b>
+                <b>{u.id === me?.Id ? t('{name} (you)', { name: accountLabel(u) }) : accountLabel(u)}</b>
                 <span>{u.role === 'admin' ? t('Admin') : t('User')} · {t('last seen {when}', { when: ago(u.last_seen) })}</span>
                 {u.id !== me?.Id && (
                   <span className="admin-list-actions">

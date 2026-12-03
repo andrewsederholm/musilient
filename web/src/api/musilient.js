@@ -215,7 +215,8 @@ export class Musilient {
   async me() {
     const u = await this._fetch('/api/auth/me');
     this.user = u;
-    return { Id: u.id, Name: u.name, Policy: { IsAdministrator: u.role === 'admin' }, role: u.role, mustChangePassword: u.mustChangePassword };
+    // Name is what to show (the display name, else the username); UserName is the sign-in name.
+    return { Id: u.id, Name: u.displayName || u.name, UserName: u.name, Policy: { IsAdministrator: u.role === 'admin' }, role: u.role, mustChangePassword: u.mustChangePassword };
   }
   get isAdmin() { return this.user?.role === 'admin'; }
 

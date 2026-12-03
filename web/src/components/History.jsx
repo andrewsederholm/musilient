@@ -349,7 +349,7 @@ export default function History({ jf, me, onOpenArtist, onOpenAlbum, onOpenSetti
             </div>
             <div className="sf-profile-text">
               <span className="sf-name-row"><h1>{name}</h1></span>
-              <span className="sf-handle">@{(me?.Name || '').toLowerCase()}</span>
+              <span className="sf-handle">@{(me?.UserName || me?.Name || '').toLowerCase()}</span>
               {st?.connected && (
                 <div className="sf-friends">
                   <span>{t('{n} streams', { n: fmtN(st.total) })}</span>

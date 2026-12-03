@@ -54,6 +54,19 @@ export function usernameFor(db: DB, claims: { preferred_username?: unknown; emai
   for (let i = 2; ; i++) { const n = `${base}-${i}`; if (!taken(n)) return n; }
 }
 
+// The provider's "name" claim (Authentik: the user's Name), tidied for
+// display: no control characters, spaces collapsed, at most 64 characters.
+export function displayNameFrom(...sources: Record<string, unknown>[]): string {
+  for (const s of sources) {
+    const v = s?.name;
+    if (typeof v !== 'string') continue;
+    // eslint-disable-next-line no-control-regex -- stripping control characters is the point
+    const clean = v.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 64).trim();
+    if (clean) return clean;
+  }
+  return '';
+}
+
 const groupsOf = (...sources: Record<string, unknown>[]): string[] => {
   const out = new Set<string>();
   for (const s of sources) {
@@ -145,23 +158,26 @@ export function registerOidc(app: FastifyInstance, db: DB, opts: OidcOptions) {
     }
     const admin = !!opts.adminGroup && groups.includes(opts.adminGroup);
     const name = usernameFor(db, { ...info, ...claims });
+    const display = displayNameFrom(claims, info);
     // Accounts made here have no usable password: single sign-on only.
     const hash = await argon2.hash(crypto.randomBytes(32).toString('hex'), { type: argon2.argon2id });
     const found = db.transaction((): { u: User; how: string; token: string } => {
-      let u = db.prepare('SELECT id, name, role, must_change_pw FROM users WHERE oidc_sub = ?').get(sub) as User | undefined;
+      let u = db.prepare('SELECT id, name, display_name, role, must_change_pw FROM users WHERE oidc_sub = ?').get(sub) as User | undefined;
       let how = 'signed in';
       if (!u && email) {
-        u = db.prepare('SELECT id, name, role, must_change_pw FROM users WHERE email = ? COLLATE NOCASE AND oidc_sub IS NULL ORDER BY created LIMIT 1').get(email) as User | undefined;
+        u = db.prepare('SELECT id, name, display_name, role, must_change_pw FROM users WHERE email = ? COLLATE NOCASE AND oidc_sub IS NULL ORDER BY created LIMIT 1').get(email) as User | undefined;
         if (u) { db.prepare('UPDATE users SET oidc_sub = ? WHERE id = ?').run(sub, u.id); how = 'linked by email'; }
       }
       if (!u) {
         const id = userId(), free = db.prepare('SELECT 1 FROM users WHERE name = ?').get(name) ? usernameFor(db, { preferred_username: name }) : name;
         db.prepare('INSERT INTO users (id, name, pass_hash, role, must_change_pw, created, email, oidc_sub) VALUES (?, ?, ?, ?, 0, ?, ?, ?)')
           .run(id, free, hash, admin ? 'admin' : 'user', Date.now(), email || null, sub);
-        u = { id, name: free, role: admin ? 'admin' : 'user', must_change_pw: 0 };
+        u = { id, name: free, display_name: null, role: admin ? 'admin' : 'user', must_change_pw: 0 };
         how = 'new account';
       }
       if (admin && u.role !== 'admin') { db.prepare("UPDATE users SET role = 'admin' WHERE id = ?").run(u.id); u = { ...u, role: 'admin' }; }
+      // The provider owns the name: a rename there shows here at the next sign-in.
+      if (display && display !== u.display_name) { db.prepare('UPDATE users SET display_name = ? WHERE id = ?').run(display, u.id); u = { ...u, display_name: display }; }
       if (email) db.prepare('UPDATE users SET email = ? WHERE id = ? AND (email IS NULL OR email = \'\')').run(email, u.id);
       // Signed in at the provider is signed in. An account still on a
       // password it must change (the default admin/admin, or a temporary one
