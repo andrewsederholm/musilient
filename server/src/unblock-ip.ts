@@ -1,7 +1,5 @@
 // Lift a sign-in block (#20, ipblock.ts). Restart the container afterwards:
 // the running server keeps its list in memory.
-//   docker exec musilient node server/dist/unblock-ip.js <ip>
-//   docker exec musilient node server/dist/unblock-ip.js --list
 import { config } from './config.js';
 import { openDb } from './db.js';
 

@@ -3,8 +3,7 @@
 // address (TRUST_PROXY), so it blocks that one instead.
 // LOGIN_BLOCK_AFTER failed sign-ins within LOGIN_BLOCK_MINUTES from one
 // address block it for good: every request from it gets 403, also after a
-// restart (blocked_ips table). Lift one from the server:
-//   docker exec musilient node server/dist/unblock-ip.js <ip>
+// restart (blocked_ips table). unblock-ip.ts lifts one.
 import type { FastifyInstance } from 'fastify';
 import type { DB } from './db.js';
 

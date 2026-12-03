@@ -91,19 +91,10 @@ the password stays as it was:
 docker exec musilient node server/dist/reset-2fa.js <username>
 ```
 
-
 ### Blocked addresses (built-in fail2ban)
 
 Five failed sign-ins (wrong password, unknown user or wrong code) from one
 IP within ten minutes block that IP for good: every request from it gets
 `403`, also after a restart. Each failed sign-in and each block is in the
-log (`docker logs musilient`). Behind a proxy this needs the real visitor
-IP (`TRUST_PROXY`), or the block hits the proxy, which means everyone.
-
-See and lift blocks from the server, then restart:
-
-```sh
-docker exec musilient node server/dist/unblock-ip.js --list
-docker exec musilient node server/dist/unblock-ip.js <ip>
-docker restart musilient
-```
+log. Behind a proxy this needs the real visitor IP (`TRUST_PROXY`), or the
+block hits the proxy, which means everyone.
