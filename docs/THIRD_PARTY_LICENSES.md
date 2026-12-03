@@ -7,21 +7,36 @@ is AGPL-3.0-or-later; see [NOTICE](NOTICE) for components shipped outside npm
 
 | License | Packages |
 | --- | --- |
-| MIT | 125 |
+| MIT | 215 |
+| ISC | 22 |
 | BSD-3-Clause | 16 |
-| ISC | 9 |
+| Apache-2.0 | 7 |
 | BlueOak-1.0.0 | 5 |
-| Apache-2.0 | 4 |
-| Apache-2.0 AND LGPL-3.0-or-later AND MIT | 1 |
-| AGPL-3.0-or-later | 1 |
+| AGPL-3.0-or-later | 3 |
+| CC-BY-4.0 | 1 |
 | (MIT OR WTFPL) | 1 |
 | (BSD-2-Clause OR MIT OR Apache-2.0) | 1 |
-| 0BSD | 1 |
 
 | Package | Version | License | Source |
 | --- | --- | --- | --- |
+| @babel/code-frame | 7.29.7 | MIT | https://github.com/babel/babel |
+| @babel/compat-data | 7.29.7 | MIT | https://github.com/babel/babel |
+| @babel/core | 7.29.7 | MIT | https://github.com/babel/babel |
+| @babel/generator | 7.29.8 | MIT | https://github.com/babel/babel |
+| @babel/helper-compilation-targets | 7.29.7 | MIT | https://github.com/babel/babel |
+| @babel/helper-module-imports | 7.29.7 | MIT | https://github.com/babel/babel |
+| @babel/helper-module-transforms | 7.29.7 | MIT | https://github.com/babel/babel |
+| @babel/helper-plugin-utils | 7.29.7 | MIT | https://github.com/babel/babel |
+| @babel/helper-validator-identifier | 7.29.7 | MIT | https://github.com/babel/babel |
+| @babel/helper-validator-option | 7.29.7 | MIT | https://github.com/babel/babel |
+| @babel/helpers | 7.29.7 | MIT | https://github.com/babel/babel |
+| @babel/parser | 7.29.8 | MIT | https://github.com/babel/babel |
+| @babel/plugin-transform-react-jsx-self | 7.29.7 | MIT | https://github.com/babel/babel |
+| @babel/plugin-transform-react-jsx-source | 7.29.7 | MIT | https://github.com/babel/babel |
+| @babel/template | 7.29.7 | MIT | https://github.com/babel/babel |
+| @babel/traverse | 7.29.8 | MIT | https://github.com/babel/babel |
+| @babel/types | 7.29.8 | MIT | https://github.com/babel/babel |
 | @borewit/text-codec | 0.2.2 | MIT | https://github.com/Borewit/text-codec |
-| @emnapi/runtime | 1.11.3 | MIT | https://github.com/toyobayashi/emnapi |
 | @fastify/accept-negotiator | 2.1.0 | MIT | https://github.com/fastify/accept-negotiator |
 | @fastify/ajv-compiler | 4.0.6 | MIT | https://github.com/fastify/ajv-compiler |
 | @fastify/cors | 10.1.0 | MIT | https://github.com/fastify/fastify-cors |
@@ -34,7 +49,10 @@ is AGPL-3.0-or-later; see [NOTICE](NOTICE) for components shipped outside npm
 | @fastify/static | 10.1.8 | MIT | https://github.com/fastify/fastify-static |
 | @fastify/websocket | 11.3.0 | MIT | https://github.com/fastify/fastify-websocket |
 | @img/colour | 1.1.0 | MIT | https://github.com/lovell/colour |
-| @img/sharp-wasm32 | 0.35.5 | Apache-2.0 AND LGPL-3.0-or-later AND MIT | https://github.com/lovell/sharp |
+| @jridgewell/gen-mapping | 0.3.13 | MIT | https://github.com/jridgewell/sourcemaps |
+| @jridgewell/remapping | 2.3.5 | MIT | https://github.com/jridgewell/sourcemaps |
+| @jridgewell/sourcemap-codec | 1.6.0 | MIT | https://github.com/jridgewell/sourcemaps |
+| @jridgewell/trace-mapping | 0.3.31 | MIT | https://github.com/jridgewell/sourcemaps |
 | @lukeed/ms | 2.0.2 | MIT | lukeed/ms |
 | @phc/format | 1.0.0 | MIT | github:simonepri/phc-format |
 | @pinojs/redact | 0.4.0 | MIT | https://github.com/pinojs/redact |
@@ -48,41 +66,84 @@ is AGPL-3.0-or-later; see [NOTICE](NOTICE) for components shipped outside npm
 | @protobufjs/path | 1.1.2 | BSD-3-Clause | https://github.com/dcodeIO/protobuf.js |
 | @protobufjs/pool | 1.1.0 | BSD-3-Clause | https://github.com/dcodeIO/protobuf.js |
 | @protobufjs/utf8 | 1.1.2 | BSD-3-Clause | https://github.com/protobufjs/protobuf.js |
+| @rolldown/pluginutils | 1.0.0-beta.27 | MIT | https://github.com/rolldown/rolldown |
+| @slopify/server | 0.1.218 | AGPL-3.0-or-later | https://github.com/andrewsederholm/musilient |
+| @slopify/web | 0.1.218 | AGPL-3.0-or-later | https://github.com/andrewsederholm/musilient |
 | @tokenizer/inflate | 0.4.1 | MIT | https://github.com/Borewit/tokenizer-inflate |
 | @tokenizer/token | 0.3.0 | MIT | https://github.com/Borewit/tokenizer-token |
+| @types/babel__core | 7.20.5 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/babel__generator | 7.27.0 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/babel__template | 7.4.4 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/babel__traverse | 7.28.0 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/better-sqlite3 | 7.6.13 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/dns-packet | 5.6.5 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/estree | 1.0.9 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped |
 | @types/long | 4.0.2 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/multicast-dns | 7.2.4 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped |
 | @types/node | 22.20.3 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/opentype.js | 1.3.10 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/react | 18.3.31 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/react-dom | 18.3.7 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/ws | 8.18.1 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @vitejs/plugin-react | 4.7.0 | MIT | https://github.com/vitejs/vite-plugin-react |
+| @vitest/expect | 2.1.9 | MIT | https://github.com/vitest-dev/vitest |
+| @vitest/mocker | 2.1.9 | MIT | https://github.com/vitest-dev/vitest |
+| @vitest/pretty-format | 2.1.9 | MIT | https://github.com/vitest-dev/vitest |
+| @vitest/runner | 2.1.9 | MIT | https://github.com/vitest-dev/vitest |
+| @vitest/snapshot | 2.1.9 | MIT | https://github.com/vitest-dev/vitest |
+| @vitest/spy | 2.1.9 | MIT | https://github.com/vitest-dev/vitest |
+| @vitest/utils | 2.1.9 | MIT | https://github.com/vitest-dev/vitest |
 | abstract-logging | 2.0.1 | MIT | https://github.com/jsumners/abstract-logging |
 | ajv | 8.20.0 | MIT | ajv-validator/ajv |
 | ajv-formats | 3.0.1 | MIT | https://github.com/ajv-validator/ajv-formats |
+| ansi-regex | 5.0.1 | MIT | chalk/ansi-regex |
+| ansi-styles | 4.3.0 | MIT | chalk/ansi-styles |
 | argon2 | 0.41.1 | MIT | https://github.com/ranisalt/node-argon2 |
 | atomic-sleep | 1.0.0 | MIT | https://github.com/davidmarkclements/atomic-sleep |
 | audiomotion-analyzer | 4.5.4 | AGPL-3.0-or-later | https://github.com/hvianna/audioMotion-analyzer |
 | avvio | 9.3.0 | MIT | https://github.com/fastify/avvio |
 | balanced-match | 4.0.4 | MIT | git://github.com/juliangruber/balanced-match |
 | base64-js | 1.5.1 | MIT | git://github.com/beatgammit/base64-js |
+| baseline-browser-mapping | 2.11.25 | Apache-2.0 | https://github.com/web-platform-dx/baseline-browser-mapping |
 | better-sqlite3 | 11.10.0 | MIT | git://github.com/WiseLibs/better-sqlite3 |
 | bindings | 1.5.0 | MIT | git://github.com/TooTallNate/node-bindings |
 | bl | 4.1.0 | MIT | https://github.com/rvagg/bl |
 | bonjour-service | 1.4.4 | MIT | https://github.com/onlxltd/bonjour-service |
 | brace-expansion | 5.0.12 | MIT | https://github.com/juliangruber/brace-expansion |
+| browserslist | 4.29.0 | MIT | browserslist/browserslist |
 | buffer | 5.7.1 | MIT | git://github.com/feross/buffer |
+| cac | 6.7.14 | MIT | egoist/cac |
+| camelcase | 5.3.1 | MIT | sindresorhus/camelcase |
+| caniuse-lite | 1.0.30001810 | CC-BY-4.0 | browserslist/caniuse-lite |
 | castv2 | 0.1.10 | MIT | git://github.com/thibauts/node-castv2 |
 | castv2-client | 1.2.0 | MIT | git://github.com/thibauts/node-castv2-client |
+| chai | 5.3.3 | MIT | https://github.com/chaijs/chai |
 | chownr | 1.1.4 | ISC | git://github.com/isaacs/chownr |
+| cliui | 6.0.0 | ISC | http://github.com/yargs/cliui |
+| color-convert | 2.0.1 | MIT | Qix-/color-convert |
+| color-name | 1.1.4 | MIT | git@github.com:colorjs/color-name |
 | content-disposition | 3.0.0 | MIT | jshttp/content-disposition |
 | content-type | 2.1.0 | MIT | jshttp/content-type |
+| convert-source-map | 2.0.0 | MIT | git://github.com/thlorenz/convert-source-map |
 | cookie | 1.1.1 | MIT | jshttp/cookie |
 | debug | 4.4.3 | MIT | git://github.com/debug-js/debug |
 | debug | 2.6.9 | MIT | git://github.com/visionmedia/debug |
+| decamelize | 1.2.0 | MIT | sindresorhus/decamelize |
 | decompress-response | 6.0.0 | MIT | sindresorhus/decompress-response |
 | deep-extend | 0.6.0 | MIT | git://github.com/unclechu/node-deep-extend |
 | depd | 2.0.0 | MIT | dougwilson/nodejs-depd |
 | detect-libc | 2.1.2 | Apache-2.0 | git://github.com/lovell/detect-libc |
+| dijkstrajs | 1.0.3 | MIT | git://github.com/tcort/dijkstrajs |
 | duplexify | 4.1.3 | MIT | git://github.com/mafintosh/duplexify |
+| electron-to-chromium | 1.5.430 | ISC | https://github.com/Kilian/electron-to-chromium |
 | end-of-stream | 1.4.5 | MIT | git://github.com/mafintosh/end-of-stream |
+| es-module-lexer | 1.7.0 | MIT | https://github.com/guybedford/es-module-lexer |
+| esbuild | 0.28.2 | MIT | https://github.com/evanw/esbuild |
+| escalade | 3.2.0 | MIT | lukeed/escalade |
 | escape-html | 1.0.3 | MIT | component/escape-html |
+| estree-walker | 3.0.3 | MIT | https://github.com/Rich-Harris/estree-walker |
 | expand-template | 2.0.3 | (MIT OR WTFPL) | https://github.com/ralphtheninja/expand-template |
+| expect-type | 1.4.0 | Apache-2.0 | https://github.com/mmkal/expect-type |
 | fast-decode-uri-component | 1.0.1 | MIT | https://github.com/delvedor/fast-decode-uri-component |
 | fast-deep-equal | 3.1.3 | MIT | https://github.com/epoberezkin/fast-deep-equal |
 | fast-json-stringify | 7.0.1 | MIT | https://github.com/fastify/fast-json-stringify |
@@ -98,7 +159,10 @@ is AGPL-3.0-or-later; see [NOTICE](NOTICE) for components shipped outside npm
 | file-type | 21.3.4 | MIT | sindresorhus/file-type |
 | file-uri-to-path | 1.0.0 | MIT | git://github.com/TooTallNate/file-uri-to-path |
 | find-my-way | 9.9.0 | MIT | https://github.com/delvedor/find-my-way |
+| find-up | 4.1.0 | MIT | sindresorhus/find-up |
 | fs-constants | 1.0.0 | MIT | https://github.com/mafintosh/fs-constants |
+| gensync | 1.0.0-beta.2 | MIT | https://github.com/loganfsmyth/gensync |
+| get-caller-file | 2.0.5 | ISC | https://github.com/stefanpenner/get-caller-file |
 | github-from-package | 0.0.0 | MIT | git://github.com/substack/github-from-package |
 | glob | 13.0.6 | BlueOak-1.0.0 | git@github.com:isaacs/node-glob |
 | http-errors | 2.0.1 | MIT | jshttp/http-errors |
@@ -106,12 +170,18 @@ is AGPL-3.0-or-later; see [NOTICE](NOTICE) for components shipped outside npm
 | inherits | 2.0.4 | ISC | git://github.com/isaacs/inherits |
 | ini | 1.3.8 | ISC | git://github.com/isaacs/ini |
 | ipaddr.js | 2.5.0 | MIT | https://github.com/whitequark/ipaddr.js |
+| jose | 6.2.19 | MIT | panva/jose |
 | js-tokens | 4.0.0 | MIT | lydell/js-tokens |
+| jsesc | 3.1.0 | MIT | https://github.com/mathiasbynens/jsesc |
 | json-schema-traverse | 1.0.0 | MIT | https://github.com/epoberezkin/json-schema-traverse |
+| json5 | 2.2.3 | MIT | https://github.com/json5/json5 |
 | light-my-request | 6.6.0 | BSD-3-Clause | https://github.com/fastify/light-my-request |
+| locate-path | 5.0.0 | MIT | sindresorhus/locate-path |
 | long | 4.0.0 | Apache-2.0 | https://github.com/dcodeIO/long.js |
 | loose-envify | 1.4.0 | MIT | git://github.com/zertosh/loose-envify |
 | lru-cache | 11.5.3 | BlueOak-1.0.0 | ssh://git@github.com/isaacs/node-lru-cache |
+| lru-cache | 5.1.1 | ISC | git://github.com/isaacs/node-lru-cache |
+| magic-string | 0.30.21 | MIT | https://github.com/Rich-Harris/magic-string |
 | media-typer | 2.0.0 | MIT | jshttp/media-typer |
 | mime | 3.0.0 | MIT | https://github.com/broofa/mime |
 | mimic-response | 3.1.0 | MIT | sindresorhus/mimic-response |
@@ -127,27 +197,41 @@ is AGPL-3.0-or-later; see [NOTICE](NOTICE) for components shipped outside npm
 | node-abi | 3.96.0 | MIT | https://github.com/electron/node-abi |
 | node-addon-api | 8.9.2 | MIT | git://github.com/nodejs/node-addon-api |
 | node-gyp-build | 4.8.4 | MIT | https://github.com/prebuild/node-gyp-build |
+| node-releases | 2.0.56 | MIT | https://github.com/chicoxyzzy/node-releases |
+| oauth4webapi | 3.8.9 | MIT | panva/oauth4webapi |
 | obliterator | 2.0.5 | MIT | https://github.com/yomguithereal/obliterator |
 | on-exit-leak-free | 2.1.2 | MIT | https://github.com/mcollina/on-exit-or-gc |
 | once | 1.4.0 | ISC | git://github.com/isaacs/once |
+| openid-client | 6.9.1 | MIT | panva/openid-client |
 | opentype.js | 1.3.5 | MIT | git://github.com/opentypejs/opentype.js |
+| p-limit | 2.3.0 | MIT | sindresorhus/p-limit |
+| p-locate | 4.1.0 | MIT | sindresorhus/p-locate |
+| p-try | 2.2.0 | MIT | sindresorhus/p-try |
+| path-exists | 4.0.0 | MIT | sindresorhus/path-exists |
 | path-scurry | 2.0.2 | BlueOak-1.0.0 | https://github.com/isaacs/path-scurry |
+| pathe | 1.1.2 | MIT | unjs/pathe |
+| picocolors | 1.1.1 | ISC | alexeyraspopov/picocolors |
 | pino | 10.3.1 | MIT | https://github.com/pinojs/pino |
 | pino-abstract-transport | 3.0.0 | MIT | https://github.com/pinojs/pino-abstract-transport |
 | pino-std-serializers | 7.1.0 | MIT | ssh://git@github.com/pinojs/pino-std-serializers |
+| pngjs | 5.0.0 | MIT | git://github.com/lukeapage/pngjs |
 | prebuild-install | 7.1.3 | MIT | https://github.com/prebuild/prebuild-install |
 | process-warning | 4.0.1 | MIT | https://github.com/fastify/process-warning |
 | process-warning | 5.1.0 | MIT | https://github.com/fastify/process-warning |
 | protobufjs | 6.11.6 | BSD-3-Clause | protobufjs/protobuf.js |
 | pump | 3.0.4 | MIT | git://github.com/mafintosh/pump |
+| qrcode | 1.5.4 | MIT | git://github.com/soldair/node-qrcode |
 | quick-format-unescaped | 4.0.4 | MIT | https://github.com/davidmarkclements/quick-format |
 | rc | 1.2.8 | (BSD-2-Clause OR MIT OR Apache-2.0) | https://github.com/dominictarr/rc |
 | react | 18.3.1 | MIT | https://github.com/facebook/react |
 | react-dom | 18.3.1 | MIT | https://github.com/facebook/react |
+| react-refresh | 0.17.0 | MIT | https://github.com/facebook/react |
 | readable-stream | 3.6.2 | MIT | git://github.com/nodejs/readable-stream |
 | real-require | 0.2.0 | MIT | https://github.com/pinojs/real-require |
 | real-require | 1.0.0 | MIT | https://github.com/pinojs/real-require |
+| require-directory | 2.1.1 | MIT | git://github.com/troygoode/node-require-directory |
 | require-from-string | 2.0.2 | MIT | floatdrop/require-from-string |
+| require-main-filename | 2.0.0 | ISC | ssh://git@github.com/yargs/require-main-filename |
 | ret | 0.5.0 | MIT | git://github.com/fent/ret.js |
 | reusify | 1.1.0 | MIT | https://github.com/mcollina/reusify |
 | rfdc | 1.4.1 | MIT | https://github.com/davidmarkclements/rfdc |
@@ -157,30 +241,52 @@ is AGPL-3.0-or-later; see [NOTICE](NOTICE) for components shipped outside npm
 | scheduler | 0.23.2 | MIT | https://github.com/facebook/react |
 | secure-json-parse | 4.1.0 | BSD-3-Clause | https://github.com/fastify/secure-json-parse |
 | semver | 7.8.5 | ISC | https://github.com/npm/node-semver |
+| semver | 6.3.1 | ISC | https://github.com/npm/node-semver |
+| set-blocking | 2.0.0 | ISC | https://github.com/yargs/set-blocking |
 | set-cookie-parser | 2.7.2 | MIT | nfriedly/set-cookie-parser |
 | setprototypeof | 1.2.0 | ISC | https://github.com/wesleytodd/setprototypeof |
 | sharp | 0.35.5 | Apache-2.0 | https://github.com/lovell/sharp |
+| siginfo | 2.0.0 | ISC | https://github.com/emilbayes/siginfo |
 | simple-concat | 1.0.1 | MIT | git://github.com/feross/simple-concat |
 | simple-get | 4.0.1 | MIT | git://github.com/feross/simple-get |
 | sonic-boom | 4.2.1 | MIT | https://github.com/pinojs/sonic-boom |
 | split2 | 4.2.0 | ISC | https://github.com/mcollina/split2 |
+| stackback | 0.0.2 | MIT | git://github.com/shtylman/node-stackback |
 | statuses | 2.0.2 | MIT | jshttp/statuses |
+| std-env | 3.10.0 | MIT | unjs/std-env |
 | stream-shift | 1.0.3 | MIT | https://github.com/mafintosh/stream-shift |
 | string_decoder | 1.3.0 | MIT | git://github.com/nodejs/string_decoder |
+| string-width | 4.2.3 | MIT | sindresorhus/string-width |
+| strip-ansi | 6.0.1 | MIT | chalk/strip-ansi |
 | strip-json-comments | 2.0.1 | MIT | sindresorhus/strip-json-comments |
 | strtok3 | 10.3.5 | MIT | https://github.com/Borewit/strtok3 |
 | tar-fs | 2.1.5 | MIT | https://github.com/mafintosh/tar-fs |
 | tar-stream | 2.2.0 | MIT | https://github.com/mafintosh/tar-stream |
 | thread-stream | 4.2.0 | MIT | https://github.com/mcollina/thread-stream |
+| tinybench | 2.9.0 | MIT | tinylibs/tinybench |
+| tinyexec | 0.3.2 | MIT | https://github.com/tinylibs/tinyexec |
+| tinypool | 1.1.1 | MIT | https://github.com/tinylibs/tinypool |
+| tinyrainbow | 1.2.0 | MIT | https://github.com/tinylibs/tinyrainbow |
 | toad-cache | 3.7.4 | MIT | https://github.com/kibertoad/toad-cache |
 | toidentifier | 1.0.1 | MIT | component/toidentifier |
 | token-types | 6.1.2 | MIT | https://github.com/Borewit/token-types |
-| tslib | 2.8.1 | 0BSD | https://github.com/Microsoft/tslib |
+| tsx | 4.23.13 | MIT | privatenumber/tsx |
 | tunnel-agent | 0.6.0 | Apache-2.0 | https://github.com/mikeal/tunnel-agent |
+| typescript | 5.9.3 | Apache-2.0 | https://github.com/microsoft/TypeScript |
 | uint8array-extras | 1.6.0 | MIT | sindresorhus/uint8array-extras |
-| undici-types | 6.21.0 | MIT | https://github.com/nodejs/undici |
+| update-browserslist-db | 1.3.3 | MIT | browserslist/update-db |
 | util-deprecate | 1.0.2 | MIT | git://github.com/TooTallNate/util-deprecate |
+| vite | 5.4.21 | MIT | https://github.com/vitejs/vite |
+| vite-node | 2.1.9 | MIT | https://github.com/vitest-dev/vitest |
+| vitest | 2.1.9 | MIT | https://github.com/vitest-dev/vitest |
+| which-module | 2.0.1 | ISC | https://github.com/nexdrew/which-module |
+| why-is-node-running | 2.3.0 | MIT | https://github.com/mafintosh/why-is-node-running |
 | win-guid | 0.2.1 | MIT | https://github.com/Borewit/win-guid |
+| wrap-ansi | 6.2.0 | MIT | chalk/wrap-ansi |
 | wrappy | 1.0.2 | ISC | https://github.com/npm/wrappy |
 | ws | 8.21.3 | MIT | https://github.com/websockets/ws |
+| y18n | 4.0.3 | ISC | git@github.com:yargs/y18n |
+| yallist | 3.1.1 | ISC | https://github.com/isaacs/yallist |
+| yargs | 15.4.1 | MIT | https://github.com/yargs/yargs |
+| yargs-parser | 18.1.3 | ISC | https://github.com/yargs/yargs-parser |
 | zod | 3.25.76 | MIT | https://github.com/colinhacks/zod |

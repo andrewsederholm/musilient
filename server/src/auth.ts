@@ -8,6 +8,7 @@ import { z } from 'zod';
 import type { DB } from './db.js';
 import { token as newToken, userId } from './ids.js';
 import { config } from './config.js';
+import { hashRecovery, looksLikeRecovery, newRecoveryCodes, newSecret, otpauthUri, verifyCode } from './totp.js';
 
 export type User = { id: string; name: string; display_name?: string | null; role: 'admin' | 'user'; must_change_pw: number; tokenKind?: string };
 declare module 'fastify' { interface FastifyRequest { user?: User; tokenId?: string } }
@@ -57,6 +58,15 @@ const SPEAKER_SCOPE = /^\/api\/(stream|image|art)\//;
 
 export const publicUser = (u: User) => ({ id: u.id, name: u.name, displayName: u.display_name || null, role: u.role, mustChangePassword: !!u.must_change_pw });
 
+// Two-step sign-in off: from Settings, or by the server-side reset
+// (reset-2fa.ts) when the authenticator and the recovery codes are gone.
+export function turnOffTwoFactor(db: DB, uid: string) {
+  db.transaction(() => {
+    db.prepare('UPDATE users SET totp_secret = NULL, totp_pending = NULL, totp_step = NULL WHERE id = ?').run(uid);
+    db.prepare('DELETE FROM recovery_codes WHERE user_id = ?').run(uid);
+  })();
+}
+
 export function registerAuth(app: FastifyInstance, db: DB) {
   // Every request: resolve the token if there is one.
   app.addHook('onRequest', async (req) => {
@@ -84,7 +94,7 @@ export function registerAuth(app: FastifyInstance, db: DB) {
     if (req.user.role !== 'admin') return reply.code(403).send({ error: 'admin only' });
   });
 
-  const Login = z.object({ username: z.string().min(1).max(64), password: z.string().min(1).max(256), device: z.string().max(80).default('web'), kind: z.enum(['web', 'desktop', 'phone', 'service']).default('web') });
+  const Login = z.object({ username: z.string().min(1).max(64), password: z.string().min(1).max(256), device: z.string().max(80).default('web'), kind: z.enum(['web', 'desktop', 'phone', 'service']).default('web'), code: z.string().max(40).optional() });
   // Besides the per-address limit (which a forged X-Forwarded-For can dodge
   // when no proxy fronts the server): wrong passwords per account, per minute.
   const misses = new Map<string, number[]>();
@@ -95,14 +105,94 @@ export function registerAuth(app: FastifyInstance, db: DB) {
     if (!body.success) return reply.code(400).send({ error: 'bad request', issues: body.error.issues });
     const name = body.data.username.toLowerCase();
     if (tooMany(name)) return reply.code(429).send({ error: 'too many attempts, try again in a minute' });
-    const u = db.prepare('SELECT id, name, display_name, role, must_change_pw, pass_hash FROM users WHERE name = ?').get(body.data.username) as (User & { pass_hash: string }) | undefined;
+    const u = db.prepare('SELECT id, name, display_name, role, must_change_pw, pass_hash, totp_secret FROM users WHERE name = ?').get(body.data.username) as (User & { pass_hash: string; totp_secret: string | null }) | undefined;
     if (!(await argon2.verify(u ? u.pass_hash : await DUMMY_HASH, body.data.password)) || !u) { miss(name); return reply.code(401).send({ error: 'wrong username or password' }); }
+    // Two-step sign-in: the right password alone is not enough. Clients
+    // without a code field (the phone apps, Home Assistant) stop here.
+    if (u.totp_secret) {
+      if (!body.data.code) return reply.code(401).send({ error: 'enter the code from your authenticator app', twoFactor: true });
+      if (!secondStep(u.id, u.totp_secret, body.data.code)) { miss(name); return reply.code(401).send({ error: 'wrong code', twoFactor: true }); }
+    }
     misses.delete(name);
     const t = newToken();
     db.prepare('INSERT INTO tokens (token, user_id, device, kind, created, last_seen) VALUES (?, ?, ?, ?, ?, ?)').run(t, u.id, body.data.device, body.data.kind, Date.now(), Date.now());
     db.prepare('UPDATE users SET last_seen = ? WHERE id = ?').run(Date.now(), u.id);
     return { token: t, user: publicUser(u) };
   });
+  // An authenticator code (each works once) or an unused recovery code (used up here).
+  function secondStep(uid: string, secret: string, code: string): boolean {
+    if (looksLikeRecovery(code)) return db.prepare('DELETE FROM recovery_codes WHERE user_id = ? AND hash = ?').run(uid, hashRecovery(code)).changes === 1;
+    const last = (db.prepare('SELECT totp_step FROM users WHERE id = ?').get(uid) as any)?.totp_step ?? -1;
+    const step = verifyCode(secret, code, last);
+    if (step === null) return false;
+    // Two sign-ins racing with the same code: only one moves the step on.
+    return db.prepare('UPDATE users SET totp_step = ? WHERE id = ? AND (totp_step IS NULL OR totp_step < ?)').run(step, uid, step).changes === 1;
+  }
+  const freshRecovery = (uid: string) => {
+    const codes = newRecoveryCodes();
+    db.transaction(() => {
+      db.prepare('DELETE FROM recovery_codes WHERE user_id = ?').run(uid);
+      for (const c of codes) db.prepare('INSERT INTO recovery_codes (user_id, hash) VALUES (?, ?)').run(uid, hashRecovery(c));
+    })();
+    return codes;
+  };
+  const passwordOk = async (uid: string, password: unknown) => {
+    const row = db.prepare('SELECT pass_hash FROM users WHERE id = ?').get(uid) as any;
+    return typeof password === 'string' && !!password && !!row && (await argon2.verify(row.pass_hash, password));
+  };
+  // Settings › Two-step sign-in. Turning it on, off, or making new recovery
+  // codes asks for the password again (and, once on, a code): a session left
+  // open on someone else's screen must not be able to change it. A wrong one
+  // is 403, not 401: to the web app a 401 means the session is gone.
+  const limited = { preHandler: (app as any).requireUser, config: { rateLimit: { max: config.loginRateMax, timeWindow: '1 minute' } } };
+  const twoFactorStatus = (uid: string) => {
+    const r = db.prepare('SELECT totp_secret, oidc_sub FROM users WHERE id = ?').get(uid) as any;
+    const left = (db.prepare('SELECT COUNT(*) n FROM recovery_codes WHERE user_id = ?').get(uid) as any).n as number;
+    return { enabled: !!r?.totp_secret, recoveryLeft: r?.totp_secret ? left : 0, sso: !!r?.oidc_sub };
+  };
+  app.get('/api/auth/2fa', { preHandler: (app as any).requireUser }, async (req) => twoFactorStatus(req.user!.id));
+  const Setup = z.object({ password: z.string().min(1).max(256) });
+  app.post('/api/auth/2fa/setup', limited, async (req, reply) => {
+    const body = Setup.safeParse(req.body);
+    if (!body.success) return reply.code(400).send({ error: 'enter your password' });
+    if (twoFactorStatus(req.user!.id).enabled) return reply.code(409).send({ error: 'two-step sign-in is already on' });
+    if (!(await passwordOk(req.user!.id, body.data.password))) return reply.code(403).send({ error: 'wrong password' });
+    const secret = newSecret();
+    db.prepare('UPDATE users SET totp_pending = ? WHERE id = ?').run(secret, req.user!.id);
+    return { secret, uri: otpauthUri(secret, req.user!.name) };
+  });
+  const Code = z.object({ code: z.string().min(1).max(40) });
+  app.post('/api/auth/2fa/enable', limited, async (req, reply) => {
+    const body = Code.safeParse(req.body);
+    if (!body.success) return reply.code(400).send({ error: 'enter the code from your authenticator app' });
+    const r = db.prepare('SELECT totp_secret, totp_pending FROM users WHERE id = ?').get(req.user!.id) as any;
+    if (r.totp_secret) return reply.code(409).send({ error: 'two-step sign-in is already on' });
+    if (!r.totp_pending) return reply.code(400).send({ error: 'start the setup again' });
+    const step = verifyCode(r.totp_pending, body.data.code);
+    if (step === null) return reply.code(403).send({ error: 'wrong code. Check the time on your phone and try the newest code' });
+    db.prepare('UPDATE users SET totp_secret = totp_pending, totp_pending = NULL, totp_step = ? WHERE id = ?').run(step, req.user!.id);
+    return { ok: true, recoveryCodes: freshRecovery(req.user!.id) };
+  });
+  const Confirm = z.object({ password: z.string().min(1).max(256), code: z.string().min(1).max(40) });
+  const confirmed = async (req: FastifyRequest, reply: FastifyReply) => {
+    const body = Confirm.safeParse(req.body);
+    if (!body.success) { reply.code(400).send({ error: 'enter your password and a code' }); return false; }
+    const r = db.prepare('SELECT totp_secret FROM users WHERE id = ?').get(req.user!.id) as any;
+    if (!r.totp_secret) { reply.code(409).send({ error: 'two-step sign-in is off' }); return false; }
+    if (!(await passwordOk(req.user!.id, body.data.password))) { reply.code(403).send({ error: 'wrong password' }); return false; }
+    if (!secondStep(req.user!.id, r.totp_secret, body.data.code)) { reply.code(403).send({ error: 'wrong code' }); return false; }
+    return true;
+  };
+  app.post('/api/auth/2fa/recovery', limited, async (req, reply) => {
+    if (!(await confirmed(req, reply))) return reply;
+    return { ok: true, recoveryCodes: freshRecovery(req.user!.id) };
+  });
+  app.post('/api/auth/2fa/disable', limited, async (req, reply) => {
+    if (!(await confirmed(req, reply))) return reply;
+    turnOffTwoFactor(db, req.user!.id);
+    return { ok: true };
+  });
+
   app.post('/api/auth/logout', { preHandler: (app as any).requireUser }, async (req) => { db.prepare('DELETE FROM tokens WHERE token = ?').run(req.tokenId); revoke([req.tokenId!]); return { ok: true }; });
   app.get('/api/auth/me', { preHandler: (app as any).requireUser }, async (req) => publicUser(req.user!));
 

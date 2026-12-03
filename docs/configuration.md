@@ -68,3 +68,24 @@ Addresses (`PUBLIC_URL`, `LIDARR_URL`, `SLSKD_URL`, `SOULARR_URL`, `BRAIN_URL`):
 | `DOWNLOADS_INDEXER_FALLBACK` | `1` | Watch downloads searches Lidarr's own indexers once before giving up on an album Soulseek never found (`0` = Soulseek only) |
 | `ALIGN_MODEL` | `turbo` | Whisper model that lines lyrics up (gpu image) |
 | `ALIGN_PYTHON` / `ALIGN_SCRIPT` | gpu image paths | Where the aligner lives, if you run it outside the gpu image |
+
+## Two-step sign-in
+
+Accounts that sign in with a password can turn on two-step sign-in in
+**Settings › Two-step sign-in**: after the password, the web app asks for a
+6-digit code from an authenticator app (Bitwarden, 1Password, Google
+Authenticator…). Setup shows a QR code and the setup key to copy, then ten
+one-time recovery codes; keep those somewhere safe. Accounts that only use
+single sign-on get their second step from the provider instead.
+
+While it is on, the phone apps and Home Assistant can't sign in to that
+account with a password (they have no code step yet). Devices already
+signed in stay signed in.
+
+Lost the authenticator and the recovery codes? Turn it off from the server;
+the password stays as it was:
+
+```sh
+docker exec musilient node server/dist/reset-2fa.js <username>
+```
+

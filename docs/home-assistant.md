@@ -76,6 +76,10 @@ Home Assistant signs in once and keeps only a sign-in token, never your
 password. In the Musilient app the token shows up as **Home Assistant** under
 your signed-in devices, where you can revoke it at any time.
 
+An account with two-step sign-in on can't be added this way (Home Assistant
+has no code step yet). Add the integration before turning it on, or use
+another account; a token Home Assistant already has keeps working.
+
 Signed in as an admin, every account gets its own player, named
 `media_player.musilient_<profile name>`, and every speaker gets
 `media_player.<speaker>_musilient`. Home Assistant asks Musilient for a sign-in

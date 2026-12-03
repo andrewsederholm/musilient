@@ -141,9 +141,10 @@ export class Musilient {
           // for every screen, not "503: offline".
           if (res.headers.get('X-Musilient-Offline')) throw Object.assign(new Error(t('Not available offline')), { status: 503, offline: true });
           const body = await res.text().catch(() => '');
-          let msg = body; try { msg = JSON.parse(body).error || body; } catch { /* plain */ }
+          let msg = body, parsed = null; try { parsed = JSON.parse(body); msg = parsed.error || body; } catch { /* plain */ }
           const err = new Error(`${res.status}${msg ? `: ${String(msg).slice(0, 180)}` : ''}`);
           err.status = res.status;
+          err.body = parsed; // e.g. { twoFactor: true } from a sign-in that needs a code
           if (res.status >= 500 && attempt < retries) throw Object.assign(err, { retry: true });
           throw err;
         }
@@ -177,11 +178,13 @@ export class Musilient {
     return client;
   }
 
-  static async login(baseUrl, username, password) {
+  // `code`: the authenticator or recovery code, for an account with two-step
+  // sign-in (the server answers 401 with { twoFactor: true } until it has one).
+  static async login(baseUrl, username, password, code) {
     const client = new Musilient({ baseUrl: baseUrl.trim() });
     const data = await client._fetch('/api/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ username, password, device: clientIdentity().name, kind: clientIdentity().kind, deviceId: deviceId() }),
+      body: JSON.stringify({ username, password, device: clientIdentity().name, kind: clientIdentity().kind, deviceId: deviceId(), ...(code ? { code } : {}) }),
     });
     client.token = data.token;
     client.userId = data.user.id;
@@ -686,6 +689,12 @@ export class Musilient {
   // Returns { password }: the temporary one, shown once; they choose their own at next sign-in.
   resetPassword(userId) { return this._fetch(`/api/users/${userId}/password`, { method: 'POST', body: '{}' }); }
   createInvite() { return this._fetch('/api/invites', { method: 'POST', body: '{}' }); }
+  // Two-step sign-in (server/src/auth.ts, totp.ts).
+  twoFactorStatus() { return this._fetch('/api/auth/2fa'); }
+  twoFactorSetup(password) { return this._fetch('/api/auth/2fa/setup', { method: 'POST', body: JSON.stringify({ password }) }); }
+  twoFactorEnable(code) { return this._fetch('/api/auth/2fa/enable', { method: 'POST', body: JSON.stringify({ code }) }); }
+  twoFactorRecovery(password, code) { return this._fetch('/api/auth/2fa/recovery', { method: 'POST', body: JSON.stringify({ password, code }) }); }
+  twoFactorDisable(password, code) { return this._fetch('/api/auth/2fa/disable', { method: 'POST', body: JSON.stringify({ password, code }) }); }
   changePassword(current, password) { return this._fetch('/api/auth/password', { method: 'POST', body: JSON.stringify({ current, password }) }); }
   devices() { return this._fetch('/api/auth/devices'); }
 }

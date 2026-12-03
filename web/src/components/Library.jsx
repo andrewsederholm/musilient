@@ -14,6 +14,7 @@ import Home, { topSongsSub, rankTopArtists, mixSub, inkOn } from './Home.jsx';
 import History from './History.jsx';
 import Downloads from './Downloads.jsx';
 import { AdminSettings } from './AdminSettings.jsx';
+import { TwoFactor } from './TwoFactor.jsx';
 import About from './About.jsx';
 import { LogsDialog } from './Logs.jsx';
 import SpotifyImport from './SpotifyImport.jsx';
@@ -879,6 +880,7 @@ export default function Library({
               <span className="setrow-text"><b>{t('Reset to default')}</b></span>
             </button>
             <p className="settings-caption">{t('Saved to your account and applied to every Musilient you have open.')}</p>
+            <TwoFactor jf={jf} notify={notify} />
             {me?.Policy?.IsAdministrator && <AdminSettings jf={jf} me={me} notify={notify} phone />}
 
             {SHELL_SERVERS && (<>
@@ -937,6 +939,8 @@ export default function Library({
                 </div>
               </div>
             </section>
+
+            <TwoFactor jf={jf} notify={notify} />
 
             <section className="settings-section">
               <h2>{t('Playback')}</h2>

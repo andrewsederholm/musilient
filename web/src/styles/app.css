@@ -1865,3 +1865,18 @@ button:disabled { cursor: default; }
 }
 /* Smart shuffle's picks in the queue (usePlayer blendSmart). */
 .qrow-rec { color: var(--accent-ink); margin-right: 5px; vertical-align: -1px; flex: none; }
+
+/* Settings › Two-step sign-in (TwoFactor.jsx) */
+.twofactor .settings-hint { max-width: 640px; }
+.twofactor-form { display: grid; gap: 10px; justify-items: start; }
+.twofactor-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.twofactor-form .twofactor-actions { margin-top: 4px; }
+.twofactor .btn-secondary { padding: 6px 14px; font-size: 13px; text-decoration: none; color: var(--fg); }
+.twofactor .settings-input { min-width: 0; width: min(320px, 100%); }
+.twofactor-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .1em; }
+.twofactor-setup { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; margin: 6px 0; }
+.twofactor-qr { background: #fff; border-radius: 8px; padding: 8px; width: 180px; height: 180px; image-rendering: pixelated; }
+.twofactor-key { display: grid; gap: 6px; }
+.twofactor-key code, .twofactor-codes code { font: 15px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--fg); user-select: all; overflow-wrap: anywhere; }
+.twofactor-codes { display: grid; grid-template-columns: repeat(2, max-content); gap: 6px 28px; margin: 4px 0; padding-left: 22px; color: var(--fg-dim); }
+@media (max-width: 480px) { .twofactor-codes { grid-template-columns: max-content; } }

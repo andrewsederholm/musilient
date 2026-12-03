@@ -360,6 +360,18 @@ export const MIGRATIONS: string[] = [
   `
   ALTER TABLE users ADD COLUMN display_name TEXT;
   `,
+  // 41: two-step sign-in for password accounts (totp.ts): the authenticator
+  // secret once on, the one waiting to be confirmed during setup, the last
+  // time step used (a code works once), and the one-time recovery codes.
+  `
+  ALTER TABLE users ADD COLUMN totp_secret TEXT;
+  ALTER TABLE users ADD COLUMN totp_pending TEXT;
+  ALTER TABLE users ADD COLUMN totp_step INTEGER;
+  CREATE TABLE recovery_codes (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, hash TEXT NOT NULL,
+    PRIMARY KEY (user_id, hash)
+  );
+  `,
 ];
 
 export type DB = Database.Database;

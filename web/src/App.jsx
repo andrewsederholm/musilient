@@ -104,6 +104,9 @@ function Login({ onConnected }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(null);
   const [needPw, setNeedPw] = useState(null); // the client whose first password must still be chosen
+  // Two-step sign-in: the password was right, now the authenticator code.
+  const [needCode, setNeedCode] = useState(false);
+  const [code, setCode] = useState('');
   // An invite link (/?invite=code) makes this the sign-up form.
   const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
   const invite = params.get('invite');
@@ -148,18 +151,39 @@ function Login({ onConnected }) {
         if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || `${r.status}`);
         window.history.replaceState(null, '', window.location.pathname);
       }
-      const jf = await Musilient.login(server, username.trim(), password);
+      const jf = await Musilient.login(server, username.trim(), password, needCode ? code.trim() : undefined);
       persistSession({ baseUrl: jf.baseUrl, token: jf.token, userId: jf.userId });
       // The first admin login (admin / admin) may do nothing else until a new
       // password is chosen: the server refuses every other request. Ask here.
       if (jf.user?.mustChangePassword) { setNeedPw(jf); return; }
       onConnected(jf);
     } catch (e2) {
+      if (e2.body?.twoFactor && !needCode) { setNeedCode(true); setCode(''); return; }
+      if (e2.body?.twoFactor) setCode('');
       setErr(e2.message);
     } finally {
       setBusy(false);
     }
   };
+  const backToPassword = () => { setNeedCode(false); setCode(''); setPassword(''); setErr(null); };
+
+  if (needCode) return (
+    <div className="login">
+      <form onSubmit={submit}>
+        <div className="login-mark" aria-hidden="true"><LogoMark size={56} /></div>
+        <h1>{t('Two-step sign-in')}</h1>
+        <p className="login-sub">{t('Enter the 6-digit code from your authenticator app for {name}.', { name: username.trim() })}</p>
+        <label>
+          {t('Code')}
+          <input value={code} onChange={(e) => setCode(e.target.value)} autoFocus inputMode="text" autoComplete="one-time-code" spellCheck="false" autoCapitalize="none" autoCorrect="off" placeholder="123456" maxLength={40} />
+          <span className="login-hint">{t('Lost your phone? A recovery code works here too, once each.')}</span>
+        </label>
+        {err && <div className="banner error" style={{ margin: 0 }}>{err}</div>}
+        <button className="primary" disabled={busy || !code.trim()}>{busy ? t('Checking…') : t('Verify')}</button>
+        <button type="button" className="linkbtn" onClick={backToPassword}>{t('Back')}</button>
+      </form>
+    </div>
+  );
 
   return (
     <div className="login">
