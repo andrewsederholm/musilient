@@ -1,4 +1,5 @@
 import LyricSyncStatus from './components/LyricSyncStatus.jsx';
+import LogoMark from './components/LogoMark.jsx';
 import { clientIdentity } from './api/deviceName.js';
 import { resumeLyricJobs, useLyricJobs } from './api/lyricsync.js';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -88,6 +89,14 @@ async function findServer(typed) {
   return tries[ok.indexOf(true)];
 }
 
+// Why single sign-on sent the browser back without signing in (oidc.ts ?oidc_error=).
+const SSO_ERRORS = {
+  pending: 'Your account is waiting for approval. You can sign in once you have been let in.',
+  expired: 'That sign-in took too long. Please try again.',
+  unavailable: 'The sign-in service didn’t answer. Try again in a minute.',
+  failed: 'Signing in didn’t work. Try again, or log in with your password.',
+};
+
 function Login({ onConnected }) {
   const [baseUrl, setBaseUrl] = useState(DEFAULT_SERVER);
   const [username, setUsername] = useState('');
@@ -96,9 +105,28 @@ function Login({ onConnected }) {
   const [err, setErr] = useState(null);
   const [needPw, setNeedPw] = useState(null); // the client whose first password must still be chosen
   // An invite link (/?invite=code) makes this the sign-up form.
-  const invite = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('invite') : null;
+  const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
+  const invite = params.get('invite');
+  // Back from single sign-on (server/src/oidc.ts): a one-time code to trade
+  // for a token, or why it did not work.
+  const ssoCode = params.get('oidc');
+  const ssoError = params.get('oidc_error');
+  const [sso, setSso] = useState(null); // { enabled, label } from the server
+  const [ssoBusy, setSsoBusy] = useState(!!ssoCode);
   // A demo server signs the visitor in as a guest; the form shows only when it is not one.
-  const [tryingDemo, setTryingDemo] = useState(!invite && !IS_DESKTOP);
+  const [tryingDemo, setTryingDemo] = useState(!invite && !ssoCode && !IS_DESKTOP);
+  useEffect(() => {
+    if (IS_DESKTOP) return; // the desktop app signs in with a password (single sign-on there comes with our own app builds)
+    Musilient.oidcInfo(DEFAULT_SERVER).then(setSso);
+  }, []);
+  useEffect(() => {
+    if (!ssoCode && !ssoError) return;
+    window.history.replaceState(null, '', window.location.pathname);
+    if (ssoError) { setErr(SSO_ERRORS[ssoError] ? t(SSO_ERRORS[ssoError]) : t(SSO_ERRORS.failed)); return; }
+    Musilient.oidcFinish(DEFAULT_SERVER, ssoCode)
+      .then((jf) => { persistSession({ baseUrl: jf.baseUrl, token: jf.token, userId: jf.userId }); onConnected(jf); })
+      .catch((e) => { setErr(e.message); setSsoBusy(false); });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!tryingDemo) return;
     Musilient.demo(DEFAULT_SERVER)
@@ -106,6 +134,7 @@ function Login({ onConnected }) {
       .catch(() => setTryingDemo(false));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   if (tryingDemo) return <div className="boot">{t('Starting Musilient...')}</div>;
+  if (ssoBusy) return <div className="boot">{t('Signing you in…')}</div>;
   if (needPw) return <ChangePassword jf={needPw} onDone={() => onConnected(needPw)} />;
 
   const submit = async (e) => {
@@ -135,9 +164,7 @@ function Login({ onConnected }) {
   return (
     <div className="login">
       <form onSubmit={submit}>
-        <div className="login-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="40" height="40" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.6 14.4a.62.62 0 0 1-.86.2c-2.35-1.43-5.3-1.76-8.78-.96a.62.62 0 1 1-.28-1.22c3.8-.87 7.07-.5 9.7 1.12.3.18.4.57.22.86zm1.23-2.73a.78.78 0 0 1-1.07.26c-2.69-1.65-6.79-2.13-9.97-1.17a.78.78 0 1 1-.45-1.5c3.64-1.1 8.16-.57 11.24 1.33.37.23.48.71.25 1.08zm.1-2.85C14.7 9.16 9.4 8.98 6.32 9.92a.94.94 0 1 1-.55-1.8c3.54-1.07 9.41-.87 13.13 1.34a.94.94 0 0 1-.96 1.62z" /></svg>
-        </div>
+        <div className="login-mark" aria-hidden="true"><LogoMark size={56} /></div>
         <h1>Musilient</h1>
         <p className="login-sub">{t('Your library, on any speaker in the house.')}</p>
         {IS_DESKTOP && (
@@ -160,6 +187,11 @@ function Login({ onConnected }) {
         <button className="primary" disabled={busy || !username}>
           {busy ? (invite ? t('Creating account…') : t('Logging in…')) : invite ? t('Create account') : t('Log in')}
         </button>
+        {sso?.enabled && !invite && (
+          <button type="button" className="login-sso" onClick={() => { window.location.href = Musilient.oidcStartUrl(DEFAULT_SERVER); }}>
+            {sso.label || t('Sign in with Authentik')}
+          </button>
+        )}
         {IS_DESKTOP && (
           <p className="login-hint">
             {t('Default is the public address, which works at home and away. Speakers fetch audio themselves, so whatever you enter must be reachable from them too.')}

@@ -347,6 +347,14 @@ export const MIGRATIONS: string[] = [
     ref TEXT PRIMARY KEY, name TEXT, added INTEGER NOT NULL, pulled INTEGER, songs INTEGER, error TEXT
   );
   `,
+  // 39: single sign-on (oidc.ts): the account's email (links a first sign-on
+  // to an existing account) and the provider's id for the person once linked.
+  `
+  ALTER TABLE users ADD COLUMN email TEXT;
+  ALTER TABLE users ADD COLUMN oidc_sub TEXT;
+  CREATE UNIQUE INDEX users_oidc_sub ON users(oidc_sub) WHERE oidc_sub IS NOT NULL;
+  CREATE INDEX users_email ON users(email COLLATE NOCASE);
+  `,
 ];
 
 export type DB = Database.Database;

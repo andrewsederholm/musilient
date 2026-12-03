@@ -62,6 +62,22 @@ export const config = {
   publicUrl: serviceUrl(env('PUBLIC_URL', '')),
   adminUser: env('ADMIN_USER', 'admin'),
   adminPass: env('ADMIN_PASS', 'admin'),
+  // The first admin's email (ADMIN_USER). Set, it is written to that account
+  // at start, so its owner's first single sign-on links to it (oidc.ts).
+  adminEmail: env('ADMIN_EMAIL', '').trim().toLowerCase(),
+  // Single sign-on (OpenID Connect, e.g. Authentik; oidc.ts). On when the
+  // issuer, client id and secret are all set. The redirect URI to register
+  // at the provider is <PUBLIC_URL>/api/auth/oidc/callback.
+  oidc: {
+    issuer: env('OIDC_ISSUER', '').trim(),
+    clientId: env('OIDC_CLIENT_ID', '').trim(),
+    clientSecret: env('OIDC_CLIENT_SECRET', '').trim(),
+    buttonLabel: env('OIDC_BUTTON_LABEL', 'Sign in with Authentik'),
+    // Only members of this group get in ('' = anyone the provider signs in).
+    userGroup: env('OIDC_USER_GROUP', 'musilient-users').trim(),
+    // Members of this group are made admins ('' = none). Never demotes.
+    adminGroup: env('OIDC_ADMIN_GROUP', 'musilient-admins').trim(),
+  },
   logLevel: env('LOG_LEVEL', 'info'),
   loginRateMax: Number(env('LOGIN_RATE_MAX', '10')), // per IP per minute; raised for the E2E suite
   rateMax: Number(env('RATE_MAX', '600')), // all requests, per IP per minute; raised for the E2E suite (one IP plays every device)

@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { config } from './config.js';
 import { openDb, type DB } from './db.js';
 import { ensureAdmin, registerAuth } from './auth.js';
+import { registerOidc, seedAdminEmail, type OidcOptions } from './oidc.js';
 import { registerLibrary } from './library.js';
 import { registerRadio } from './radio.js';
 import { registerStream } from './stream.js';
@@ -47,7 +48,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 // server/dist/app.js or server/src/app.ts -> repo root
 export const repoRoot = path.resolve(here, '..', '..');
 
-export type BuildOptions = { dataDir?: string; cacheDir?: string; musicDir?: string; db?: DB; speakers?: boolean; demo?: boolean };
+export type BuildOptions = { dataDir?: string; cacheDir?: string; musicDir?: string; db?: DB; speakers?: boolean; demo?: boolean; oidc?: Partial<OidcOptions> };
 
 // Tokens ride in URLs (?token=, ?api_key=, ?key= — media elements cannot send
 // headers), so mask their values before a request line reaches the log.
@@ -73,6 +74,7 @@ export async function buildServer(opts: BuildOptions = {}) {
   const cacheDir = opts.cacheDir ?? (opts.dataDir ? opts.dataDir : config.cacheDir);
   const db = opts.db ?? openDb(dataDir);
   await ensureAdmin(db, config.adminUser, config.adminPass);
+  seedAdminEmail(db, config.adminUser, config.adminEmail);
   app.decorate('db', db);
   app.addHook('onClose', async () => { if (!opts.db) db.close(); });
   // CORS wide open is acceptable here: auth is bearer tokens the browser only
@@ -103,6 +105,7 @@ export async function buildServer(opts: BuildOptions = {}) {
 
   const musicDir = opts.musicDir ?? config.musicDir;
   registerAuth(app, db);
+  registerOidc(app, db, { ...config.oidc, publicUrl: config.publicUrl, rateMax: config.loginRateMax, ...opts.oidc });
   registerDemo(app, db, { enabled: opts.demo ?? config.demo, template: config.adminUser });
   registerLibrary(app, db, cacheDir);
   registerRadio(app, db);

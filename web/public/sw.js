@@ -289,7 +289,10 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') { if (/\/api\//.test(req.url) && !NOT_WRITES.test(new URL(req.url).pathname)) lastWrite = Date.now(); return; }
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (req.mode === 'navigate') {
+  // A page load of an /api/ address is the server's, never the kept app: the
+  // single sign-on round trip (/api/auth/oidc/start, and the provider sending
+  // the browser back to /api/auth/oidc/callback) must reach the server.
+  if (req.mode === 'navigate' && !url.pathname.startsWith('/api/')) {
     // The server down (a 5xx from the proxy) counts as unreachable too.
     const app = async () => (await caches.match(INDEX, { cacheName: SHELL })) || Response.error();
     // The server down (a 5xx) or a captive portal's page in place of the

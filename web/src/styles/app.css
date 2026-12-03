@@ -770,6 +770,12 @@ input[type="range"]:disabled { opacity: .4; }
 }
 .primary:hover:not(:disabled) { background: var(--accent-hover); transform: scale(1.02); }
 .primary:disabled { opacity: .3; cursor: not-allowed; }
+/* Single sign-on (oidc.ts): Spotify's outlined secondary button, under "Log in". */
+.login-sso {
+  background: transparent; color: var(--fg); font-weight: 700; border-radius: 9999px; border: 1px solid var(--fg-dim);
+  padding: 13px 18px; font-size: 14px; font-family: inherit; cursor: pointer; transition: border-color .15s var(--ease), transform .15s var(--ease);
+}
+.login-sso:hover { border-color: var(--fg); transform: scale(1.02); }
 
 
 

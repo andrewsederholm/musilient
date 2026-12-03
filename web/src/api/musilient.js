@@ -189,6 +189,26 @@ export class Musilient {
     return client;
   }
 
+  // Single sign-on (server/src/oidc.ts): whether the server offers it, and
+  // the trade of the one-time code the server sent the browser back with for
+  // an ordinary token.
+  static async oidcInfo(baseUrl) {
+    try { return (await new Musilient({ baseUrl: baseUrl.trim() })._fetch('/api/auth/oidc', { timeoutMs: 6000 })) || { enabled: false }; } catch { return { enabled: false }; }
+  }
+  static oidcStartUrl(baseUrl) {
+    const id = clientIdentity();
+    const q = new URLSearchParams({ device: id.name, kind: ['web', 'desktop', 'phone'].includes(id.kind) ? id.kind : 'web' });
+    return `${baseUrl.trim().replace(/\/+$/, '')}/api/auth/oidc/start?${q}`;
+  }
+  static async oidcFinish(baseUrl, code) {
+    const client = new Musilient({ baseUrl: baseUrl.trim() });
+    const data = await client._fetch('/api/auth/oidc/finish', { method: 'POST', body: JSON.stringify({ code }) });
+    client.token = data.token;
+    client.userId = data.user.id;
+    client.user = data.user;
+    return client;
+  }
+
   // The token dies on the server too, not only on this device. Best effort: offline it stays until it is revoked in Settings.
   logout() { return this._fetch('/api/auth/logout', { method: 'POST' }); }
 
