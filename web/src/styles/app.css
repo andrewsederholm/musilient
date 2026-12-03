@@ -776,6 +776,10 @@ input[type="range"]:disabled { opacity: .4; }
   padding: 13px 18px; font-size: 14px; font-family: inherit; cursor: pointer; transition: border-color .15s var(--ease), transform .15s var(--ease);
 }
 .login-sso:hover { border-color: var(--fg); transform: scale(1.02); }
+/* "Log in" uses SederholmCloud's logo blue (sederholmcloud.net), with black text (the user's choice). */
+.login { --login-btn: #1067ac; --login-btn-hover: #1a78c2; }
+.login .primary, .login .primary:disabled { background: var(--login-btn); color: #000; }
+.login .primary:hover:not(:disabled) { background: var(--login-btn-hover); }
 
 
 
@@ -1419,8 +1423,8 @@ button:disabled { cursor: default; }
   .login label { font-size: 14px; color: var(--fg); gap: 8px; }
   .login input { background: var(--page); border: 1px solid #727272; border-radius: 4px; padding: 14px; font-size: 16px; color: var(--fg); }
   .login input:focus { border-color: var(--fg); }
-  .login .primary { background: var(--accent); color: var(--on-accent); border-radius: 500px; min-height: 48px; font-size: 16px; font-weight: 700; margin-top: 8px; }
-  .login .primary:disabled { opacity: .3; background: var(--accent); color: var(--on-accent); }
+  .login .primary { background: var(--login-btn); color: #000; border-radius: 500px; min-height: 48px; font-size: 16px; font-weight: 700; margin-top: 8px; }
+  .login .primary:disabled { opacity: .3; background: var(--login-btn); color: #000; }
   .login h1 { color: var(--fg); }
   .login input, .login button { font-family: inherit; }
   .login input:focus { outline: none; }
