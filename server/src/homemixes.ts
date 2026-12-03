@@ -15,7 +15,8 @@ import { storeArtwork, artDir } from './artwork.js';
 import { albumGenreMap } from './genres.js';
 import { renderDailyMix, renderRadio, renderMixBar, DAILY_COLORS, STATION_COLORS, MIXBAR_COLORS } from './typecover.js';
 
-const COVER_VERSION = 1;
+// 2: the Musilient mark replaced the Slopify one (#15), so every cover is drawn again.
+const COVER_VERSION = 2;
 const kvGet = (db: DB, k: string) => (db.prepare('SELECT v FROM kv WHERE k = ?').get(k) as { v: string } | undefined)?.v;
 const kvSet = (db: DB, k: string, v: string) => db.prepare('INSERT OR REPLACE INTO kv (k, v) VALUES (?, ?)').run(k, v);
 

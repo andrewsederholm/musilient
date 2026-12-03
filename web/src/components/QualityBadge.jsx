@@ -47,8 +47,12 @@ export function useQuality(player, jf) {
   return text ? { text, lossless: !!d.lossless } : null;
 }
 
+// Hidden everywhere (#5): the listener doesn't need "MP3 128kbps" under the song.
+// The label logic above stays, so turning it back on is this one switch.
+export const SHOW_QUALITY = false;
+
 export default function QualityBadge({ quality, className = '' }) {
-  if (!quality) return null;
+  if (!SHOW_QUALITY || !quality) return null;
   return (
     <span className={`quality-badge ${quality.lossless ? 'lossless' : ''} ${className}`} title={quality.lossless ? t('Lossless') : t('Compressed')}>
       {quality.text}

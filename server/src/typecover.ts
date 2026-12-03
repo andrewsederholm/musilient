@@ -335,13 +335,9 @@ export const STATION_COLORS = ['#FFDA7E', '#89BCF9', '#95EFB5', '#FF9CA9', '#C9A
 export const MIXBAR_COLORS = ['#F3FD47', '#EEDABE', '#5AA0F6', '#96EEB8', '#FF9CA9', '#C9A8F2'];
 
 // Musilient's mark (web/public/favicon.svg) in one colour, `s` px square.
-function logo(x: number, y: number, s: number, color: string, hole: string) {
-  const k = s / 100;
-  return `<g transform="translate(${x} ${y}) scale(${k})"><path d="M32 36 V26 a18 18 0 0 1 36 0 V36" fill="none" stroke="${color}" stroke-width="8"/>
-    <rect x="6" y="30" width="88" height="66" rx="18" fill="${color}"/>
-    <path d="M24.8 55 Q50 43.45 75.2 55" fill="none" stroke="${hole}" stroke-width="7.56" stroke-linecap="round"/>
-    <path d="M29.34 67.08 Q50 57.6 70.66 67.08" fill="none" stroke="${hole}" stroke-width="6.09" stroke-linecap="round"/>
-    <path d="M33.87 78.63 Q50 71.23 66.13 78.63" fill="none" stroke="${hole}" stroke-width="4.83" stroke-linecap="round"/></g>`;
+function logo(x: number, y: number, s: number, color: string) {
+  const k = s / 1130;
+  return `<g transform="translate(${x} ${y}) scale(${k}) translate(-57 -18)" fill="none" stroke="${color}"><path d="M131.9 793.4A219 219 0 0 1 372.5 479.8" stroke-width="64" stroke-linecap="butt"/><path d="M381.1 506.6A245 245 0 1 1 870.9 506.6" stroke-width="63" stroke-linecap="round"/><path d="M881.5 497.4A222 222 0 0 1 1141.7 727.6" stroke-width="64" stroke-linecap="butt"/><path d="M1130.3 747.7A137 137 0 0 1 980.9 925.7" stroke-width="36" stroke-linecap="round"/><line x1="174" y1="724.5" x2="174" y2="782.5" stroke-width="47" stroke-linecap="round"/><line x1="244" y1="697.5" x2="244" y2="800.5" stroke-width="55" stroke-linecap="round"/><line x1="320" y1="659.5" x2="320" y2="857.5" stroke-width="55" stroke-linecap="round"/><line x1="397" y1="602.5" x2="397" y2="800.5" stroke-width="55" stroke-linecap="round"/><line x1="473" y1="548.5" x2="473" y2="713.5" stroke-width="55" stroke-linecap="round"/><line x1="549" y1="471.5" x2="549" y2="689.5" stroke-width="55" stroke-linecap="round"/><line x1="627" y1="367.5" x2="627" y2="781.5" stroke-width="55" stroke-linecap="round"/><line x1="704" y1="471.5" x2="704" y2="706.5" stroke-width="55" stroke-linecap="round"/><line x1="781" y1="555.5" x2="781" y2="694.5" stroke-width="55" stroke-linecap="round"/><line x1="860" y1="617.5" x2="860" y2="694.5" stroke-width="55" stroke-linecap="round"/><line x1="860" y1="792.5" x2="860" y2="855.5" stroke-width="55" stroke-linecap="round"/><line x1="934" y1="666.5" x2="934" y2="745.5" stroke-width="55" stroke-linecap="round"/><line x1="934" y1="819.5" x2="934" y2="897.5" stroke-width="55" stroke-linecap="round"/><line x1="1007" y1="716.5" x2="1007" y2="855.5" stroke-width="55" stroke-linecap="round"/><line x1="1077" y1="750.5" x2="1077" y2="803.5" stroke-width="47" stroke-linecap="round"/></g>`;
 }
 const square = async (img: Buffer, S: number) => sharp(img, { failOn: 'none' }).rotate().resize(S, S, { fit: 'cover', position: sharp.strategy.attention }).png().toBuffer();
 const svgOf = (S: number, body: string) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}">${body}</svg>`);
@@ -361,7 +357,7 @@ export async function renderDailyMix(photo: Buffer | null, n: number, color: str
     <path d="${line(bold, 'Daily Mix', ls, lx + ls * 0.25, ly + lh * 0.74, -10).d}" fill="#121212"/>
     <rect x="${nx}" y="${ny}" width="${nw + ns * 0.24}" height="${nh}" fill="${color}"/>
     <path d="${line(black, num, ns, nx + ns * 0.12, ny + nh * 0.86, 10).d}" fill="#121212"/>
-    <circle cx="${S * 0.075}" cy="${S * 0.075}" r="${S * 0.04}" fill="${color}"/>${logo(S * 0.05, S * 0.05, S * 0.05, '#121212', color)}`;
+    <circle cx="${S * 0.075}" cy="${S * 0.075}" r="${S * 0.04}" fill="${color}"/>${logo(S * 0.044, S * 0.044, S * 0.062, '#121212')}`;
   return jpeg(base.composite([{ input: svgOf(S, body) }]));
 }
 
@@ -391,7 +387,7 @@ export async function renderRadio(name: string, photos: (Buffer | null)[], color
   layers.push({ input: await circle(photos[0] ?? null, big), left: Math.round(S / 2 - big / 2), top: Math.round(cy - big / 2) });
   const { lines, size: ts } = fit(black, name, S * 0.88, S * 0.15, 1, -25);
   const radio = line(bold, 'RADIO', S * 0.05, 0, 0, 120);
-  layers.push({ input: svgOf(S, `${logo(S * 0.045, S * 0.04, S * 0.065, '#121212', color)}
+  layers.push({ input: svgOf(S, `${logo(S * 0.04, S * 0.032, S * 0.078, '#121212')}
     <path d="${line(bold, 'RADIO', S * 0.05, S * 0.955 - radio.width, S * 0.085, 120).d}" fill="#121212"/>
     <path d="${line(black, lines[0], ts, S * 0.055, S * 0.93, -25).d}" fill="#121212"/>`) });
   return jpeg(sharp({ create: { width: S, height: S, channels: 4, background: color } }).composite(layers));
@@ -407,6 +403,6 @@ export async function renderMixBar(photo: Buffer | null, label: string, color: s
   const body = `<rect x="0" y="${y}" width="${S * 0.04}" height="${h}" fill="${color}"/>
     <rect x="${S * 0.075}" y="${y}" width="${S * 0.925}" height="${h}" fill="${color}"/>
     <path d="${line(bold, lines[0], ts, S * 0.105, y + h * 0.5 + ts * 0.35, -15).d}" fill="#121212"/>
-    <circle cx="${S * 0.075}" cy="${S * 0.075}" r="${S * 0.04}" fill="${color}"/>${logo(S * 0.05, S * 0.05, S * 0.05, '#121212', color)}`;
+    <circle cx="${S * 0.075}" cy="${S * 0.075}" r="${S * 0.04}" fill="${color}"/>${logo(S * 0.044, S * 0.044, S * 0.062, '#121212')}`;
   return jpeg(base.composite([{ input: svgOf(S, body) }]));
 }

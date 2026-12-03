@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The TV home-row banner: the Musilient logo (tools/logo-export.mjs, drawable-nodpi/banner_logo.png)
+     on the app's page colour. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item><shape android:shape="rectangle"><solid android:color="#121212" /><size android:width="320dp" android:height="180dp" /></shape></item>
-    <item android:gravity="center"><shape android:shape="oval"><solid android:color="#1DB954" /><size android:width="84dp" android:height="84dp" /></shape></item>
+    <item android:gravity="center" android:width="132dp" android:height="132dp" android:drawable="@drawable/banner_logo" />
 </layer-list>

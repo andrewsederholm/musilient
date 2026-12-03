@@ -35,7 +35,6 @@ targets:
         INFOPLIST_FILE: Musilient/Resources/Info.plist
         CODE_SIGN_STYLE: Automatic
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: YES
         # CarPlay audio is not granted by Apple yet: simulator builds only. Device builds unchanged.
         CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]: Musilient/Resources/Musilient-Sim.entitlements
   # Home screen widgets. Reads what the app leaves in the shared keychain group.

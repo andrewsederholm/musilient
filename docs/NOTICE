@@ -10,6 +10,12 @@ terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See LICENSE.
 
+The Musilient logo (web/public/favicon.svg and every icon, launch screen and
+cover mark made from it) is Copyright (C) 2026 Andrew Sederholm, all rights
+reserved. It is not covered by the AGPL: a modified version must not use it
+without permission. Slopify's original artwork stays under the AGPL with the
+rest of Slopify.
+
 The Home Assistant integration in custom_components/musilient is licensed
 separately under the Apache License, Version 2.0 (custom_components/musilient/LICENSE).
 

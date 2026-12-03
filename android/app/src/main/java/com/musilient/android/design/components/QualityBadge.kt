@@ -70,8 +70,12 @@ object DeliveredFormat {
  * (11 in the sheet: `small`), line height 14, letter-spacing .02em, one line; `--accent-ink`
  * when lossless, `--fg-dim` otherwise. Nothing when the label is null.
  */
+/** Hidden everywhere (#5, as on the web: QualityBadge.jsx `SHOW_QUALITY`). */
+const val SHOW_QUALITY = false
+
 @Composable
 fun QualityBadge(format: Format?, modifier: Modifier = Modifier, small: Boolean = false) {
+    if (!SHOW_QUALITY) return
     val text = DeliveredFormat.label(format) ?: return
     val theme = LocalTheme.current
     val lossless = format?.lossless == true

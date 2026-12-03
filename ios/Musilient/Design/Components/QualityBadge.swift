@@ -45,8 +45,11 @@ struct QualityBadge: View {
     var small = false
     @Environment(\.theme) private var theme
 
+    /// Hidden everywhere (#5, as on the web: QualityBadge.jsx `SHOW_QUALITY`).
+    static let shown = false
+
     var body: some View {
-        if let text = DeliveredFormat.label(format) {
+        if Self.shown, let text = DeliveredFormat.label(format) {
             let lossless = format?.lossless == true
             Text(text)
                 .font(.system(size: small ? 11 : 12, weight: .medium))
