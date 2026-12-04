@@ -73,3 +73,30 @@ describe('importM3u', () => {
     expect(db.prepare('SELECT COUNT(*) n FROM playlists').get()).toEqual({ n: 1 });
   });
 });
+
+describe('importM3u --folder', () => {
+  it('puts the playlist in Years/2016, making the folders once and reusing them after', async () => {
+    const { db, lists, song } = setup();
+    song('t1', 'B/Band/01 - One.mp3');
+    const a = path.join(lists, 'Top Songs 2016.m3u8'), b = path.join(lists, 'Other 2016.m3u8');
+    fs.writeFileSync(a, '../allmusic/B/Band/01 - One.mp3\n'); fs.writeFileSync(b, '../allmusic/B/Band/01 - One.mp3\n');
+    const ra = await importM3u(db, 'u1', a, { folder: 'Years/2016', idOf: async () => 'x' });
+    const rb = await importM3u(db, 'u1', b, { folder: 'Years/2016', idOf: async () => 'x' });
+    const { readLayout } = await import('./libraryLayout.js');
+    const lay = readLayout(db, 'u1');
+    expect(lay.folders.map((f) => f.name).sort()).toEqual(['2016', 'Years']);
+    const years = lay.folders.find((f) => f.name === 'Years')!, y2016 = lay.folders.find((f) => f.name === '2016')!;
+    expect(lay.order).toEqual([years.id]);
+    expect(years.items).toEqual([y2016.id]);
+    expect(y2016.items).toEqual([rb.playlistId, ra.playlistId]); // newest first, like the app
+  });
+
+  it('refuses deeper than the folder limit without importing anything', async () => {
+    const { db, lists, song } = setup();
+    song('t1', 'B/Band/01 - One.mp3');
+    const a = path.join(lists, 'deep.m3u8'); fs.writeFileSync(a, '../allmusic/B/Band/01 - One.mp3\n');
+    const r = await importM3u(db, 'u1', a, { folder: 'a/b/c/d/e/f', idOf: async () => 'x' });
+    expect(r.refused).toMatch(/levels deep/);
+    expect(db.prepare('SELECT COUNT(*) n FROM playlists').get()).toEqual({ n: 0 });
+  });
+});
