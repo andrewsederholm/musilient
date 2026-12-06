@@ -19,13 +19,42 @@ Everything else can be rebuilt:
   With `SAVE_TO_LIBRARY=1` it also holds found lyrics and artwork, which are
   in the database too.
 
+### Automatic nightly backup
+
+Musilient copies its database every night at 02:30 to `/data/backups`
+(`BACKUP_DIR` to change it) as `musilient-YYYY-MM-DD-HHMM.db.gz` (gzipped) and
+keeps the newest 10. The server keeps running while it copies. Change the time or how
+many it keeps in Settings › admin › Tasks › Back up the database,
+which also has Run now.
+
+That folder sits on the same disk as the database: it saves you from a bad
+import or a broken upgrade, not from losing the disk. Point `BACKUP_DIR` at a
+mount on another machine for that.
+
+To restore one:
+
+```
+docker compose stop musilient
+cd data
+mv musilient.db musilient.db.broken
+rm -f musilient.db-wal musilient.db-shm
+gunzip -c backups/musilient-2026-12-06-0230.db.gz > musilient.db
+cd ..
+docker compose start musilient
+```
+
+The nightly copy is only the database. Profile pictures, imports and found
+artwork live in the rest of `/data`; back that up too with the command below.
+
+### By hand
+
 The database is SQLite in WAL mode, so copy it while the server is stopped
 (a copy taken mid-write can miss the last changes):
 
 ```
 docker compose stop musilient
 tar czf musilient-$(date +%F).tar.gz --exclude=data/heads --exclude=data/transcodes \
-    --exclude=data/songs --exclude=data/models data
+    --exclude=data/songs --exclude=data/models --exclude=data/backups data
 docker compose start musilient
 ```
 

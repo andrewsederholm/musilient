@@ -78,6 +78,9 @@ export const config = {
     // Members of this group are made admins ('' = none). Never demotes.
     adminGroup: env('OIDC_ADMIN_GROUP', 'musilient-admins').trim(),
   },
+  // Nightly database backups (backup.ts): where the copies go. Default
+  // <data>/backups; point it at another disk or a NAS mount to survive losing this one.
+  backupDir: env('BACKUP_DIR', '').trim(),
   logLevel: env('LOG_LEVEL', 'info'),
   loginRateMax: Number(env('LOGIN_RATE_MAX', '10')), // per IP per minute; raised for the E2E suite
   // Built-in fail2ban (#20): this many failed sign-ins from one address within

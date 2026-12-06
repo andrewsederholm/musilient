@@ -34,6 +34,7 @@ import { registerDownloads } from './downloads.js';
 import { lidarrClient, registerLidarrHook } from './lidarr.js';
 import { soularrClient } from './soularr.js';
 import { registerTasks, builtinTasks } from './tasks.js';
+import { backupTask } from './backup.js';
 import { lyricSyncTask, registerLyricSync } from './lyricsync.js';
 import { registerIngest } from './ingest.js';
 import { SongCache } from './songcache.js';
@@ -155,6 +156,7 @@ export async function buildServer(opts: BuildOptions = {}) {
     python: config.align.python, script: config.align.script || path.join(repoRoot, 'aligner', 'align.py'), model: config.align.model,
   }), madeForYouTask(app, db, cacheDir), ...chartTasks(db, cacheDir, { spotify }),
   songFetchTask(db, { app, musicDir, slskdUrl: config.slskdUrl || undefined, slskdKey: config.slskdKey || undefined, downloadsDir: config.slskdDownloadsDir || undefined }),
+  backupTask(db, config.backupDir ? path.resolve(config.backupDir) : path.join(dataDir, 'backups')),
   ...[brainTask(app, db, { cacheDir })].filter((x) => x !== null)]);
   registerLyricSync(app, db, { saveToLibrary: config.saveToLibrary });
 
