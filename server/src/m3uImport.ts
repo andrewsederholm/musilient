@@ -28,7 +28,7 @@ export function parseM3u(text: string, listFile: string): string[] {
     });
 }
 
-export type ImportResult = { playlistId?: string; name: string; added: number; missing: string[]; refused?: string; folder?: string };
+export type ImportResult = { playlistId?: string; name: string; added: number; missing: string[]; refused?: string; folder?: string; replaced?: boolean };
 
 // "Years/2016" -> the folder's id in the account's library, creating any
 // level that is missing (first in its parent, like a folder made in the app).
@@ -57,11 +57,17 @@ function placeFirst(db: DB, userId: string, itemId: string, folder: string | nul
 
 // idOf: audio id of a file (audioContentId in production), used only for
 // entries whose path is not a track.
-export async function importM3u(db: DB, userId: string, listFile: string, opts: { name?: string; folder?: string; dryRun?: boolean; idOf: (file: string) => Promise<string> }): Promise<ImportResult> {
+// replace: the playlist with this name must already exist; its songs become
+// the file's, in the file's order (same playlist id, folder and created date;
+// songs it already had keep their added date). Refused if any entry is not in
+// the library, so a replace never quietly drops a song.
+export async function importM3u(db: DB, userId: string, listFile: string, opts: { name?: string; folder?: string; dryRun?: boolean; replace?: boolean; idOf: (file: string) => Promise<string> }): Promise<ImportResult> {
   const name = (opts.name || path.basename(listFile).replace(/\.m3u8?$/i, '')).trim().slice(0, 120);
-  if (db.prepare('SELECT 1 FROM playlists WHERE user_id = ? AND name = ?').get(userId, name)) {
+  const existing = db.prepare('SELECT id FROM playlists WHERE user_id = ? AND name = ?').get(userId, name) as { id: string } | undefined;
+  if (existing && !opts.replace) {
     return { name, added: 0, missing: [], refused: `a playlist called "${name}" already exists for this account: nothing imported` };
   }
+  if (!existing && opts.replace) return { name, added: 0, missing: [], refused: `no playlist called "${name}" for this account: nothing to replace` };
   const entries = parseM3u(fs.readFileSync(listFile, 'utf8'), listFile);
   const byPath = db.prepare('SELECT id FROM tracks WHERE path = ?');
   const byId = db.prepare('SELECT id FROM tracks WHERE id = ?');
@@ -75,9 +81,20 @@ export async function importM3u(db: DB, userId: string, listFile: string, opts: 
   }
   if (ids.length > PLAYLIST_MAX) return { name, added: 0, missing, refused: `a playlist holds at most ${PLAYLIST_MAX} songs (this file has ${ids.length})` };
   if (opts.folder && opts.folder.split('/').filter((n) => n.trim()).length > MAX_DEPTH) return { name, added: 0, missing, refused: `folders go ${MAX_DEPTH} levels deep at most` };
-  if (opts.dryRun) return { name, added: ids.length, missing, folder: opts.folder };
-  const id = playlistId(), now = Date.now();
+  if (existing && missing.length) return { name, added: 0, missing, refused: `${missing.length} entries are not in the library: nothing replaced` };
+  if (opts.dryRun) return { name, added: ids.length, missing, folder: opts.folder, replaced: Boolean(existing) };
+  const now = Date.now();
   const add = db.prepare('INSERT INTO playlist_tracks (playlist_id, pos, track_id, added) VALUES (?, ?, ?, ?)');
+  if (existing) {
+    const was = new Map((db.prepare('SELECT track_id, added FROM playlist_tracks WHERE playlist_id = ?').all(existing.id) as { track_id: string; added: number }[]).map((r) => [r.track_id, r.added]));
+    db.transaction(() => {
+      db.prepare('DELETE FROM playlist_tracks WHERE playlist_id = ?').run(existing.id);
+      ids.forEach((t, i) => add.run(existing.id, i, t, was.get(t) ?? now));
+      db.prepare('UPDATE playlists SET updated = ? WHERE id = ?').run(now, existing.id);
+    })();
+    return { playlistId: existing.id, name, added: ids.length, missing, replaced: true };
+  }
+  const id = playlistId();
   db.transaction(() => {
     db.prepare('INSERT INTO playlists (id, user_id, name, created, updated) VALUES (?, ?, ?, ?, ?)').run(id, userId, name, now, now);
     ids.forEach((t, i) => add.run(id, i, t, now));

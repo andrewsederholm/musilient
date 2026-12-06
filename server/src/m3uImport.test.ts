@@ -99,4 +99,37 @@ describe('importM3u --folder', () => {
     expect(r.refused).toMatch(/levels deep/);
     expect(db.prepare('SELECT COUNT(*) n FROM playlists').get()).toEqual({ n: 0 });
   });
+
+  it('--replace: puts the songs of the file into the existing playlist in order, keeping its id and the old added dates', async () => {
+    const { db, lists, song } = setup();
+    song('t1', 'B/Band/01 - One.mp3'); song('t2', 'B/Band/02 - Two.mp3'); song('t3', 'B/Band/03 - Three.mp3');
+    const list = path.join(lists, 'mix.m3u8');
+    fs.writeFileSync(list, '../allmusic/B/Band/01 - One.mp3\n../allmusic/B/Band/03 - Three.mp3\n');
+    const first = await importM3u(db, 'u1', list, { idOf: async () => 'zz' });
+    db.prepare('UPDATE playlist_tracks SET added = 111 WHERE playlist_id = ?').run(first.playlistId);
+    fs.writeFileSync(list, '../allmusic/B/Band/01 - One.mp3\n../allmusic/B/Band/02 - Two.mp3\n../allmusic/B/Band/03 - Three.mp3\n');
+    expect((await importM3u(db, 'u1', list, { idOf: async () => 'zz' })).refused).toMatch(/already exists/);
+    const dry = await importM3u(db, 'u1', list, { replace: true, dryRun: true, idOf: async () => 'zz' });
+    expect(dry).toMatchObject({ added: 3, replaced: true });
+    expect((db.prepare('SELECT COUNT(*) n FROM playlist_tracks WHERE playlist_id = ?').get(first.playlistId) as any).n).toBe(2);
+    const r = await importM3u(db, 'u1', list, { replace: true, idOf: async () => 'zz' });
+    expect(r).toMatchObject({ playlistId: first.playlistId, added: 3, replaced: true });
+    const rows = db.prepare('SELECT track_id, added FROM playlist_tracks WHERE playlist_id = ? ORDER BY pos').all(first.playlistId) as any[];
+    expect(rows.map((x) => x.track_id)).toEqual(['t1', 't2', 't3']);
+    expect(rows[0].added).toBe(111); expect(rows[2].added).toBe(111); expect(rows[1].added).toBeGreaterThan(111);
+    expect((db.prepare('SELECT COUNT(*) n FROM playlists').get() as any).n).toBe(1);
+  });
+
+  it('--replace refuses when the playlist is missing or an entry is not in the library, and changes nothing', async () => {
+    const { db, lists, song } = setup();
+    song('t1', 'B/Band/01 - One.mp3');
+    const list = path.join(lists, 'mix.m3u8');
+    fs.writeFileSync(list, '../allmusic/B/Band/01 - One.mp3\n');
+    expect((await importM3u(db, 'u1', list, { replace: true, idOf: async () => 'zz' })).refused).toMatch(/no playlist called "mix"/);
+    const first = await importM3u(db, 'u1', list, { idOf: async () => 'zz' });
+    fs.writeFileSync(list, '../allmusic/B/Band/01 - One.mp3\n../allmusic/B/Band/nope.mp3\n');
+    const r = await importM3u(db, 'u1', list, { replace: true, idOf: async () => 'zz' });
+    expect(r.refused).toMatch(/1 entries are not in the library: nothing replaced/);
+    expect((db.prepare('SELECT track_id FROM playlist_tracks WHERE playlist_id = ?').all(first.playlistId) as any[]).map((x) => x.track_id)).toEqual(['t1']);
+  });
 });
