@@ -1,5 +1,6 @@
 package com.musilient.android.core.auth
 
+import android.util.Log
 import com.musilient.android.core.api.ApiClient
 import com.musilient.android.core.api.changePassword
 import com.musilient.android.core.api.demoSignIn
@@ -94,7 +95,10 @@ class Account(
     private val choosing = Mutex()
 
     init {
-        api.onUnauthorized = { clear() }
+        api.onUnauthorized = {
+            Log.w(TAG, "server said 401; session cleared")
+            clear()
+        }
         api.onPasswordChangeRequired = { stateFlow.value = AccountState.PasswordChange }
         store.loadJson(STORE_KEY, Saved.serializer())?.let { s ->
             savedFlow.value = s; userFlow.value = s.user
@@ -179,7 +183,10 @@ class Account(
     }
 
     /** The socket said the token is dead (4003). */
-    fun signedOutBySession() = clear()
+    fun signedOutBySession() {
+        Log.w(TAG, "socket said 4003; session cleared")
+        clear()
+    }
 
     private fun clear() {
         store.delete(STORE_KEY)
@@ -261,6 +268,7 @@ class Account(
     private fun persist(s: Saved) = store.saveJson(STORE_KEY, Saved.serializer(), s)
 
     companion object {
+        private const val TAG = "MusilientAccount"
         private const val STORE_KEY = "account"
         /** Never resolves (RFC 2606): the client's base before anyone signs in. */
         const val UNSET_BASE = "http://unset.invalid"

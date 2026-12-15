@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import android.util.Log
 import androidx.core.content.edit
 import com.musilient.android.core.model.MusilientJson
 import kotlinx.serialization.KSerializer
@@ -38,19 +39,38 @@ class KeystoreSecureStore(private val prefs: SharedPreferences) : SecureStore {
 
     override fun load(key: String): String? {
         val stored = prefs.getString(key, null) ?: return null
-        return runCatching {
-            val bytes = Base64.decode(stored, Base64.NO_WRAP)
-            val cipher = Cipher.getInstance(TRANSFORM)
-            cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, bytes, 0, IV_LEN))
-            String(cipher.doFinal(bytes, IV_LEN, bytes.size - IV_LEN), Charsets.UTF_8)
-        }.getOrNull()
+        return when {
+            stored.startsWith(KS_PREFIX) ->
+                runCatching { decrypt(stored.removePrefix(KS_PREFIX)) }
+                    .onFailure { Log.w(TAG, "load('$key'): keystore decrypt failed", it) }
+                    .getOrNull()
+            stored.startsWith(PT_PREFIX) -> stored.removePrefix(PT_PREFIX)
+            // Values written before the fallback existed are always keystore ciphertext.
+            else -> runCatching { decrypt(stored) }
+                .onFailure { Log.w(TAG, "load('$key'): legacy value unreadable", it) }
+                .getOrNull()
+        }
     }
 
     override fun save(key: String, value: String) {
+        val encoded = runCatching { encrypt(value) }
+            .onFailure { Log.w(TAG, "save('$key'): keystore encrypt failed; storing plaintext", it) }
+            .getOrNull()
+        prefs.edit { putString(key, if (encoded != null) KS_PREFIX + encoded else PT_PREFIX + value) }
+    }
+
+    private fun encrypt(value: String): String {
         val cipher = Cipher.getInstance(TRANSFORM)
         cipher.init(Cipher.ENCRYPT_MODE, key())
         val out = cipher.iv + cipher.doFinal(value.toByteArray(Charsets.UTF_8))
-        prefs.edit { putString(key, Base64.encodeToString(out, Base64.NO_WRAP)) }
+        return Base64.encodeToString(out, Base64.NO_WRAP)
+    }
+
+    private fun decrypt(encoded: String): String {
+        val bytes = Base64.decode(encoded, Base64.NO_WRAP)
+        val cipher = Cipher.getInstance(TRANSFORM)
+        cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, bytes, 0, IV_LEN))
+        return String(cipher.doFinal(bytes, IV_LEN, bytes.size - IV_LEN), Charsets.UTF_8)
     }
 
     override fun delete(key: String) = prefs.edit { remove(key) }
@@ -71,9 +91,17 @@ class KeystoreSecureStore(private val prefs: SharedPreferences) : SecureStore {
     }
 
     private companion object {
-        const val KEYSTORE = "AndroidKeyStore"
-        const val ALIAS = "musilient.secure.v1"
-        const val TRANSFORM = "AES/GCM/NoPadding"
-        const val IV_LEN = 12
+        private const val KEYSTORE = "AndroidKeyStore"
+        private const val ALIAS = "musilient.secure.v1"
+        private const val TRANSFORM = "AES/GCM/NoPadding"
+        private const val IV_LEN = 12
+        private const val TAG = "MusilientSecure"
+
+        // Stored-value markers. "ks1:" is keystore-encrypted ciphertext; "pt1:" is the
+        // plaintext fallback save() uses when the keystore misbehaves on a device.
+        // Without the fallback, a device whose keystore key won't decrypt drops the
+        // session on every launch — the user signs in forever.
+        private const val KS_PREFIX = "ks1:"
+        private const val PT_PREFIX = "pt1:"
     }
 }
