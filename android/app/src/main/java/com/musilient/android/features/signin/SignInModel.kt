@@ -19,6 +19,10 @@ internal interface SignInBackend {
     suspend fun tryDemo(base: String): Boolean
     /** Through `base`; `main` (when set) is kept as the server address (`base` is then home). */
     suspend fun signIn(base: String, main: String?, username: String, password: String)
+    /** The SSO button label when the server offers single sign-on; null hides the button. */
+    suspend fun oidcLabel(base: String): String?
+    /** Exchange a one-time SSO code (from a `musilient://oidc/callback` handoff) for a session. */
+    suspend fun signInOidc(base: String, main: String?, code: String)
     suspend fun register(base: String, main: String?, invite: String, username: String, password: String)
     suspend fun changePassword(new: String)
     /** A home address typed before sign-in, applied once signed in. */
@@ -47,6 +51,10 @@ internal data class SignInUiState(
     val username: String = "",
     val password: String = "",
     val loginError: String? = null,
+    /** The SSO button's label when the server offers single sign-on; null hides the button. */
+    val oidcLabel: String? = null,
+    /** One-time SSO code from a handoff, waiting to be exchanged. */
+    val oidcCode: String? = null,
     val busy: Boolean = false,
     /** Invite code from an invite link: the form becomes sign-up. */
     val invite: String? = null,
@@ -171,6 +179,48 @@ internal class SignInModel(private val backend: SignInBackend, private val store
             copy(invite = link.code, base = link.base, main = link.base, awayMain = null, loginError = null, stage = SignInStage.Login)
         }
         return true
+    }
+
+    // Single sign-on
+
+    /** The SSO button's label when the server offers sign-on; null (button hidden) otherwise. */
+    suspend fun refreshOidc() {
+        val base = flow.value.base
+        val label = if (base != null) backend.oidcLabel(base) else null
+        set { copy(oidcLabel = label) }
+    }
+
+    /**
+     * True when `url` was an SSO handoff (`musilient://oidc/callback`; the caller then consumes
+     * it): an error is shown at once, a one-time code waits in state for [exchangeOidc].
+     */
+    fun acceptOidc(url: String): Boolean {
+        val handoff = SignInRules.oidcHandoff(url) ?: return false
+        handoff.error?.let { e ->
+            set { copy(loginError = SignInRules.oidcErrorMessage(e), oidcCode = null) }
+            return true
+        }
+        val code = handoff.code ?: return true
+        set { copy(oidcCode = code, loginError = null) }
+        return true
+    }
+
+    /** Trade the handoff's one-time code for a session; the outcome lands in `loginError`. */
+    suspend fun exchangeOidc() {
+        val code = flow.value.oidcCode ?: return
+        val base = flow.value.base ?: return
+        set { copy(busy = true, loginError = null, oidcCode = null) }
+        try {
+            backend.signInOidc(base, flow.value.awayMain, code)
+            set { copy(awayMain = null) }
+            flow.value.pendingHome?.let { backend.setHome(it); set { copy(pendingHome = null) } }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            set { copy(loginError = SignInRules.message(e)) }
+        } finally {
+            set { copy(busy = false) }
+        }
     }
 
     // Sign in

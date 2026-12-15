@@ -48,7 +48,7 @@ class AppModel(
     /** Small device-local settings (SharedPreferences in the app). */
     val kv: KeyValueStore,
     network: NetworkMonitor?,
-    deviceName: String,
+    val deviceName: String,
     form: String,
     makeSocket: ((String) -> SocketTransport)? = null,
     val player: Player = NoopPlayer(),

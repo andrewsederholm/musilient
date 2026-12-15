@@ -86,6 +86,16 @@ private fun tzo() = timezoneOffsetMinutes().toString()
 suspend fun ApiClient.login(username: String, password: String, device: String): LoginResponse =
     call("POST", "api/auth/login", buildJsonObject { put("username", username); put("password", password); put("device", device); put("kind", "phone") })
 
+/** The server's single sign-on offer: whether it is on, and the button's label. */
+@Serializable data class OidcInfoR(val enabled: Boolean = false, val label: String = "")
+
+/** Whether the server offers single sign-on, and the label for the button. */
+suspend fun ApiClient.oidcInfo(): OidcInfoR = get("api/auth/oidc")
+
+/** Trades the one-time code the app-scheme handoff brought back for a session. */
+suspend fun ApiClient.oidcFinish(code: String): LoginResponse =
+    call("POST", "api/auth/oidc/finish", buildJsonObject { put("code", code) })
+
 /** null on a normal server (204), a guest session on a demo server. */
 suspend fun ApiClient.demoSignIn(device: String): LoginResponse? {
     val req = Request.Builder().url(url("api/auth/demo"))

@@ -5,9 +5,13 @@ import com.musilient.android.core.auth.Address
 import com.musilient.android.design.L
 import java.net.URI
 import java.net.URLDecoder
+import java.net.URLEncoder
 
 /** An invite link: the server it came from and the code. */
 internal data class SignInInvite(val base: String, val code: String)
+
+/** What a `musilient://oidc/callback` handoff carried: a one-time code, or why not. */
+internal data class OidcHandoff(val code: String?, val error: String?)
 
 /** Pure rules of the sign-in flow (validation, messages, invite links). No UI, no network. */
 internal object SignInRules {
@@ -71,4 +75,37 @@ internal object SignInRules {
 
     /** The app's own link scheme (see Requests: manifest intent-filter). */
     const val SCHEME = "musilient"
+
+    /**
+     * The SSO start URL: the provider's sign-in page. `kind=phone` is what makes the server
+     * bounce the browser back to `musilient://oidc/callback` instead of a web page.
+     */
+    fun oidcStartUrl(base: String, device: String): String =
+        base.trimEnd('/') + "/api/auth/oidc/start?device=" +
+            URLEncoder.encode(device, "UTF-8") + "&kind=phone"
+
+    /**
+     * The SSO handoff the browser bounces back: `musilient://oidc/callback?oidc=<code>` on
+     * success, `?oidc_error=<code>` when the server could not complete. Null for any other URL.
+     */
+    fun oidcHandoff(url: String): OidcHandoff? {
+        val u = runCatching { URI(url.trim()) }.getOrNull() ?: return null
+        if (!u.scheme.equals(SCHEME, true) || !u.host.equals("oidc", true)) return null
+        fun param(name: String): String? = u.rawQuery?.split('&')
+            ?.firstOrNull { it.substringBefore('=') == name }
+            ?.substringAfter('=', "")
+            ?.let { runCatching { URLDecoder.decode(it, "UTF-8") }.getOrNull() }
+            ?.takeIf { it.isNotEmpty() }
+        val code = param("oidc")
+        val error = param("oidc_error")
+        return if (code != null || error != null) OidcHandoff(code, error) else null
+    }
+
+    /** The message for an `oidc_error` code — the web's SSO_ERRORS, word for word. */
+    fun oidcErrorMessage(code: String): String = when (code) {
+        "pending" -> L("Your account is waiting for approval. You can sign in once you have been let in.")
+        "expired" -> L("That sign-in took too long. Please try again.")
+        "unavailable" -> L("The sign-in service didn’t answer. Try again in a minute.")
+        else -> L("Signing in didn’t work. Try again, or log in with your password.")
+    }
 }

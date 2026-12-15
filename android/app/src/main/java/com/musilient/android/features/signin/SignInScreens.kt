@@ -88,11 +88,13 @@ private fun SignInInviteLinks(model: SignInModel) {
     val activity = LocalActivity.current as? ComponentActivity ?: return
     LaunchedEffect(model) {
         val url = activity.intent?.dataString ?: return@LaunchedEffect
-        if (model.acceptInvite(url)) activity.intent = Intent(activity.intent).setData(null)
+        if (model.acceptInvite(url) || model.acceptOidc(url)) activity.intent = Intent(activity.intent).setData(null)
     }
     DisposableEffect(activity, model) {
         val listener = Consumer<Intent> { intent ->
-            intent.dataString?.let { if (model.acceptInvite(it)) activity.intent = Intent(intent).setData(null) }
+            intent.dataString?.let {
+                if (model.acceptInvite(it) || model.acceptOidc(it)) activity.intent = Intent(intent).setData(null)
+            }
         }
         activity.addOnNewIntentListener(listener)
         onDispose { activity.removeOnNewIntentListener(listener) }

@@ -102,6 +102,10 @@ export function registerOidc(app: FastifyInstance, db: DB, opts: OidcOptions) {
   const base = (req: FastifyRequest) => opts.publicUrl || `${req.protocol}://${req.host}`;
   const redirectUri = (req: FastifyRequest) => `${base(req)}/api/auth/oidc/callback`;
   const back = (req: FastifyRequest, q: string) => `${base(req)}/?${q}`;
+  // Phone sign-in (the native apps) bounces back to the app's own scheme, not the web
+  // page: the app exchanges the one-time code for a token itself.
+  const backTo = (req: FastifyRequest, kind: string | undefined, q: string) =>
+    kind === 'phone' ? `musilient://oidc/callback?${q}` : back(req, q);
   const limit = { config: { rateLimit: { max: opts.rateMax ?? 10, timeWindow: '1 minute' } } };
 
   const Start = z.object({ device: z.string().max(80).default('web'), kind: z.enum(['web', 'desktop', 'phone']).default('web') });
@@ -111,7 +115,7 @@ export function registerOidc(app: FastifyInstance, db: DB, opts: OidcOptions) {
     let cfg: oidc.Configuration;
     try { cfg = await configuration(); } catch (e) {
       app.log.warn(`single sign-on: the provider at ${opts.issuer} did not answer: ${(e as Error).message}`);
-      return reply.redirect(back(req, 'oidc_error=unavailable'));
+      return reply.redirect(backTo(req, q.data.kind, 'oidc_error=unavailable'));
     }
     sweep();
     if (pending.size >= MAX_PENDING) return reply.code(429).send({ error: 'too many sign-ins in progress, try again in a minute' });
@@ -129,10 +133,10 @@ export function registerOidc(app: FastifyInstance, db: DB, opts: OidcOptions) {
     const state = typeof q.state === 'string' ? q.state : '';
     const p = pending.get(state);
     pending.delete(state);
-    if (!p || Date.now() - p.at > PENDING_TTL) return reply.redirect(back(req, 'oidc_error=expired'));
+    if (!p || Date.now() - p.at > PENDING_TTL) return reply.redirect(backTo(req, p?.kind, 'oidc_error=expired'));
     if (typeof q.error === 'string') { // the person said no at the provider, or the provider refused them
       app.log.info(`single sign-on: the provider answered ${q.error}`);
-      return reply.redirect(back(req, q.error === 'access_denied' ? 'oidc_error=pending' : 'oidc_error=failed'));
+      return reply.redirect(backTo(req, p?.kind, q.error === 'access_denied' ? 'oidc_error=pending' : 'oidc_error=failed'));
     }
     let claims: Record<string, unknown>, info: Record<string, unknown> = {};
     try {
@@ -146,15 +150,15 @@ export function registerOidc(app: FastifyInstance, db: DB, opts: OidcOptions) {
       try { info = (await oidc.fetchUserInfo(cfg, tokens.access_token, String(claims.sub))) as Record<string, unknown>; } catch { /* the ID token is enough */ }
     } catch (e) {
       app.log.warn(`single sign-on failed: ${(e as Error).message}`);
-      return reply.redirect(back(req, 'oidc_error=failed'));
+      return reply.redirect(backTo(req, p.kind, 'oidc_error=failed'));
     }
     const sub = String(claims.sub || '');
     const email = String(claims.email || info.email || '').trim().toLowerCase();
     const groups = groupsOf(claims, info);
-    if (!sub) return reply.redirect(back(req, 'oidc_error=failed'));
+    if (!sub) return reply.redirect(backTo(req, p.kind, 'oidc_error=failed'));
     if (opts.userGroup && !groups.includes(opts.userGroup)) {
       app.log.info(`single sign-on: ${email || sub} is not in ${opts.userGroup} (yet)`);
-      return reply.redirect(back(req, 'oidc_error=pending'));
+      return reply.redirect(backTo(req, p.kind, 'oidc_error=pending'));
     }
     const admin = !!opts.adminGroup && groups.includes(opts.adminGroup);
     const name = usernameFor(db, { ...info, ...claims });
@@ -193,7 +197,7 @@ export function registerOidc(app: FastifyInstance, db: DB, opts: OidcOptions) {
     const code = crypto.randomBytes(24).toString('base64url');
     sweep();
     handoffs.set(code, { token: found.token, user: found.u, at: Date.now() });
-    return reply.redirect(back(req, `oidc=${code}`));
+    return reply.redirect(backTo(req, p.kind, `oidc=${code}`));
   });
 
   const Finish = z.object({ code: z.string().min(1).max(100) });

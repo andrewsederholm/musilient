@@ -180,6 +180,24 @@ describe('single sign-on (OIDC)', () => {
     const cb = await app.inject({ method: 'GET', url: `/api/auth/oidc/callback?code=never-issued&state=${encodeURIComponent(state)}` });
     expect(new URL(String(cb.headers.location)).searchParams.get('oidc_error')).toBe('failed');
   });
+
+  it('bounces a phone sign-in back to the app scheme, not the web page', async () => {
+    const start = await app.inject({ method: 'GET', url: '/api/auth/oidc/start?device=Pixel&kind=phone' });
+    expect(start.statusCode).toBe(302);
+    const to = new URL(String(start.headers.location));
+    expect(to.origin + to.pathname).toBe(`${issuer}/authorize`);
+    const code = crypto.randomBytes(8).toString('hex');
+    codes.set(code, { person: { sub: 'authentik-phone', email: 'phone@example.com', preferred_username: 'phone', groups: ['musilient-users'] }, nonce: to.searchParams.get('nonce')!, challenge: to.searchParams.get('code_challenge')!, redirect: to.searchParams.get('redirect_uri')! });
+    const cb = await app.inject({ method: 'GET', url: `/api/auth/oidc/callback?code=${code}&state=${encodeURIComponent(to.searchParams.get('state')!)}` });
+    expect(cb.statusCode).toBe(302);
+    const back = String(cb.headers.location);
+    expect(back.startsWith('musilient://oidc/callback?')).toBe(true);
+    const handoff = new URL(back).searchParams.get('oidc');
+    expect(handoff).toBeTruthy();
+    const fin = await app.inject({ method: 'POST', url: '/api/auth/oidc/finish', payload: { code: handoff } });
+    expect(fin.statusCode).toBe(200);
+    expect(fin.json().user.name).toBe('phone');
+  });
 });
 
 describe('display names', () => {

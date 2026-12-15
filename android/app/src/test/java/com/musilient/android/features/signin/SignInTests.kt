@@ -60,6 +60,35 @@ class SignInRulesTest {
         assertEquals(SignInInvite("http://192.168.1.10:8080", "c"), SignInRules.invite("musilient://192.168.1.10:8080/?invite=c"))
     }
 
+    @Test fun oidcHandoff() {
+        assertEquals(OidcHandoff("abc123", null), SignInRules.oidcHandoff("musilient://oidc/callback?oidc=abc123"))
+        assertEquals(OidcHandoff(null, "expired"), SignInRules.oidcHandoff("musilient://oidc/callback?oidc_error=expired"))
+        assertEquals(OidcHandoff("a b", null), SignInRules.oidcHandoff("musilient://oidc/callback?x=1&oidc=a+b"))
+        assertNull(SignInRules.oidcHandoff("musilient://oidc/callback"))
+        assertNull(SignInRules.oidcHandoff("musilient://oidc/callback?x=1"))
+        assertNull(SignInRules.oidcHandoff("musilient://music.example.com/?invite=c"))
+        assertNull(SignInRules.oidcHandoff("https://music.example.com/?oidc=x"))
+    }
+
+    @Test fun oidcStartUrl() {
+        assertEquals(
+            "https://music.example.com/api/auth/oidc/start?device=Pixel+8&kind=phone",
+            SignInRules.oidcStartUrl("https://music.example.com", "Pixel 8"),
+        )
+        assertEquals(
+            "http://192.168.1.10:8080/api/auth/oidc/start?device=x&kind=phone",
+            SignInRules.oidcStartUrl("http://192.168.1.10:8080/", "x"),
+        )
+    }
+
+    @Test fun oidcErrorMessages() {
+        assertEquals("Your account is waiting for approval. You can sign in once you have been let in.", SignInRules.oidcErrorMessage("pending"))
+        assertEquals("That sign-in took too long. Please try again.", SignInRules.oidcErrorMessage("expired"))
+        assertEquals("The sign-in service didn’t answer. Try again in a minute.", SignInRules.oidcErrorMessage("unavailable"))
+        assertEquals("Signing in didn’t work. Try again, or log in with your password.", SignInRules.oidcErrorMessage("failed"))
+        assertEquals(SignInRules.oidcErrorMessage("failed"), SignInRules.oidcErrorMessage("something-else"))
+    }
+
     @Test fun discoveredAddress() {
         assertEquals("http://192.168.1.10:8080", SignInServerBrowser.address(InetAddress.getByName("192.168.1.10"), 8080))
         assertEquals("http://musilient-ab12cd34.local", SignInServerBrowser.address("musilient-ab12cd34.local", 80))
@@ -72,8 +101,11 @@ private class SignInFakeBackend : SignInBackend {
     var answering: Set<String> = emptySet()
     var demo = false
     var signInError: Exception? = null
+    var oidcLabelValue: String? = null
+    var oidcError: Exception? = null
     val probes = mutableListOf<Pair<String, Double>>()
     val signIns = mutableListOf<List<String?>>()
+    val oidcExchanges = mutableListOf<List<String?>>()
     val registers = mutableListOf<List<String?>>()
     val passwords = mutableListOf<String>()
     val homes = mutableListOf<String>()
@@ -85,6 +117,11 @@ private class SignInFakeBackend : SignInBackend {
     override suspend fun signIn(base: String, main: String?, username: String, password: String) {
         signInError?.let { throw it }
         signIns += listOf(base, main, username, password)
+    }
+    override suspend fun oidcLabel(base: String): String? = oidcLabelValue
+    override suspend fun signInOidc(base: String, main: String?, code: String) {
+        oidcError?.let { throw it }
+        oidcExchanges += listOf(base, main, code)
     }
     override suspend fun register(base: String, main: String?, invite: String, username: String, password: String) {
         registers += listOf(base, main, invite, username)
@@ -237,6 +274,66 @@ class SignInModelTest {
         assertEquals(SignInStage.Server, m.state.value.stage)
     }
 
+    @Test fun ssoButtonFollowsTheServerOffer() = runTest {
+        store.putString(SignInModel.REMEMBER_KEY, "https://music.example.com")
+        val b = SignInFakeBackend().apply { oidcLabelValue = "Test SSO"; answering = setOf("https://music.example.com") }
+        val m = make(b)
+        m.setMain("music.example.com")
+        m.connect()
+        m.refreshOidc()
+        assertEquals("Test SSO", m.state.value.oidcLabel)
+        b.oidcLabelValue = null
+        m.refreshOidc()
+        assertNull(m.state.value.oidcLabel)
+        // No remembered server: nothing to ask, no button.
+        val m2 = SignInModel(SignInFakeBackend().apply { oidcLabelValue = "Test SSO" }, MemoryStore())
+        m2.refreshOidc()
+        assertNull(m2.state.value.oidcLabel)
+    }
+
+    @Test fun oidcHandoffExchangesTheCode() = runTest {
+        store.putString(SignInModel.REMEMBER_KEY, "https://music.example.com")
+        val b = SignInFakeBackend()
+        val m = make(b)
+        assertTrue(m.acceptOidc("musilient://oidc/callback?oidc=abc123"))
+        assertEquals("abc123", m.state.value.oidcCode)
+        assertNull(m.state.value.loginError)
+        m.exchangeOidc()
+        assertEquals(listOf("https://music.example.com", null, "abc123"), b.oidcExchanges.first())
+        assertNull(m.state.value.oidcCode)
+        assertNull(m.state.value.loginError)
+        assertFalse(m.state.value.busy)
+    }
+
+    @Test fun oidcHandoffErrorsShowAtOnce() = runTest {
+        store.putString(SignInModel.REMEMBER_KEY, "https://music.example.com")
+        val m = make(SignInFakeBackend())
+        assertTrue(m.acceptOidc("musilient://oidc/callback?oidc_error=expired"))
+        assertEquals("That sign-in took too long. Please try again.", m.state.value.loginError)
+        assertNull(m.state.value.oidcCode)
+    }
+
+    @Test fun oidcExchangeFailureShowsTheMessage() = runTest {
+        store.putString(SignInModel.REMEMBER_KEY, "https://music.example.com")
+        val b = SignInFakeBackend().apply { oidcError = ApiError.Http(401, "expired or unknown") }
+        val m = make(b)
+        m.acceptOidc("musilient://oidc/callback?oidc=abc")
+        m.exchangeOidc()
+        assertEquals("401: expired or unknown", m.state.value.loginError)
+        assertNull(m.state.value.oidcCode)
+        assertFalse(m.state.value.busy)
+    }
+
+    @Test fun nonHandoffUrlsAreIgnored() {
+        val m = make(SignInFakeBackend())
+        assertFalse(m.acceptOidc("https://music.example.com/?invite=code1"))
+        assertFalse(m.acceptOidc("musilient://music.example.com/?invite=c"))
+        assertFalse(m.acceptOidc("musilient://oidc/callback"))
+        assertFalse(m.acceptOidc("musilient://oidc/callback?x=1"))
+        assertNull(m.state.value.oidcCode)
+        assertNull(m.state.value.loginError)
+    }
+
     @Test fun changePasswordValidatesFirst() = runTest {
         val b = SignInFakeBackend()
         val m = make(b)
@@ -286,6 +383,28 @@ class SignInAccountBackendTest {
             }
             m.logIn()
             assertNull(m.state.value.loginError)
+            assertEquals(AccountState.SignedIn, account.state.value)
+            assertEquals("lukas", account.user.value?.name)
+        }
+    }
+
+    /** The SSO offer and the one-time-code exchange, end to end through the real backend. */
+    @Test fun oidcSignInThroughAccount() = runTest {
+        StubServer().use { stub ->
+            val account = Account(MemoryStore(), Connectivity(backgroundScope), null, backgroundScope, "Pixel 9")
+            val backend = SignInAccountBackend(account)
+            stub.answers["/api/auth/demo"] = 404 to """{"error":"not a demo server"}"""
+            stub.answers["/api/healthz"] = 200 to """{"ok":true}"""
+            stub.answers["/api/auth/oidc"] = 200 to """{"enabled":true,"label":"Test SSO"}"""
+            stub.answers["/api/auth/oidc/finish"] = 200 to """{"token":"T","user":{"id":"u1","name":"lukas","role":"user"}}"""
+            val m = SignInModel(backend, MemoryStore())
+            m.setMain(stub.base)
+            m.connect()
+            assertEquals(SignInStage.Login, m.state.value.stage)
+            m.refreshOidc()
+            assertEquals("Test SSO", m.state.value.oidcLabel)
+            assertTrue(m.acceptOidc("musilient://oidc/callback?oidc=abc123"))
+            m.exchangeOidc()
             assertEquals(AccountState.SignedIn, account.state.value)
             assertEquals("lukas", account.user.value?.name)
         }

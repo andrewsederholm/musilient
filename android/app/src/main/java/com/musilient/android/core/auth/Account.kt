@@ -7,6 +7,7 @@ import com.musilient.android.core.api.healthzOK
 import com.musilient.android.core.api.login
 import com.musilient.android.core.api.logout
 import com.musilient.android.core.api.me
+import com.musilient.android.core.api.oidcFinish
 import com.musilient.android.core.api.patchPrefs
 import com.musilient.android.core.api.prefs
 import com.musilient.android.core.api.register
@@ -129,6 +130,12 @@ class Account(
         api.baseUrl = base; api.token = null
         val r = api.login(username, password, deviceName)
         adopt(r, base, main ?: base)
+    }
+
+    /** Single sign-on: the browser tab handed the app a one-time code; trade it for a session. */
+    suspend fun signInOidc(base: String, main: String? = null, code: String) {
+        api.baseUrl = base; api.token = null
+        adopt(api.oidcFinish(code), base, main ?: base)
     }
 
     /** Invite sign-up, then the normal sign-in so the token carries this device's name. */
