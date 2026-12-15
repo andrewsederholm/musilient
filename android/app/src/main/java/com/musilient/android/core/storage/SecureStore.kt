@@ -37,24 +37,39 @@ fun <T> SecureStore.saveJson(key: String, serializer: KSerializer<T>, value: T) 
 class KeystoreSecureStore(private val prefs: SharedPreferences) : SecureStore {
     constructor(context: Context) : this(context.getSharedPreferences("musilient.secure", Context.MODE_PRIVATE))
 
+    // Set once the keystore fails to decrypt a value this store wrote: from then on
+    // saves go plaintext (persisted, so every later launch agrees) and the keystore
+    // is never consulted again. Without this, a device whose key won't decrypt drops
+    // the session on every launch — the user signs in forever.
+    @Volatile private var plaintextMode = prefs.getBoolean(PT_FLAG, false)
+
     override fun load(key: String): String? {
         val stored = prefs.getString(key, null) ?: return null
         return when {
-            stored.startsWith(KS_PREFIX) ->
-                runCatching { decrypt(stored.removePrefix(KS_PREFIX)) }
-                    .onFailure { Log.w(TAG, "load('$key'): keystore decrypt failed", it) }
-                    .getOrNull()
+            plaintextMode -> stored.removePrefix(PT_PREFIX)
+            stored.startsWith(KS_PREFIX) -> readKeystore(key, stored.removePrefix(KS_PREFIX))
             stored.startsWith(PT_PREFIX) -> stored.removePrefix(PT_PREFIX)
             // Values written before the fallback existed are always keystore ciphertext.
-            else -> runCatching { decrypt(stored) }
-                .onFailure { Log.w(TAG, "load('$key'): legacy value unreadable", it) }
-                .getOrNull()
+            else -> readKeystore(key, stored)
         }
     }
 
+    private fun readKeystore(key: String, encoded: String): String? =
+        runCatching { decrypt(encoded) }
+            .onFailure {
+                plaintextMode = true
+                prefs.edit { putBoolean(PT_FLAG, true) }
+                Log.w(TAG, "load('$key'): keystore decrypt failed; storing plaintext from now on", it)
+            }
+            .getOrNull()
+
     override fun save(key: String, value: String) {
-        val encoded = runCatching { encrypt(value) }
-            .onFailure { Log.w(TAG, "save('$key'): keystore encrypt failed; storing plaintext", it) }
+        val encoded = if (plaintextMode) null else runCatching { encrypt(value) }
+            .onFailure {
+                plaintextMode = true
+                prefs.edit { putBoolean(PT_FLAG, true) }
+                Log.w(TAG, "save('$key'): keystore encrypt failed; storing plaintext", it)
+            }
             .getOrNull()
         prefs.edit { putString(key, if (encoded != null) KS_PREFIX + encoded else PT_PREFIX + value) }
     }
@@ -99,9 +114,10 @@ class KeystoreSecureStore(private val prefs: SharedPreferences) : SecureStore {
 
         // Stored-value markers. "ks1:" is keystore-encrypted ciphertext; "pt1:" is the
         // plaintext fallback save() uses when the keystore misbehaves on a device.
-        // Without the fallback, a device whose keystore key won't decrypt drops the
-        // session on every launch — the user signs in forever.
+        // PT_FLAG records that fallback in the same prefs file, so every launch of a
+        // keystore-broken device agrees to skip the keystore instead of re-failing.
         private const val KS_PREFIX = "ks1:"
         private const val PT_PREFIX = "pt1:"
+        private const val PT_FLAG = "musilient.secure.plaintext"
     }
 }
